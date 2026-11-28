@@ -302,6 +302,38 @@ def test_a_loop_body_step_the_driver_cannot_run_is_refused() -> None:
     assert recorded["loop"]["kind"] == "skip"  # the prefix never runs a loop
 
 
+def test_an_answer_may_hold_every_key_the_output_schema_declares() -> None:
+    """The next step is written against the node's output_schema, so a key it
+    declares beyond ``output:`` is part of the answer, required when the
+    schema says so. Any other key is still refused."""
+    from rote.inference._runtime_helper import schema_errors
+
+    call = {
+        "id": "search",
+        "kind": "external_call",
+        "description": "d",
+        "impl": "extracted/search.py:search",
+        "output": {"hits": "list"},
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "record_id": {"type": "string"},
+                "searched": {"type": "boolean"},
+                "hits": {"type": "array"},
+            },
+            "required": ["record_id", "hits"],
+        },
+    }
+    schema = declared_answer_schema(_mini([call]).nodes[0])
+    assert list(schema["properties"]) == ["hits", "record_id", "searched"]
+    assert schema["required"] == ["hits", "record_id"]
+    assert schema["additionalProperties"] is False
+    assert schema_errors(schema, {"hits": [], "record_id": "a", "searched": True}) == []
+    assert schema_errors(schema, {"hits": [], "record_id": "a"}) == []
+    assert schema_errors(schema, {"hits": []}) != []  # the schema's own required key
+    assert schema_errors(schema, {"hits": [], "record_id": "a", "other": 1}) != []
+
+
 def test_a_single_type_gate_takes_its_output_schema_as_the_answer() -> None:
     """Evidence beats the type name, as for an agent loop's output."""
     evidence = {"type": "array", "items": {"type": "string"}}

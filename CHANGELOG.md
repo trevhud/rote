@@ -38,6 +38,10 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
   approving the skill's allow rule near 10,000 characters, so a run handed
   its data as input (a 12 KB export) was denied at its first command: 0 of 2
   compiled trials started on a pipeline-review skill, and 2 of 2 do now.
+  A DECIDE or LOOP block says the same of its answer. Told nothing, agents
+  sent 10.5k to 15.4k characters as the argument and were denied, which
+  ended the run on five of fourteen skills in one breadth run; after, four of
+  those five reach the end of the run.
 
 - A compiled skill's DO block of several steps can be answered one step per
   command, and says to do so when the answer would pass about 8,000
@@ -227,6 +231,12 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
   this is where a compiled skill's cost is.
 
 ### Fixed
+
+- A compiled skill's DO answer may hold every key the step's `output_schema`
+  declares, not only its `output:` keys. The block showed the schema as the
+  answer's contract while the check refused its other keys, so the next
+  module raised on a missing id in every run of two skills (7 of 44 tool-call
+  steps in one breadth run had such a schema).
 
 - A gate's answer has a shape. The structure pass named a gate's answer
   keys and nothing more, so with no sample answer every key was untyped: a

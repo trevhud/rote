@@ -1169,4 +1169,5 @@ def test_the_skill_md_says_what_to_do_with_a_long_input(tmp_path: Path) -> None:
     emit(DOCS_DIGEST, out)
     _, body = frontmatter_and_body(out / "SKILL.md")
     assert f"Past about {MAX_ARGUMENT_CHARS:,} characters that command is refused" in body
-    assert "write the input to a file in the current directory and pass `--file <path>`" in body
+    assert "Then, or when the input is in a file, pass `--file <path>`" in body
+    assert "(write it in the current directory first)" in body

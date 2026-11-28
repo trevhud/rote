@@ -712,7 +712,8 @@ def test_bdr_outreachs_lead_generation_loop_block_stays_small(tmp_path: Path) ->
     assert "enrich_contact_batch {contacts: [any]}: Batch enrich contacts" in text
     assert "batch_size" not in text  # its constant never reaches the agent
     assert "structured output tool" not in text
-    assert len(text.encode()) <= 2900, len(text.encode())
+    assert "is refused as an argument: write it to a file here and pass --file <path>." in text
+    assert len(text.encode()) <= 3000, len(text.encode())
 
 
 _SEARCH = "Search ZoomInfo and return matching records, one page at a time."

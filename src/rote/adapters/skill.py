@@ -470,8 +470,9 @@ def skill_md(identity: SkillIdentity, pipeline: Pipeline, plan: dict[str, Any]) 
         # The command has a ceiling: Claude Code stops approving the allow rule
         # near 10,000 characters, so a run handed its data as input (a 12 KB
         # export) was denied at this first command, twice out of two.
-        f"Past about {MAX_ARGUMENT_CHARS:,} characters that command is refused: write the "
-        "input to a file in the current directory and pass `--file <path>` instead.",
+        f"Past about {MAX_ARGUMENT_CHARS:,} characters that command is refused. Then, or when "
+        "the input is in a file, pass `--file <path>` (write it in the current "
+        "directory first).",
         "",
         "It prints one block, and each block gives its next command in full:",
         *blocks,

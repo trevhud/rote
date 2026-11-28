@@ -1070,7 +1070,12 @@ The same ceiling holds for the run's first command. SKILL.md says so
 handed its data as input (a 12 KB export) put 11,854 characters on the
 `start` command and was denied, 0 of 2 compiled trials started, 2 of 2 after.
 The agent holds the input in its conversation, not in a file, so it has to be
-told to write one.
+told to write one. A DECIDE or LOOP block says it of its answer too
+(`_driver._next_answer`; a re-ask does not repeat it): five of fourteen skills
+in a breadth run ended on a denied 10.5k to 15.4k character decision.
+A DO answer is checked against the step's `output:` keys plus every key its
+`output_schema` declares (`plan.declared_answer_schema`), because the next
+module is written against that schema and the block shows it as the contract.
 A DECIDE or DO block also asks the person the next gate's question when it is
 already known (`_driver.gate_ahead`: every earlier step done or in the block,
 no `when`, nothing bound from the block's steps), and the reply rides with the
