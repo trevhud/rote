@@ -129,12 +129,26 @@ def declared_answer_schema(node: Node) -> dict[str, Any]:
     node's result, so its keys are the ones the steps after it read: every
     declared key required, none other allowed. A single type name is the
     answer itself. A node that declares nothing takes any object.
+
+    A key the node's ``output_schema`` declares counts as declared, with the
+    schema's own word on whether it is required. The step after a ``do`` step
+    is written against that schema, and the block shows it as the answer's
+    contract. Closed to the ``output:`` keys alone, the answer was refused
+    for a key the contract required: a search step declared ``docs_hits``
+    under ``output:`` and ``opportunity_id`` in its schema, and the next
+    module raised on the missing id in every run (7 of 44 tool-call steps
+    in one breadth run had such a schema).
     """
     from rote.adapters._common import ir_type, keyed_output_schema
 
     evidence = node.output_schema or {}
     if isinstance(node.output, dict) and node.output:
         schema, _, _ = keyed_output_schema(node.output, evidence)
+        described = evidence.get("properties") if isinstance(evidence, dict) else None
+        if isinstance(described, dict):
+            more = {key: value for key, value in described.items() if key not in node.output}
+            schema["properties"].update(more)
+            schema["required"] += [k for k in evidence.get("required") or [] if k in more]
         return schema
     if isinstance(node.output, str) and node.output.strip():
         return evidence or ir_type(node.output)[0]

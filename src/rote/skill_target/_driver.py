@@ -903,6 +903,20 @@ class Driver:
             *self._next("answer", run, step, "'<your JSON>'"),
         ]
 
+    def _next_answer(self, run: str, step: str) -> list[str]:
+        """A decision's answer command, and what to do when the answer is long.
+
+        The command's argument has a ceiling (:data:`MAX_ARGUMENT_CHARS`), and
+        a decision's answer passes it as easily as a DO step's: ten fanned
+        items with a paragraph each, or a list of findings. Told nothing, the
+        agent sent 10.5k to 15.4k characters as the argument and was denied,
+        which ended the run on five of fourteen skills in one breadth run."""
+        return [
+            f"JSON past about {MAX_ARGUMENT_CHARS:,} characters is refused as an argument: "
+            "write it to a file here and pass --file <path>.",
+            *self._next("answer", run, step, "'<your JSON>'"),
+        ]
+
     def _dir(self, run: str) -> Path:
         if not re.fullmatch(r"[0-9a-f]{12}", run):
             raise Stop(
@@ -1428,6 +1442,7 @@ class Driver:
         if kind == "DO":
             lines += self._next_do(run, step)
         else:
+            # A re-ask stays short: the first block said how to pass a long answer.
             lines += self._next("answer", run, step, "'<your JSON>'")
         return Block(kind, self._head(run, f"step={step}", *extra, f"attempt={attempt}"), lines)
 
@@ -1941,7 +1956,7 @@ class Driver:
         lines += [
             "Answer one JSON object mapping each decision's id to its answer: "
             + _compact({i: "<its answer>" for i in ids}),
-            *self._next("answer", run, ids[0], "'<your JSON>'"),
+            *self._next_answer(run, ids[0]),
         ]
         header = self._head(run, f"step={ids[0]}", f"decisions={','.join(ids)}")
         return Block("DECIDE", header, lines)
@@ -2443,7 +2458,7 @@ class Driver:
         lines += [
             "--- ANSWER SHAPE (key? = optional) ---",
             _brief(answer_schema(step)),
-            *self._next("answer", run, step["id"], "'<your JSON>'"),
+            *self._next_answer(run, step["id"]),
         ]
         header = self._head(run, f"step={step['id']}", f"calls={calls}/{cap}")
         return Block("LOOP", header, lines)
@@ -2741,7 +2756,7 @@ class Driver:
                 pending["task"],
                 "--- ANSWER SCHEMA (json) ---",
                 schema_line,
-                *self._next("answer", run, step["id"], "'<your JSON>'"),
+                *self._next_answer(run, step["id"]),
             ]
             return Block("DECIDE", self._head(run, f"step={step['id']}"), lines)
         ids = pending["batches"][pending["batch"]]
@@ -2761,7 +2776,7 @@ class Driver:
             "--- ANSWER SCHEMA (json, one per item) ---",
             schema_line,
             "Answer one JSON object mapping each item id to its answer.",
-            *self._next("answer", run, step["id"], "'<your JSON>'"),
+            *self._next_answer(run, step["id"]),
         ]
         extra = []
         if len(pending["batches"]) > 1:

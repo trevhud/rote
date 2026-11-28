@@ -356,8 +356,12 @@ def test_a_fanned_judge_asks_in_batches_showing_only_what_its_prompt_reads(
     # Negative half: a field no prompt reads never reaches the agent.
     assert "UNREFERENCED" not in out
     assert "CONTEXT-NOT-IN-ANY-PROMPT" not in out
-    # Pinned size: the template, ten short items, the schema and the command.
-    assert len(out.encode()) < 900, len(out.encode())
+    # A long answer is denied as an argument (the client's allow rule stops
+    # matching), which ended five skills' runs before a block said so.
+    assert "JSON past about 8,000 characters is refused as an argument: " in out
+    assert "write it to a file here and pass --file <path>." in out
+    # Pinned size: the template, ten short items, the schema, that note and the command.
+    assert len(out.encode()) < 1000, len(out.encode())
 
 
 def test_a_bad_item_is_asked_again_alone_and_the_good_ones_are_kept(decide_skill: Path) -> None:
@@ -374,6 +378,7 @@ def test_a_bad_item_is_asked_again_alone_and_the_good_ones_are_kept(decide_skill
     # Nothing repeats: no items, no task, no schema.
     assert "--- ITEMS" not in again and "--- TASK" not in again and "SCHEMA" not in again
     assert len(again.encode()) < 300
+    assert "--file" not in again  # a re-ask does not repeat how to pass a long answer
     status, second = drive(decide_skill, "answer", run, "classify", _labels(["3", "8"]))
     assert header(second)["batch"] == "2/2"
     assert json.loads(second.split("--- ITEMS (json, by id) ---\n")[1].splitlines()[0]) == {
