@@ -145,6 +145,24 @@ def test_the_line_is_a_multiple_of_the_measured_run() -> None:
     assert not _predict(int(low / MAX_TOKEN_RATIO) - 1_000).pays_off
 
 
+def test_a_skill_that_already_runs_in_fewer_requests_does_not_pay_off() -> None:
+    """Each compiled stop is a request that re-reads the conversation. The
+    plan is predicted at 4 requests: a run of the skill that took 4 or more
+    turns passes, one that took 3 does not, at a token count that passes."""
+
+    def at(turns: int) -> Any:
+        run = _run(400_000, turns=turns)
+        return predict(EXPENSE_AUDIT, [run], judges="session", backend="mcp", code=("file_report",))
+
+    assert at(4).requests[0] == 4.0
+    assert at(5).pays_off and at(4).pays_off
+    fewer = at(3)
+    assert fewer.compiled[0] <= fewer.measured * MAX_TOKEN_RATIO  # the token line passes it
+    assert not fewer.pays_off
+    assert "already runs in fewer requests" in fewer.explain()
+    assert "already this cheap" in _predict(20_000).explain()
+
+
 @pytest.mark.parametrize(
     "runs",
     [[], [_run(30_000, succeeded=False)], [_run(30_000, flags=["truncated"])]],

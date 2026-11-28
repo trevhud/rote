@@ -1136,7 +1136,11 @@ every other unbound call is a DO block, except on `--backend api`, where
 every call is code. A skeleton the skill runtime cannot plan yet (an agent
 loop's tools are pinned after generation) raises `NoPrediction`; the
 compile logs why and counts stops. `recorded_runs(out, skill)` ignores a
-baseline of another skill left in a reused `--out` dir. `--update` and
+baseline of another skill left in a reused `--out` dir. The compile also stops when the
+predicted low request count is above the measured run's turns
+(`Prediction.more_requests`): a breadth run of 17 corpus skills found the
+token line passing report-writing skills that ran in 2 to 3 requests as
+written and 11 to 28 compiled (11x the tokens). `--update` and
 `--no-system1` compiles never reach the check. Leave one out and expense-audit's prediction goes from 65k to 118k,
 which would refuse a skill that pays off. The table behind the line is in
 `worth.py`.
