@@ -238,6 +238,17 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
 
 ### Fixed
 
+- A compile no longer ends on a judge's refused passthrough. A pick the
+  checks still refuse after the re-asks is dropped by code and the judge
+  fills those fields, where it was written to `pipeline.yaml` and the IR
+  refused the whole compile after generation was paid for (2 of 17 skills in
+  one breadth run). It is kept when the judge could not be asked for the
+  field without it.
+- The interface entry of a node that a later step's `when` reads must keep
+  that field boolean, and is re-asked when it does not. An entry that retyped
+  "is anything connected" as the list of what is connected left
+  `pipeline.yaml` invalid (1 of 17).
+
 - A compiled skill's DO answer may hold every key the step's `output_schema`
   declares, not only its `output:` keys. The block showed the schema as the
   answer's contract while the check refused its other keys, so the next

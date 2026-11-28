@@ -430,6 +430,16 @@ def test_a_judge_may_pass_through_only_an_input_field_of_the_same_schema(tmp_pat
     assert any("is not a candidate" in p for p in judge_problems(ctx, node, wrong_path))
     wrong_field = {**ok, "passthrough": {"verdict": param}}
     assert any("offered for `verdict`: none" in p for p in judge_problems(ctx, node, wrong_field))
+    # A pick still refused after the re-asks is dropped by code, and only it:
+    # kept, the IR refused the whole compile.
+    drop = generate.without_refused_passthrough
+    other = {**wrong_path, "client": "openai"}
+    assert drop(ctx, node, other) == {**other, "passthrough": {}}
+    assert drop(ctx, node, ok) is None  # nothing refused
+    assert drop(ctx, node, {**other, "prompt": "Judge {{ nothing_here }}."}) is None
+    # `copied` admits any key, which an Anthropic judge cannot be asked to
+    # write: without the passthrough the answer fails too, so it is not dropped.
+    assert drop(ctx, node, wrong_path) is None
     # Naming every output field leaves nothing to decide: code drops it, as
     # a re-ask cannot (an empty passthrough in a repair keeps the old one).
     assert generate.covers_every_output(ctx, node, {"copied": param, "verdict": param})
@@ -1724,5 +1734,21 @@ def test_a_reader_of_a_step_that_may_be_skipped_is_told_it_gets_none(tmp_path: P
     post, pings = ctx.param_schema(recap, "post"), ctx.param_schema(recap, "pings")
     assert post["anyOf"][1] == {"type": "null"} and post["anyOf"][0].get("type") != "array"
     assert pings["anyOf"][0]["type"] == "array" and pings["anyOf"][1] == {"type": "null"}
+    # The field a condition reads stays true or false in the producer's entry:
+    # an entry that retyped it as a list left pipeline.yaml invalid.
+    check = ctx.node("check")
+
+    def entry(kind: str) -> dict[str, Any]:
+        base = dict(ctx.output_schema(check.id))
+        props = {**(base.get("properties") or {}), "connected": {"type": kind}}
+        return {"description": "d", "output_schema": {**base, "properties": props}}
+
+    retyped = interface_problems(ctx, check, entry("array"))
+    assert any(
+        "`check.output.connected` is true: that field must be type boolean" in p for p in retyped
+    )
+    assert not any(
+        "must be type boolean" in p for p in interface_problems(ctx, check, entry("boolean"))
+    )
     # The step beside them always runs.
     assert "anyOf" not in ctx.param_schema(recap, "text")

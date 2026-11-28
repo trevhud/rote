@@ -2190,7 +2190,10 @@ keywords, never as property names; `required`/`enum` compared as sets), and at
 least one field left for the model. A source the input may omit is allowed:
 the target is then absent and a required one fails the output check by
 name. Before this, #264 had to make deal-monitor's prompt render the whole
-opportunity so the model could retype it.
+opportunity so the model could retype it. On the parallel path a pick the
+checks still refuse after the re-asks is dropped by code
+(`generate.without_refused_passthrough`), never written: two of seventeen
+skills in a breadth run failed IR validation on one, after generation.
 
 ### A judge's `inputs:` must satisfy its input schema, and a fan passes one element
 
