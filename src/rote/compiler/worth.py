@@ -75,8 +75,8 @@ expense-audit         4                   5 turns      5 requests, cheaper
 ====================  ==================  ===========  ====================
 
 So a compile also stops when the predicted low request count is above the
-measured run's turns. The six skills the token line already refused in that
-run fail this one too. It does not catch a skill that takes more requests
+measured run's turns. Seven of the eight skills the token line already refused
+in that run fail this one too. It does not catch a skill that takes more requests
 than predicted: inventory-planner was predicted at 5 to 7 against 8 turns,
 took 10 and cost 1.7x.
 """
