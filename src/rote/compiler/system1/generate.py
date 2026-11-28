@@ -1006,12 +1006,17 @@ def interface_problems(ctx: Context, node: Any, entry: dict[str, Any]) -> list[s
     # skeleton has "is anything connected") left pipeline.yaml invalid.
     props = schema.get("properties") or {}
     for other in ctx.pipeline.nodes:
-        ref = parse_input_ref(other.when) if other.when else None
-        if ref is None or ref.node_id != node.id or ref.field not in props:
+        if not other.when:
             continue
-        if props[ref.field].get("type") != "boolean":
+        read = parse_input_ref(other.when)
+        if read.node_id != node.id or read.field not in props:
+            continue
+        # What the IR refuses: a declared type that is not boolean. A field
+        # with no single type name is undeclared there, and passes here too.
+        declared = props[read.field].get("type") if isinstance(props[read.field], dict) else None
+        if isinstance(declared, str) and declared != "boolean":
             problems.append(
-                f"`{other.id}` runs only when `{node.id}.output.{ref.field}` is true: that "
+                f"`{other.id}` runs only when `{node.id}.output.{read.field}` is true: that "
                 "field must be type boolean, true or false and nothing else. Put any list "
                 "or detail in another field"
             )
@@ -2086,18 +2091,26 @@ class TextWriter:
             note = _repair_text(answer, [*(repair or []), *problems])
             prior, model = answer, models.repair
         if is_judge and problems:
-            # The new answer first, then the files a repair started from: an
-            # interface that changed since can refuse a pick that passed.
-            for held in (answer, current):
-                plain = without_refused_passthrough(self.ctx, node, held) if held else None
+            dropped = (
+                f"generate: {node.id}: its passthrough was refused, so it was dropped and "
+                "the judge fills those fields"
+            )
+            # Only when the judge's own checks are all that failed: an edit
+            # that did not apply, or a call that gave no answer, stays a problem.
+            plain = without_refused_passthrough(self.ctx, node, answer) if answer else None
+            if plain is not None and set(problems) <= set(
+                judge_problems(self.ctx, node, dict(answer or {}))
+            ):
+                self._emit("log", dropped)
+                answer, problems = plain, []
+            elif current is not None:
+                # The files a repair started from: an interface that changed
+                # since can refuse a pick that passed. The repair still failed.
+                plain = without_refused_passthrough(self.ctx, node, current)
                 if plain is not None:
-                    self._emit(
-                        "log",
-                        f"generate: {node.id}: its passthrough was refused, so it was "
-                        "dropped and the judge fills those fields",
-                    )
-                    answer, problems = plain, []
-                    break
+                    self._emit("log", dropped)
+                    current = store[node.id] = plain
+                    self._refresh_inputs()
         if not problems and answer is not None:
             store[node.id] = answer
             self.unresolved.pop(node.id, None)
