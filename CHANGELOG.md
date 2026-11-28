@@ -33,6 +33,12 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
 
 ### Changed
 
+- A `--runtime skill` compile with a measured baseline also stops when the
+  compiled skill is predicted to take more requests than the skill's own run
+  did. The token prediction alone passed report-writing skills whose own run
+  took 2 to 3 requests: compiled, they took 11 to 28 and 11x the input tokens
+  (a breadth run of 17 skills). `--compile-anyway` overrides it, as before.
+
 - A compiled skill's SKILL.md says the start command is refused past about
   8,000 characters and to pass the input by `--file` then. Claude Code stops
   approving the skill's allow rule near 10,000 characters, so a run handed

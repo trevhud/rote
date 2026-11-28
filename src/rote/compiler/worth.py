@@ -56,6 +56,29 @@ The compile stops above ``MAX_TOKEN_RATIO``. The line sits between the
 skill that came out even (and gained fixed code for its rules) and the two
 that lost outright. Each eval figure fell inside the predicted range or within
 about 20% of it, so its error does not confuse 1.3 with 2.6.
+
+The token line alone passes a skill whose work is one long piece of writing:
+the predicted range is wide there (the placeholder prompts hide the
+decisions' size) and its low end sits under the line. A breadth run of 17
+corpus skills (2026-11-28, Haiku 5.5, each handed its data as input) put
+the miss in the request count. Every stop is a request that re-reads the
+conversation, and the original, holding the same data, did the work in
+fewer:
+
+====================  ==================  ===========  ====================
+skill                 predicted requests  its own run  compiled, in the eval
+====================  ==================  ===========  ====================
+financial-statements  4 to 5              2 turns      28 requests, 11.3x
+renewal-radar         4 to 6              3 turns      17 requests, 11.8x
+sox-testing           3 to 4              2 turns      11 to 16 requests
+expense-audit         4                   5 turns      5 requests, cheaper
+====================  ==================  ===========  ====================
+
+So a compile also stops when the predicted low request count is above the
+measured run's turns. Seven of the eight skills the token line already refused
+in that run fail this one too. It does not catch a skill that takes more requests
+than predicted: inventory-planner was predicted at 5 to 7 against 8 turns,
+took 10 and cost 1.7x.
 """
 
 from __future__ import annotations
@@ -124,8 +147,13 @@ class Prediction:
     measured_turns: float
 
     @property
+    def more_requests(self) -> bool:
+        """Whether even the fewest predicted requests outnumber the skill's own."""
+        return self.requests[0] > self.measured_turns
+
+    @property
     def pays_off(self) -> bool:
-        return self.compiled[0] <= self.measured * MAX_TOKEN_RATIO
+        return self.compiled[0] <= self.measured * MAX_TOKEN_RATIO and not self.more_requests
 
     def summary(self) -> str:
         low, high = self.compiled
@@ -139,8 +167,9 @@ class Prediction:
     def explain(self) -> str:
         return (
             f"compiling this skill would not pay off: {self.summary()}. A compiled skill "
-            "re-reads the conversation at every stop, so a skill that is already this cheap "
-            "costs more compiled; keep it as a skill. Pass --compile-anyway to compile it "
+            "re-reads the conversation at every stop, so a skill that "
+            + ("already runs in fewer requests" if self.more_requests else "is already this cheap")
+            + " costs more compiled; keep it as a skill. Pass --compile-anyway to compile it "
             "regardless"
         )
 
