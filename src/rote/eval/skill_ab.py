@@ -874,6 +874,31 @@ def driver_evidence(
     )
 
 
+def part_evidence(run_root: Path, *, skill: str, plan: Mapping[str, Any]) -> DriverEvidence:
+    """What an agent-led trial's run folders say: which code parts ran.
+
+    The agent leads, so there is no journal of the whole run to hold its
+    result to. The check is that the compiled code was used: a part the
+    agent never ran means it did those steps itself, and the trial measured
+    the original skill with a longer prompt."""
+    ran: set[str] = set()
+    folders = sorted(p.parent for p in (run_root / skill).glob("*/run.json"))
+    for folder in folders:
+        ran.update(json.loads((folder / "run.json").read_text(encoding="utf-8")).get("parts") or [])
+    missing = [p["id"] for p in plan.get("parts") or [] if p["id"] not in ran]
+    problems = (f"part(s) {', '.join(missing)} never ran: the agent did those steps itself",)
+    return DriverEvidence(
+        len(folders),
+        folders[-1].name if folders else None,
+        "done" if not missing else None,
+        None,
+        (),
+        0,
+        problems if missing else (),
+        {"PART": len(ran)},
+    )
+
+
 # ───────── One trial ─────────
 
 
@@ -1080,7 +1105,7 @@ def install_compiled(
             raise SkillAbError(f"installing {skill.name} failed: {failed[0].error}")
 
 
-def emit_compiled(subject: Subject, out: Path) -> Path:
+def emit_compiled(subject: Subject, out: Path, lead: str = "driver") -> Path:
     """The compiled skill, emitted with ``--runtime skill`` into ``out/<name>``."""
     from rote.adapters.skill import SkillAdapter, SkillAdapterConfig
 
@@ -1089,7 +1114,9 @@ def emit_compiled(subject: Subject, out: Path) -> Path:
         shutil.rmtree(target)
     adapter = SkillAdapter(
         SkillAdapterConfig(
-            skill_dir=subject.skill_dir, extracted_source_dir=subject.pipeline_yaml.parent
+            skill_dir=subject.skill_dir,
+            extracted_source_dir=subject.pipeline_yaml.parent,
+            lead=lead,  # type: ignore[arg-type]
         )
     )
     adapter.emit(subject.pipeline, target)
@@ -1119,6 +1146,8 @@ class Harness:
     control_estimate_usd: float = DEFAULT_CONTROL_ESTIMATE_USD
     #: The command the log lines are prefixed with.
     caller: str = "rote eval"
+    #: Who leads the compiled side's run (``rote.plan.Lead``).
+    lead: str = "driver"
 
 
 @contextlib.contextmanager
@@ -1168,9 +1197,12 @@ def _session_tools(
 
 
 def has_do_steps(compiled_dir: Path) -> bool:
-    """Whether the compiled skill hands any step to the agent's own tools."""
+    """Whether the compiled skill hands any step to the agent's own tools: a DO
+    step, or every step the source skill's text still describes (agent-led)."""
     plan = json.loads((compiled_dir / "scripts" / "plan.json").read_text(encoding="utf-8"))
-    return any(step.get("kind") == "do" for step in plan.get("steps") or [])
+    return plan.get("lead") == "agent" or any(
+        step.get("kind") == "do" for step in plan.get("steps") or []
+    )
 
 
 def _read_calls(log: Path) -> list[dict[str, Any]]:
@@ -1313,8 +1345,14 @@ def run_trial(
             else f"{harness.agent} exited {proc.returncode}: {failure_excerpt(proc.stderr)}"
         )
     driver = None
-    if side == "compiled" and not control:
-        plan = json.loads((skill_dir / "scripts" / "plan.json").read_text(encoding="utf-8"))
+    plan = (
+        json.loads((skill_dir / "scripts" / "plan.json").read_text(encoding="utf-8"))
+        if side == "compiled" and not control
+        else None
+    )
+    if plan is not None and plan.get("lead") == "agent":
+        driver = part_evidence(Path(env["ROTE_SKILL_RUN_DIR"]), skill=subject.name, plan=plan)
+    elif plan is not None:
         driver = driver_evidence(
             Path(env["ROTE_SKILL_RUN_DIR"]),
             skill=subject.name,
@@ -1530,7 +1568,7 @@ def run_subject(harness: Harness, subject: Subject, trials: int) -> SubjectRepor
     """Both sides' controls, then ``trials`` interleaved pairs (original 1,
     compiled 1, original 2, ...), so neither side always runs on a warmer
     cache. A budget stop keeps what already ran."""
-    compiled_dir = emit_compiled(subject, harness.work / "compiled")
+    compiled_dir = emit_compiled(subject, harness.work / "compiled", harness.lead)
     done: dict[Side, list[Trial]] = {"original": [], "compiled": []}
     base: dict[Side, int | None] = {"original": None, "compiled": None}
     stopped: str | None = None

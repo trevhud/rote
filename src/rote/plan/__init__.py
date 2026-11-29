@@ -385,6 +385,108 @@ def build_plan(
     return plan
 
 
+#: Who leads a compiled skill's run. ``driver``: the driver runs the plan and
+#: stops for the agent. ``agent``: the agent follows the source skill's own
+#: text and runs the plan's code parts as commands (:func:`code_parts`).
+Lead = Literal["driver", "agent"]
+LEADS: tuple[Lead, ...] = ("driver", "agent")
+
+
+def code_parts(pipeline: Pipeline, plan: dict[str, Any]) -> list[dict[str, Any]]:
+    """The plan's code steps, grouped into the parts an agent-led skill runs as commands.
+
+    A step's level is how many times the path to it passes through a step the
+    agent does (a judge, a ``do`` step, a loop, a gate). All code steps of one
+    level form one part: everything they need from the agent exists before
+    any of them runs, so one command runs them all, and a part never waits on
+    an answer in its own middle. Edges are the pipeline's (ordering edges
+    included), the ones the waves are built from.
+
+    Each part: ``id``, ``steps`` (in plan order), ``input_fields`` (the
+    pipeline input fields its steps bind; ``whole_input`` when one binds the
+    input whole), ``values`` (agent steps whose result a step binds or is
+    conditional on), ``after`` (agent steps it only follows), ``prints`` (its
+    steps an agent step, or nothing, reads: the rest are kept for later parts)
+    and ``tool_calls`` (how many of its steps call a tool or vendor code).
+
+    Only a part that pays is returned. A part that reads the agent's own work
+    (a judge's answer, a ``do`` step's result, a loop's) makes the agent type
+    that work back into the command, which costs the output tokens the part
+    was meant to save: measured on a routing skill, two such parts took a
+    request each to log and list cards the agent had just written. A person's
+    answer at a gate is short, so it does not count. A part that reads a
+    dropped part's steps is dropped with it: nothing would hold their results.
+    The agent does a dropped part's steps as the source skill says.
+    """
+    from rote.skill_target._driver import PART_KINDS
+
+    steps = plan["steps"]
+    kind = {s["id"]: s["kind"] for s in steps}
+    code = {i for i, k in kind.items() if k in PART_KINDS}
+    exits = set(plan["exit_nodes"])
+    before: dict[str, set[str]] = {i: set() for i in kind}
+    for edge in pipeline.edges:
+        if edge.from_ in kind and edge.to in kind:
+            before[edge.to].add(edge.from_)
+    level: dict[str, int] = {}
+    for step in steps:  # plan order is wave order: every predecessor is already levelled
+        level[step["id"]] = max((level[p] + (p not in code) for p in before[step["id"]]), default=0)
+    readers: dict[str, set[str]] = {i: set() for i in kind}
+    for step in steps:
+        for _param, source, node_id, _field in step["bindings"]:
+            if source == "node":
+                readers[node_id].add(step["id"])
+        if step.get("when"):
+            readers[step["when"]["node"]].add(step["id"])
+    parts: list[dict[str, Any]] = []
+    dropped: set[str] = set()
+    for lvl in sorted({level[i] for i in code}):
+        members = [s for s in steps if s["id"] in code and level[s["id"]] == lvl]
+        fields: dict[str, None] = {}
+        values: dict[str, None] = {}
+        whole = False
+        for s in members:
+            for _param, source, node_id, fld in s["bindings"]:
+                if source == "input":
+                    whole = True
+                elif source == "input_field":
+                    fields.setdefault(fld, None)
+                elif node_id not in code:
+                    values.setdefault(node_id, None)
+            if s.get("when") and s["when"]["node"] not in code:
+                values.setdefault(s["when"]["node"], None)
+        after = sorted(
+            {p for s in members for p in before[s["id"]] if p not in code and p not in values}
+        )
+        reads = {
+            b[2] for s in members for b in s["bindings"] if b[1] == "node" and b[2] in code
+        } | {s["when"]["node"] for s in members if s.get("when") and s["when"]["node"] in code}
+        if any(kind[v] != "gate" for v in values) or reads & dropped:
+            dropped.update(s["id"] for s in members)
+            continue
+        parts.append(
+            {
+                "id": f"p{len(parts) + 1}",
+                "steps": [s["id"] for s in members],
+                "input_fields": list(fields),
+                "whole_input": whole,
+                "values": list(values),
+                "after": after,
+                "prints": [
+                    s["id"]
+                    for s in members
+                    if s["id"] in exits
+                    or not readers[s["id"]]
+                    or any(r not in code for r in readers[s["id"]])
+                ],
+                "tool_calls": sum(
+                    1 for s in members if s["kind"] == "mcp" or s["node_kind"] == "external_call"
+                ),
+            }
+        )
+    return parts
+
+
 #: Where a loop's inputs go in its task prompt; :func:`loop_task` splits on it.
 _LOOP_INPUTS = "\x00rote-loop-inputs\x00"
 

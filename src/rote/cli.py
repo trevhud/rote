@@ -214,7 +214,7 @@ def _print_stub_todo(
 
 def _add_skill_runtime_args(parser: argparse.ArgumentParser, *, with_skill_dir: bool) -> None:
     """The ``--runtime skill`` options, shared by emit and compile."""
-    from rote.plan import JUDGE_MODES
+    from rote.plan import JUDGE_MODES, LEADS
 
     group = parser.add_argument_group("--runtime skill")
     if with_skill_dir:
@@ -248,6 +248,16 @@ def _add_skill_runtime_args(parser: argparse.ArgumentParser, *, with_skill_dir: 
             "with an ERROR at its first call)"
         ),
     )
+    group.add_argument(
+        "--lead",
+        default=None,
+        choices=LEADS,
+        help=(
+            "Who leads the compiled skill's run: 'driver' (default), which runs the whole "
+            "plan and stops for the agent; or 'agent' (experimental), where SKILL.md is the "
+            "source skill's own text and only its code steps are commands the agent runs"
+        ),
+    )
 
 
 def _skill_runtime_options(args: argparse.Namespace) -> dict[str, Any]:
@@ -258,6 +268,7 @@ def _skill_runtime_options(args: argparse.Namespace) -> dict[str, Any]:
         "skill_dir": getattr(args, "skill_dir", None),
         "judges": args.judges,
         "allow_stubs": args.allow_stubs,
+        "lead": args.lead,
     }
 
 
@@ -269,6 +280,7 @@ def _reject_skill_flags_off_skill(args: argparse.Namespace, command: str) -> boo
             ("--skill", getattr(args, "skill_dir", None)),
             ("--judges", args.judges),
             ("--allow-stubs", args.allow_stubs),
+            ("--lead", args.lead),
         )
         if value
     ]
@@ -5078,6 +5090,7 @@ def _cmd_eval_skill_ab(args: argparse.Namespace) -> int:
             max_turns=args.max_turns,
             log=log,
             agent=agent,
+            lead=args.lead or "driver",
         )
         report = skill_ab.run_subject(harness, subject, args.trials)
     except skill_ab.BudgetExhausted as e:
@@ -7237,6 +7250,13 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="ID",
         help="run a bench case from <example>/fidelity/cases.yaml (its input, fixture "
         "servers and gate answers) instead of --input",
+    )
+    skill_ab.add_argument(
+        "--lead",
+        default=None,
+        choices=("driver", "agent"),
+        help="the compiled side's lead: 'driver' (default) or 'agent' (experimental: the "
+        "source skill's text plus its code parts as commands)",
     )
     skill_ab.add_argument(
         "--replay",
