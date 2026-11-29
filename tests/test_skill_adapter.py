@@ -65,6 +65,9 @@ def emit(
     compiled: Path, out: Path, *, skill_dir: Path | None = None, **options: Any
 ) -> dict[str, Path]:
     pipeline = load_pipeline(compiled / "pipeline.yaml")
+    # These tests describe the driver-led form; tests/test_skill_parts.py has
+    # the agent-led one and the choice between them.
+    options.setdefault("lead", "driver")
     adapter = get_adapter(
         "skill",
         extracted_source_dir=compiled,
@@ -137,6 +140,8 @@ def test_docs_digest_emits_a_skill_and_a_manifest_that_covers_every_file(tmp_pat
         "judges": "session",
         "backend": "mcp",
         "plan_sha256": plan_hash(plan_text),
+        "lead": "driver",
+        "lead_reason": "asked for with --lead",
     }
     assert emitted_skill(out) == recorded["skill"]
     # The agent's real implementations ship verbatim, never a stub.

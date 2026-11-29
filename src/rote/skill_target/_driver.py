@@ -157,6 +157,12 @@ SWEEP_GRACE_DAYS = 1
 #: a login is needed (the run waits for it), no endpoint or a write refused
 #: (configuration), or a server asked for input mid-call. Every runtime's
 #: retry opt-out excludes the same three.
+#: The step kinds a code part may hold (``plan["parts"]``, an agent-led skill):
+#: what this driver runs with no model and no person.
+PART_KINDS = ("call", "mcp")
+#: The most of a part's results a PART block prints inline; past it the block
+#: names the file. A client cuts a command's output near 30,000 characters.
+PART_INLINE_BYTES = 24_000
 NEVER_RETRIED = frozenset({"RoteMcpAuthNeeded", "RoteMcpConfigError", "RoteMcpInputRequired"})
 
 #: ``{{ dotted.path }}``, exactly as the emitted judge's ``_interpolate``
@@ -2910,6 +2916,239 @@ class Driver:
                 _progress(f"sweep skipped {path.name}: {exc}")
         return removed
 
+    # ── agent-led: one code part per command ──
+
+    def part(self, part_id: str, run: str | None, raw: str) -> Block:
+        """Run one code part of an agent-led skill (``plan["parts"]``) and print its results.
+
+        The agent follows the source skill's own text and runs this where the
+        text reaches steps rote compiled. ``raw`` is ``{"input": {...},
+        "values": {<step the agent did>: <its result>}}``: the pipeline input
+        fields the part's steps read, and the results of the agent's own steps
+        they read, each checked against that step's answer schema. Results of
+        earlier parts come from the run folder (``run``), so a large tool result
+        a later code step reads never passes through the agent. Every call runs
+        the part's steps again: it is a command, not a resume.
+        """
+        parts = {p["id"]: p for p in self.plan.get("parts") or []}
+        part = parts.get(part_id)
+        usage = f"{self.command} part <id> [--run <run>] '<json>' | --file <path>"
+        if part is None:
+            known = ", ".join(parts) or "this skill has none"
+            return self._error(None, f"{part_id!r} is not a part ({known}).", usage, usage=True)
+        given = self._parse(run, raw, "the part's JSON")
+        if (
+            not isinstance(given, dict)
+            or set(given) - {"input", "values"}
+            or not all(isinstance(given.get(k, {}), dict) for k in ("input", "values"))
+        ):
+            return self._error(
+                run,
+                'the JSON must be one object with only "input" and "values", each an object.',
+                usage,
+                usage=True,
+            )
+        if run is None:
+            self.sweep()
+            self.root.mkdir(parents=True, mode=0o700, exist_ok=True)
+            os.chmod(self.root, 0o700)
+            run = secrets.token_hex(6)
+            path = self.root / run
+            path.mkdir(mode=0o700)
+            state: dict[str, Any] = {
+                "format": RUN_FORMAT,
+                "skill": self.name,
+                "run": run,
+                "plan_hash": self.plan_hash,
+                "lead": "agent",
+                "input": {},
+                "state": "done",
+                "created": _now(),
+                "parts": [],
+            }
+        else:
+            path = self._dir(run)
+            with self._locked(path):
+                state = self._read(path)
+            if state.get("lead") != "agent":
+                return self._error(run, f"run {run} is not a parts run.", usage, usage=True)
+        state["input"].update(given.get("input") or {})
+        results: dict[str, Any] = {}
+        nodes = path / "nodes"
+        for file in nodes.glob("*.json") if nodes.is_dir() else ():
+            results[file.stem] = json.loads(file.read_text(encoding="utf-8"))["result"]
+        problems: list[str] = []
+        for node_id, value in (given.get("values") or {}).items():
+            step = self.by_id.get(node_id)
+            if step is None or step["kind"] in PART_KINDS:
+                problems.append(
+                    f"values.{node_id}: not a step you do ({', '.join(part['values'])})"
+                )
+                continue
+            if value is not None:  # null: a step the skill skipped
+                schema = step["answer_schema"] if step["kind"] == "gate" else answer_schema(step)
+                if step.get("fan_param"):
+                    schema = {"type": "array", "items": schema}
+                problems += _schema().schema_errors(schema, value, f"values.{node_id}")[:5]
+            results[node_id] = value
+        members = [self.by_id[i] for i in part["steps"]]
+        inside = set(part["steps"])
+        for needed in part["values"]:
+            if needed not in results:
+                shape = _brief(
+                    self.by_id[needed].get("answer_schema") or answer_schema(self.by_id[needed])
+                )
+                problems.append(f"values.{needed} is missing: pass your result for it, {shape}")
+        required = set(self.plan["required_inputs"])
+        for name in part["input_fields"]:
+            if name in required and name not in state["input"]:
+                problems.append(f"input.{name} is missing")
+        earlier = sorted(
+            {
+                str(b[2])
+                for s in members
+                for b in s["bindings"]
+                if b[1] == "node"
+                and b[2] not in inside
+                and b[2] not in results
+                and self.by_id[b[2]]["kind"] in PART_KINDS
+            }
+        )
+        if earlier:
+            before = next(p["id"] for p in parts.values() if earlier[0] in p["steps"])
+            problems.append(
+                f"this part reads {', '.join(earlier)}, which part {before} computes: run "
+                f"{before} first, then this one with --run <the run id it prints>"
+            )
+        if problems:
+            return self._error(run, "; ".join(problems) + ".", usage, usage=True)
+        with self._locked(path):
+            for node_id in given.get("values") or {}:
+                self._write_node(
+                    path,
+                    node_id,
+                    {"result": results[node_id], "answered_by": "agent", "at": _now()},
+                )
+            self._write(path, state)
+
+        order = list(parts)
+        ran: list[dict[str, Any]] = []
+        current: dict[str, Any] | None = part
+        while current is not None:
+            failed = self._run_part(path, current, state["input"], results)
+            if failed is not None:
+                return failed
+            ran.append(current)
+            with self._locked(path):
+                state["parts"] = [*[p for p in state["parts"] if p != current["id"]], current["id"]]
+                self._write(path, state)
+            # The next part goes on in this command when nothing stands between:
+            # every agent step it waits on is one the run's own results skip.
+            rest = order[order.index(current["id"]) + 1 :]
+            current = parts[rest[0]] if rest else None
+            if current is not None:
+                waits = [self.by_id[i] for i in (*current["values"], *current["after"])]
+                if not all(w.get("when") and _step_runs(w, results) is False for w in waits):
+                    current = None
+                else:
+                    results.update({w["id"]: None for w in waits})
+
+        shown = [i for p in ran for i in p["prints"]]
+        printed = {i: results[i] for i in shown}
+        lines: list[str] = []
+        full = _compact(printed)
+        if len(full.encode("utf-8")) <= PART_INLINE_BYTES:
+            lines += [f"{i}: {_compact(v)}" for i, v in printed.items()]
+        else:
+            saved = path / f"{ran[-1]['id']}.json"
+            _atomic_write(saved, json.dumps(printed, ensure_ascii=False))
+            lines.append(f"results: {saved} ({saved.stat().st_size} bytes). Read it.")
+            lines.append("summary: " + summarize(printed))
+        kept = [i for p in ran for i in p["steps"] if i not in shown]
+        if kept:
+            lines.append(
+                "kept for the next part, not yours to read: "
+                + ", ".join(f"{i} {_describe(results[i])}" for i in kept)
+            )
+        if len(ran) > 1:
+            lines.append(
+                f"Part(s) {', '.join(p['id'] for p in ran[1:])} ran too: the step between "
+                "did not apply to this run, so do not run them again."
+            )
+        later = [parts[i] for i in order if i not in state["parts"]]
+        if later:
+            lines.append(
+                f"Go on with the skill. Its next compiled part is {later[0]['id']}: add "
+                f"--run {run} to that command."
+            )
+        else:
+            lines.append("Go on with the skill: no compiled part is left.")
+        return Block("PART", self._head(run, f"part={part_id}"), lines)
+
+    def _run_part(
+        self, path: Path, part: dict[str, Any], run_input: dict[str, Any], results: dict[str, Any]
+    ) -> Block | None:
+        """Run ``part``'s steps into ``results`` and the run folder, or say which failed."""
+        members = [self.by_id[i] for i in part["steps"]]
+        for wave in sorted({int(s["wave"]) for s in members}):
+            for step in (s for s in members if int(s["wave"]) == wave):
+                if step.get("when"):
+                    runs = _step_runs(step, results)
+                    if isinstance(runs, str):
+                        return self._part_failed(path.name, part, step, ValueError(runs))
+                    if not runs:
+                        results[step["id"]] = None
+                        continue
+                try:
+                    value = self._part_step(step, run_input, results)
+                except Exception as exc:  # noqa: BLE001 (reported as the part's failure)
+                    return self._part_failed(path.name, part, step, exc)
+                results[step["id"]] = value
+                with self._locked(path):
+                    self._write_node(path, step["id"], {"result": value, "at": _now()})
+        return None
+
+    def _part_step(
+        self, step: dict[str, Any], run_input: dict[str, Any], results: dict[str, Any]
+    ) -> Any:
+        """One step of a part. A fan_out step runs once per element, in order."""
+        payload = _payload(step, run_input, results)
+        _progress(
+            f"calling {step['server']}.{step['tool']}"
+            if step["kind"] == "mcp"
+            else f"running {step['id']}"
+        )
+        fan = step.get("fan_param")
+        if fan is None:
+            return self._checked(step["id"], self._attempts(step, step["id"], payload))
+        return [
+            self._checked(label, self._attempts(step, label, {**payload, fan: element}))
+            for index, element in enumerate(_fan_list(payload.get(fan), step["id"], fan))
+            for label in [f"{step['id']}[{index}]"]
+        ]
+
+    def _part_failed(
+        self, run: str, part: dict[str, Any], step: dict[str, Any], exc: BaseException
+    ) -> Block:
+        """A part's step failed: the skill's own text still says how to do the steps."""
+        name = type(exc).__name__
+        if name == "RoteMcpAuthNeeded":
+            server = str(getattr(exc, "server", "") or step.get("server") or "")
+            fix = (
+                f"ask the user to run `rote mcp login {server}`, then run this part again "
+                f"with --run {run}"
+            )
+        elif name == "RoteMcpConfigError":
+            fix = self._config_fix(str(exc), str(step.get("server") or ""), "this part again")
+        else:
+            fix = (
+                f"do the steps of part {part['id']} yourself, as the skill describes them, and "
+                "tell the user this part failed and why"
+            )
+        cause = f"{step['id']} raised {name}: {str(exc)[:500]}{_location(exc, self.scripts)}"
+        header = self._head(run, f"part={part['id']}", f"step={step['id']}")
+        return Block("ERROR", header, [redact_urls(cause), f"Fix: {redact_urls(fix)}"], 1)
+
     # ── input ──
 
     def _parse(self, run: str | None, raw: str, what: str) -> Any:
@@ -3218,6 +3457,7 @@ USAGE = (
     "answer <run> <step> '<json>' | --file <path> [--said '<their words>'] "
     "[--with <gate> '<their reply json>']; "
     "tool <run> <step> <tool> '<arguments json>' | --file <path>; "
+    "part <id> [--run <run>] '<json>' | --file <path>; "
     "resume <run>; status [<run>]; cancel <run>; runs [--prune]"
 )
 
@@ -3233,6 +3473,12 @@ def dispatch(driver: Driver, argv: list[str]) -> Block:
             return driver.answer(args[0], args[1], _value_arg(rest, "the answer"), said, ahead)
         if verb == "tool" and len(args) >= 4:
             return driver.tool(args[0], args[1], args[2], _value_arg(args[3:], "the arguments"))
+        if verb == "part" and len(args) >= 2:
+            rest = args[1:]
+            part_run = None
+            if rest[0] == "--run" and len(rest) >= 3:
+                part_run, rest = rest[1], rest[2:]
+            return driver.part(args[0], part_run, _value_arg(rest, "the part's JSON"))
         if verb == "resume" and len(args) == 1:
             return driver.resume(args[0])
         if verb == "status" and len(args) <= 1:

@@ -308,6 +308,8 @@ def _harness(tmp_path: Path, cap: float = 1.0) -> skill_ab.Harness:
         ledger=skill_ab.Ledger(tmp_path / "ledger.json", cap),
         executable=str(FAKE_CLAUDE),
         log=lambda line: print(line, file=sys.stderr),
+        # The fake agent speaks the driver's block protocol.
+        lead="driver",
     )
 
 
@@ -365,7 +367,7 @@ def test_a_compiled_agent_that_skips_the_driver_fails_as_a_bypass(
     monkeypatch.setenv("FAKE_MODE", "bypass")
     (tmp_path / "work").mkdir()
     harness = _harness(tmp_path)
-    compiled_dir = skill_ab.emit_compiled(expense, tmp_path / "work" / "compiled")
+    compiled_dir = skill_ab.emit_compiled(expense, tmp_path / "work" / "compiled", "driver")
     trial = skill_ab.run_trial(harness, expense, "compiled", 1, compiled_dir=compiled_dir)
     assert trial.problems == ("bypassed the driver: no run folder",)
     assert not trial.ok
@@ -378,7 +380,7 @@ def test_a_compiled_agent_that_answers_the_gate_itself_fails(
     monkeypatch.setenv("FAKE_SELF_ANSWER", json.dumps(expense.gate_answers[0]))
     (tmp_path / "work").mkdir()
     harness = _harness(tmp_path)
-    compiled_dir = skill_ab.emit_compiled(expense, tmp_path / "work" / "compiled")
+    compiled_dir = skill_ab.emit_compiled(expense, tmp_path / "work" / "compiled", "driver")
     trial = skill_ab.run_trial(harness, expense, "compiled", 1, compiled_dir=compiled_dir)
     assert trial.calls == ()
     (problem,) = trial.problems
@@ -623,6 +625,7 @@ def _codex_harness(tmp_path: Path, runs: list[dict[str, Any]]) -> skill_ab.Harne
         agent="codex",
         codex_binary=binary,
         runner=runner,
+        lead="driver",
     )
 
 
@@ -640,7 +643,7 @@ def test_a_codex_trial_runs_in_the_translated_gate_and_spends_no_dollars(
     # A zero-dollar cap: a codex trial must neither check nor charge it.
     harness = _codex_harness(tmp_path, runs)
     original = skill_ab.run_trial(harness, expense, "original", 1, compiled_dir=None)
-    compiled_dir = skill_ab.emit_compiled(expense, tmp_path / "work" / "compiled")
+    compiled_dir = skill_ab.emit_compiled(expense, tmp_path / "work" / "compiled", "driver")
     compiled = skill_ab.run_trial(harness, expense, "compiled", 1, compiled_dir=compiled_dir)
     assert harness.ledger.spent == 0 and harness.ledger.runs == []
     first, second = runs
@@ -769,7 +772,7 @@ def test_a_compiled_agent_gets_the_sessions_tools_only_for_do_steps(tmp_path: Pa
         subject = skill_ab.subject_for(
             root / "pipeline.yaml", skill_dir=OPS_REPORT / "skill", case_id="busy_day"
         )
-        compiled_dir = skill_ab.emit_compiled(subject, tmp_path / "work" / name)
+        compiled_dir = skill_ab.emit_compiled(subject, tmp_path / "work" / name, "driver")
         assert skill_ab.has_do_steps(compiled_dir) is (name == "do")
         trial = skill_ab.run_trial(harness, subject, "compiled", 1, compiled_dir=compiled_dir)
         seen[name] = _session_servers(trial)
