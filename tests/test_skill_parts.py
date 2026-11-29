@@ -270,9 +270,30 @@ def test_the_emitted_skill_is_the_source_text_plus_its_parts(tmp_path: Path) -> 
     assert plan["lead"] == "agent" and [p["id"] for p in plan["parts"]] == ["p1", "p2"]
 
 
-def test_a_driver_led_plan_holds_no_parts(tmp_path: Path) -> None:
-    compiled = EXPENSE_AUDIT / "expected"
-    adapter = get_adapter("skill", extracted_source_dir=compiled, skill_dir=EXPENSE_AUDIT / "skill")
-    adapter.emit(load_pipeline(compiled / "pipeline.yaml"), tmp_path / "out")
-    plan = json.loads((tmp_path / "out" / "scripts" / "plan.json").read_text(encoding="utf-8"))
-    assert "parts" not in plan and "lead" not in plan
+def _emitted(tmp_path: Path, example: str, compiled: str, **options: Any) -> dict[str, Any]:
+    root = EXAMPLES / example
+    adapter = get_adapter(
+        "skill", extracted_source_dir=root / compiled, skill_dir=root / "skill", **options
+    )
+    adapter.emit(load_pipeline(root / compiled / "pipeline.yaml"), tmp_path / example)
+    manifest = json.loads((tmp_path / example / ".rote-manifest.json").read_text("utf-8"))
+    plan = json.loads((tmp_path / example / "scripts" / "plan.json").read_text("utf-8"))
+    return {"plan": plan, **manifest["skill"]}
+
+
+def test_rote_chooses_the_lead_from_the_plan(tmp_path: Path) -> None:
+    """Nobody compiling a skill knows which form suits it; the plan shows it."""
+    # Code with a question for a person: the agent leads.
+    audit = _emitted(tmp_path, "expense-audit", "expected")
+    assert audit["lead"] == "agent" and "stops for a person" in audit["lead_reason"]
+    assert audit["plan"]["lead"] == "agent"
+    # Tool calls and code only: one command, so the driver leads.
+    digest = _emitted(tmp_path, "docs-digest", "compiled")
+    assert digest["lead"] == "driver" and "one command" in digest["lead_reason"]
+    assert "parts" not in digest["plan"] and "lead" not in digest["plan"]
+
+
+def test_an_asked_for_lead_wins_and_a_driver_led_plan_holds_no_parts(tmp_path: Path) -> None:
+    audit = _emitted(tmp_path, "expense-audit", "expected", lead="driver")
+    assert audit["lead"] == "driver" and audit["lead_reason"] == "asked for with --lead"
+    assert "parts" not in audit["plan"] and "lead" not in audit["plan"]

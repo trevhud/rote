@@ -1105,7 +1105,7 @@ def install_compiled(
             raise SkillAbError(f"installing {skill.name} failed: {failed[0].error}")
 
 
-def emit_compiled(subject: Subject, out: Path, lead: str = "driver") -> Path:
+def emit_compiled(subject: Subject, out: Path, lead: str | None = None) -> Path:
     """The compiled skill, emitted with ``--runtime skill`` into ``out/<name>``."""
     from rote.adapters.skill import SkillAdapter, SkillAdapterConfig
 
@@ -1146,8 +1146,8 @@ class Harness:
     control_estimate_usd: float = DEFAULT_CONTROL_ESTIMATE_USD
     #: The command the log lines are prefixed with.
     caller: str = "rote eval"
-    #: Who leads the compiled side's run (``rote.plan.Lead``).
-    lead: str = "driver"
+    #: Who leads the compiled side's run (``rote.plan.Lead``); None: rote chooses.
+    lead: str | None = None
 
 
 @contextlib.contextmanager

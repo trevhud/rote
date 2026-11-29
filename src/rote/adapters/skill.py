@@ -87,6 +87,7 @@ from rote.plan import (
     Lead,
     PlanError,
     build_plan,
+    choose_lead,
     code_parts,
     plan_hash,
     plan_text,
@@ -132,7 +133,8 @@ class SkillAdapterConfig:
     #: Who leads a run (:data:`rote.plan.Lead`). ``agent``: SKILL.md is the
     #: source skill's own text plus one command per code part, and the agent
     #: does every other step as the source skill says.
-    lead: Lead = "driver"
+    #: None: rote chooses from the plan (:func:`rote.plan.choose_lead`).
+    lead: Lead | None = None
 
 
 # ───────── the source skill's identity ─────────
@@ -493,6 +495,45 @@ def skill_md(identity: SkillIdentity, pipeline: Pipeline, plan: dict[str, Any]) 
     return "\n".join([*frontmatter, "", *body]) + "\n"
 
 
+#: What rote writes at the top of a compiled skill: a source file of the same
+#: name is not shipped over it.
+_OWN_PATHS = frozenset({SKILL_FILE, "README.md", "scripts", MANIFEST_NAME})
+
+
+def source_files(skill_dir: Path) -> dict[str, str]:
+    """``{relative path: text}`` for the files a source skill ships beside its SKILL.md.
+
+    Every regular UTF-8 file inside the skill dir: a skill names its
+    reference files however it likes (``reference/``, ``templates/x.csv``),
+    and an agent following its text opens them by those paths. Hidden files,
+    symlinks and anything not text are left out, and the whole set is held
+    to the size rote reads of a skill's references.
+    """
+    import os
+
+    from rote.skill_files import REFERENCES_MAX_BYTES, SkillTooLarge
+
+    found: dict[str, str] = {}
+    total = 0
+    for directory, dirs, files in os.walk(skill_dir, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d != "__pycache__")
+        for name in sorted(files):
+            path = Path(directory) / name
+            if name.startswith(".") or path.is_symlink() or not path.is_file():
+                continue
+            total += path.stat().st_size
+            if total > REFERENCES_MAX_BYTES:
+                raise SkillTooLarge(
+                    f"{skill_dir} holds more than {REFERENCES_MAX_BYTES // (1024 * 1024)} MB "
+                    "of files to ship with an agent-led skill"
+                )
+            try:
+                found[path.relative_to(skill_dir).as_posix()] = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+    return found
+
+
 def _source_body(text: str) -> str:
     """A SKILL.md's text below its YAML frontmatter."""
     lines = text.splitlines()
@@ -593,11 +634,15 @@ def agent_led_skill_md(identity: SkillIdentity, pipeline: Pipeline, plan: dict[s
         f"{count} of this skill's steps run as code, in {len(parts)} part(s). Follow the skill "
         "below as written, with one change: where it reaches the steps a part lists, run that "
         "part's command instead of doing them, and use what it prints as their result. Do "
-        "every other step yourself, as the skill says.",
+        "every other step yourself, as the skill says. The code already applies the rules "
+        "and reference files of the steps it replaces: open a reference file only for a "
+        "step you do yourself.",
         "",
         "Pass the JSON as the command's one single-quoted argument, an apostrophe inside it "
         f"as \\u0027. Past about {MAX_ARGUMENT_CHARS:,} characters the command is refused: "
-        "write the JSON to a file in the current directory and pass `--file <path>`.",
+        "write the JSON to a file in the current directory and pass `--file <path>`. Run "
+        "the command exactly as shown and nothing else in the shell: only it is approved, "
+        "and a refused other command does not mean this one is.",
         "",
     ]
     known: set[str] = set()
@@ -879,6 +924,8 @@ class SkillAdapter:
 
     def __init__(self, config: SkillAdapterConfig | None = None) -> None:
         self.config = config or SkillAdapterConfig()
+        #: Why the last plan built here has the lead it has (the manifest records it).
+        self.lead_reason = ""
         if self.config.judges not in JUDGE_MODES:
             raise ValueError(
                 f"judges must be one of {', '.join(JUDGE_MODES)}, got {self.config.judges!r}"
@@ -904,11 +951,15 @@ class SkillAdapter:
             )
         except PlanError as e:
             raise PlanError(f"the skill runtime cannot run this pipeline: {e}") from e
-        if cfg.lead == "agent":
+        parts = code_parts(pipeline, plan)
+        lead, self.lead_reason = (
+            choose_lead(plan, parts) if cfg.lead is None else (cfg.lead, "asked for with --lead")
+        )
+        if lead == "agent":
             # Present only on an agent-led skill, so a driver-led plan is byte
             # for byte what it was.
             plan["lead"] = "agent"
-            plan["parts"] = code_parts(pipeline, plan)
+            plan["parts"] = parts
         problem = unrunnable_step(plan)
         if problem:
             raise PlanError(
@@ -1006,12 +1057,13 @@ class SkillAdapter:
 
         from rote.skill_target import HELPER_FILES, script_files
 
-        if cfg.lead == "agent" and not plan["parts"]:
+        agent_led = plan.get("lead") == "agent"
+        if agent_led and not plan["parts"]:
             raise ValueError(
                 "no step of this pipeline runs as code, so an agent-led compiled skill would "
                 "be the source skill unchanged"
             )
-        render = agent_led_skill_md if cfg.lead == "agent" else skill_md
+        render = agent_led_skill_md if agent_led else skill_md
         written: dict[str, Path] = {
             "SKILL": writer.write(SKILL_FILE, content=render(identity, pipeline, plan)),
             "README": writer.write("README.md", content=readme(identity, pipeline, plan)),
@@ -1022,15 +1074,12 @@ class SkillAdapter:
             written[name.removesuffix(".py").removesuffix(".json")] = scripts.write(
                 name, content=text
             )
-        if cfg.lead == "agent":
+        if agent_led:
             # The source skill's text is the body, so the files it points at
             # ship beside it, at the paths it names.
-            from rote.skill_files import read_references
-
-            source_root = identity.skill_md.parent
-            for ref, text in read_references(source_root, recursive=True):
-                rel = ref.relative_to(source_root).parts
-                written["/".join(rel)] = writer.write(*rel, content=text)
+            for rel, text in source_files(identity.skill_md.parent).items():
+                if rel not in written and rel.split("/")[0] not in _OWN_PATHS:
+                    written[rel] = writer.write(*rel.split("/"), content=text)
         for name in HELPER_FILES.keys() - shipped.keys():
             # A helper an earlier emit shipped and this plan does not need
             # (re-emitted with --judges session, or with no MCP step left):
@@ -1062,8 +1111,8 @@ class SkillAdapter:
                 "judges": cfg.judges,
                 "backend": cfg.external_backend,
                 "plan_sha256": plan_hash(plan_text(plan)),
-                # Only on an agent-led skill, so a driver-led record is what it was.
-                **({"lead": "agent"} if cfg.lead == "agent" else {}),
+                "lead": plan.get("lead", "driver"),
+                "lead_reason": self.lead_reason,
             },
         )
         writer.finalize()

@@ -487,6 +487,50 @@ def code_parts(pipeline: Pipeline, plan: dict[str, Any]) -> list[dict[str, Any]]
     return parts
 
 
+def choose_lead(plan: dict[str, Any], parts: list[dict[str, Any]]) -> tuple[Lead, str]:
+    """``(who leads a compiled skill's run, why)``, from the plan alone.
+
+    A person compiling a skill cannot know which form suits it, and the plan
+    shows it. A run that never needs the agent or a person is one command, so
+    the driver leads: an agent-led skill would only add the source text on top
+    (calendar-reconcile, all code: 52k input tokens driver-led, 66k agent-led,
+    55k as written). A run that stops, for a person or for the agent's own
+    work, is led by the agent: each stop costs what it costs in the source
+    skill, with no block and no extra round trip. Measured 2026-11-28 (Haiku
+    5.5, input tokens, as written / driver-led / agent-led):
+
+    ==================  =============  ===========  ==========  =============
+    skill               stops for      as written   driver-led  agent-led
+    ==================  =============  ===========  ==========  =============
+    cohort-roster       a person       65k to 78k   50k         42k
+    expense-audit       a person       79k to 90k   91k         90k, 23 s/38 s
+    payroll-prep        a person       434k, 188 s  never done  387k, 73 s
+    route-lead          a judge        52k          138k-179k   107k
+    crm-hygiene         a judge        103k         failed      170k
+    ==================  =============  ===========  ==========  =============
+
+    The last two still cost more than the source skill: whether such a skill
+    should compile at all is :mod:`rote.compiler.worth`'s call, not this one's.
+    Judges the inference helper answers are the driver's own calls, so that
+    plan stays driver-led, as does one with no part to offer.
+    """
+    kinds = {s["kind"] for s in plan["steps"]}
+    if plan.get("judges") == "helper":
+        return "driver", "its judges run through the inference helper, inside the driver"
+    stops = kinds & {"gate", "judge", "do", "loop"}
+    if not stops:
+        return "driver", "every step is code or a tool call, so one command runs it all"
+    if not parts:
+        return "driver", "no stretch of its code runs without the agent's own work as input"
+    what = "a person" if stops == {"gate"} else "the agent's own work"
+    return (
+        "agent",
+        f"the run stops for {what}, so the agent follows the skill's own text and runs "
+        f"its {sum(len(p['steps']) for p in parts)} compiled step(s) as "
+        f"{len(parts)} command(s)",
+    )
+
+
 #: Where a loop's inputs go in its task prompt; :func:`loop_task` splits on it.
 _LOOP_INPUTS = "\x00rote-loop-inputs\x00"
 

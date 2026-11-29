@@ -253,9 +253,10 @@ def _add_skill_runtime_args(parser: argparse.ArgumentParser, *, with_skill_dir: 
         default=None,
         choices=LEADS,
         help=(
-            "Who leads the compiled skill's run: 'driver' (default), which runs the whole "
-            "plan and stops for the agent; or 'agent' (experimental), where SKILL.md is the "
-            "source skill's own text and only its code steps are commands the agent runs"
+            "Who leads the compiled skill's run. rote chooses from the plan by default and "
+            "prints its choice. 'driver' runs the whole plan and stops for the agent; "
+            "'agent' keeps the source skill's own text and runs only its code steps as "
+            "commands"
         ),
     )
 
@@ -311,6 +312,11 @@ def _note_skill_dir_name(out_dir: Path) -> None:
     from rote.adapters.skill import emitted_skill
 
     skill = emitted_skill(out_dir)
+    if skill and skill.get("lead_reason"):
+        # rote picks the form, so it says which and why: nobody compiling a
+        # skill can be expected to know which one suits it.
+        form = "agent-led" if skill.get("lead") == "agent" else "fully compiled"
+        print(f"  strategy: {form}: {skill['lead_reason']}", file=sys.stderr)
     if skill and out_dir.resolve().name != skill["name"]:
         print(
             f"rote emit: note: clients expect a skill's folder to be named after it; this one "
@@ -5090,7 +5096,7 @@ def _cmd_eval_skill_ab(args: argparse.Namespace) -> int:
             max_turns=args.max_turns,
             log=log,
             agent=agent,
-            lead=args.lead or "driver",
+            lead=args.lead,
         )
         report = skill_ab.run_subject(harness, subject, args.trials)
     except skill_ab.BudgetExhausted as e:
@@ -7255,8 +7261,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "--lead",
         default=None,
         choices=("driver", "agent"),
-        help="the compiled side's lead: 'driver' (default) or 'agent' (experimental: the "
-        "source skill's text plus its code parts as commands)",
+        help="the compiled side's lead, 'driver' or 'agent'; by default the one rote "
+        "chooses from the plan, as `rote compile` does",
     )
     skill_ab.add_argument(
         "--replay",

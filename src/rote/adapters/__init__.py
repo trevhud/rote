@@ -131,7 +131,7 @@ def _skill_adapter_factory(**options: Any) -> Adapter:
             external_backend=_validated_backend(options) or "mcp",
             judges=options.get("judges") or "session",
             allow_stubs=bool(options.get("allow_stubs")),
-            lead=options.get("lead") or "driver",
+            lead=options.get("lead"),
         )
     )
 
