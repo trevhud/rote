@@ -1,0 +1,257 @@
+{
+ "nodes": {
+  "search_docs": {
+   "unit": 4,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "external_call",
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed single search call with the topic as text."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed single search call with the topic as text."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed single search call with the topic as text."
+    },
+    {
+     "field": "mcp",
+     "value": {
+      "server": "mslearn",
+      "tool": "microsoft_docs_search",
+      "args": {
+       "query": "arg_query"
+      }
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed single search call with the topic as text."
+    },
+    {
+     "field": "system",
+     "value": {
+      "io": "read",
+      "how": "declared_tool",
+      "name": "mslearn"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed single search call with the topic as text."
+    }
+   ]
+  },
+  "pick_reading_list": {
+   "unit": 5,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "pure_function",
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed truncation and field selection over the search results."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input",
+      "search_docs": "search_docs.output"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed truncation and field selection over the search results."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed truncation and field selection over the search results."
+    },
+    {
+     "field": "constants",
+     "value": {
+      "kept_results": 5
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed truncation and field selection over the search results."
+    },
+    {
+     "field": "constant_units",
+     "value": {
+      "kept_results": "count"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed truncation and field selection over the search results."
+    }
+   ]
+  },
+  "read_repo_outline": {
+   "unit": 6,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "external_call",
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to read the repository's wiki structure."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to read the repository's wiki structure."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to read the repository's wiki structure."
+    },
+    {
+     "field": "mcp",
+     "value": {
+      "server": "deepwiki",
+      "tool": "read_wiki_structure",
+      "args": {
+       "repoName": "arg_repoName"
+      }
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to read the repository's wiki structure."
+    },
+    {
+     "field": "system",
+     "value": {
+      "io": "read",
+      "how": "declared_tool",
+      "name": "deepwiki"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to read the repository's wiki structure."
+    }
+   ]
+  },
+  "write_digest": {
+   "unit": 7,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "pure_function",
+     "confidence": 0.85,
+     "rule": "structure pass: Fixed markdown template over already-structured results."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input",
+      "pick_reading_list": "pick_reading_list.output",
+      "read_repo_outline": "read_repo_outline.output"
+     },
+     "confidence": 0.85,
+     "rule": "structure pass: Fixed markdown template over already-structured results."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.85,
+     "rule": "structure pass: Fixed markdown template over already-structured results."
+    }
+   ]
+  }
+ },
+ "review": [],
+ "rule_tables": [],
+ "structure": {
+  "model": "anthropic/claude-haiku-5.5",
+  "lane": "Anthropic API",
+  "rounds": 1,
+  "contradictions": [
+   []
+  ],
+  "resolved": [],
+  "redecided": [],
+  "checked": [],
+  "changed": [],
+  "kept": [],
+  "cost_usd": 0.073578,
+  "usage": [
+   {
+    "model": "anthropic/claude-haiku-5.5",
+    "input_tokens": 12375,
+    "output_tokens": 2738,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   },
+   {
+    "model": "anthropic/claude-sonnet-5.5",
+    "input_tokens": 2726,
+    "output_tokens": 2512,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   },
+   {
+    "model": "anthropic/claude-sonnet-5.5",
+    "input_tokens": 2095,
+    "output_tokens": 3621,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   }
+  ]
+ },
+ "decider": {
+  "name": "clef",
+  "model": "@cf/cloudflare/clef",
+  "cost_usd": 0.002614,
+  "units": {
+   "0": {
+    "kind": "agent_loop",
+    "kind_confidence": 0.2931,
+    "human": 0.0505
+   },
+   "1": {
+    "kind": "pure_function",
+    "kind_confidence": 0.3786,
+    "human": 0.0246
+   },
+   "2": {
+    "kind": "external_call",
+    "kind_confidence": 0.8422,
+    "human": 0.0208
+   },
+   "3": {
+    "kind": "external_call",
+    "kind_confidence": 0.8237,
+    "human": 0.0124
+   },
+   "4": {
+    "kind": "external_call",
+    "kind_confidence": 0.96,
+    "human": 0.0091
+   },
+   "5": {
+    "kind": "pure_function",
+    "kind_confidence": 0.8412,
+    "human": 0.0163
+   },
+   "6": {
+    "kind": "external_call",
+    "kind_confidence": 0.9614,
+    "human": 0.0076
+   },
+   "7": {
+    "kind": "pure_function",
+    "kind_confidence": 0.8237,
+    "human": 0.0141
+   }
+  }
+ },
+ "checker": {
+  "decider": "clef",
+  "why": "the default: Clef, the best-measured decision model with credentials here (Workers AI)"
+ }
+}

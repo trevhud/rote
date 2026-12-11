@@ -1,0 +1,221 @@
+version: 0.1.0
+description: Build a short reading list on a Microsoft technology from Microsoft Learn,
+  plus the wiki outline of the open-source repo that goes with it.
+name: docs-digest
+source_skill: ../../skill
+input:
+  type: DocsDigestInput
+  input_schema:
+    type: object
+    properties:
+      repo:
+        type: string
+      topic:
+        type: string
+    required:
+    - repo
+    - topic
+edges:
+- from: search_docs
+  to: pick_reading_list
+- from: pick_reading_list
+  to: write_digest
+- from: read_repo_outline
+  to: write_digest
+entry_nodes:
+- search_docs
+- read_repo_outline
+exit_nodes:
+- write_digest
+nodes:
+- description: Searches Microsoft Learn with the topic and returns the tool's structured
+    result, an object whose results array holds the matching documentation chunks.
+  output:
+    results: list
+  output_schema:
+    type: object
+    properties:
+      results:
+        type: array
+        items:
+          type: object
+          properties:
+            id:
+              type:
+              - string
+              - 'null'
+              description: Result identifier, if any
+            title:
+              type: string
+              description: Article title
+            content:
+              type:
+              - string
+              - 'null'
+              description: Content excerpt of the result
+            contentUrl:
+              type: string
+              description: Link to the article
+            content_omitted:
+              type: boolean
+              description: Whether the content was omitted
+            extensionData:
+              type:
+              - object
+              - 'null'
+              properties: {}
+              description: Extra data attached to the result
+          required:
+          - title
+          - contentUrl
+        description: Search results, up to 10, in ranked order
+    required:
+    - results
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: &id001
+          repo:
+            type: string
+          topic:
+            type: string
+        required: &id002
+        - repo
+        - topic
+      arg_query:
+        type: string
+  id: search_docs
+  kind: external_call
+  inputs:
+    request: pipeline.input
+    arg_query: pipeline.input.topic
+  mandatory: true
+  impl: extracted/search_docs.py:search_docs
+  mcp:
+    server: mslearn
+    tool: microsoft_docs_search
+    args:
+      query: arg_query
+  retry:
+    max: 3
+    backoff: exponential
+  source:
+    section: 1. Search Microsoft Learn
+- description: Keeps the first 5 search results and, for each, its title and link.
+  output:
+    reading_list: list
+  output_schema:
+    type: object
+    properties: &id003
+      reading_list:
+        type: array
+        items:
+          type: object
+          properties:
+            title:
+              type: string
+              description: Result title as text
+            url:
+              type: string
+              description: Result link as text
+            row:
+              type: object
+              properties: {}
+              description: The source search result record, whole
+          required:
+          - title
+          - url
+          - row
+        description: First kept results in search order
+    required: &id004
+    - reading_list
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      search_docs: {}
+  id: pick_reading_list
+  kind: pure_function
+  inputs:
+    request: pipeline.input
+    search_docs: search_docs.output
+  mandatory: true
+  constants:
+    kept_results: 5
+  constant_units:
+    kept_results: count
+  impl: extracted/pick_reading_list.py:pick_reading_list
+  source:
+    section: 2. Pick the reading list
+- description: Reads the wiki outline of the GitHub repository from DeepWiki and returns
+    it as text, as the server returned it.
+  output: dict
+  output_schema:
+    type: string
+    description: Wiki outline text; inferred as a string since read_wiki_structure
+      returns a list of documentation topics as text
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      arg_repoName:
+        type: string
+  id: read_repo_outline
+  kind: external_call
+  inputs:
+    request: pipeline.input
+    arg_repoName: pipeline.input.repo
+  mandatory: true
+  impl: extracted/read_repo_outline.py:read_repo_outline
+  mcp:
+    server: deepwiki
+    tool: read_wiki_structure
+    args:
+      repoName: arg_repoName
+  retry:
+    max: 3
+    backoff: exponential
+  source:
+    section: 3. Read the repo's wiki outline
+- description: Builds the markdown digest with a Reading list section of linked titles
+    and a Repo outline section holding the wiki outline.
+  output:
+    digest: str
+  output_schema:
+    type: object
+    properties:
+      digest:
+        type: string
+        description: Markdown document with Reading list and Repo outline sections
+    required:
+    - digest
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      pick_reading_list:
+        type: object
+        properties: *id003
+        required: *id004
+      read_repo_outline: {}
+  id: write_digest
+  kind: pure_function
+  inputs:
+    request: pipeline.input
+    pick_reading_list: pick_reading_list.output
+    read_repo_outline: read_repo_outline.output
+  mandatory: true
+  impl: extracted/write_digest.py:write_digest
+  source:
+    section: 4. Write the digest

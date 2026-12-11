@@ -1,0 +1,137 @@
+search_docs:
+  description: Searches Microsoft Learn with the topic and returns the tool's structured
+    result, an object whose results array holds the matching documentation chunks.
+  output_schema:
+    type: object
+    properties:
+      results:
+        type: array
+        items:
+          type: object
+          properties:
+            id:
+              type:
+              - string
+              - 'null'
+              description: Result identifier, if any
+            title:
+              type: string
+              description: Article title
+            content:
+              type:
+              - string
+              - 'null'
+              description: Content excerpt of the result
+            contentUrl:
+              type: string
+              description: Link to the article
+            content_omitted:
+              type: boolean
+              description: Whether the content was omitted
+            extensionData:
+              type:
+              - object
+              - 'null'
+              properties: {}
+              description: Extra data attached to the result
+          required:
+          - title
+          - contentUrl
+        description: Search results, up to 10, in ranked order
+    required:
+    - results
+  output:
+    results: list
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: &id001
+          repo:
+            type: string
+          topic:
+            type: string
+        required: &id002
+        - repo
+        - topic
+      arg_query:
+        type: string
+pick_reading_list:
+  description: Keeps the first 5 search results and, for each, its title and link.
+  output_schema:
+    type: object
+    properties: &id003
+      reading_list:
+        type: array
+        items:
+          type: object
+          properties:
+            title:
+              type: string
+              description: Result title as text
+            url:
+              type: string
+              description: Result link as text
+            row:
+              type: object
+              properties: {}
+              description: The source search result record, whole
+          required:
+          - title
+          - url
+          - row
+        description: First kept results in search order
+    required: &id004
+    - reading_list
+  output:
+    reading_list: list
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      search_docs: {}
+read_repo_outline:
+  description: Reads the wiki outline of the GitHub repository from DeepWiki and returns
+    it as text, as the server returned it.
+  output_schema:
+    type: string
+    description: Wiki outline text; inferred as a string since read_wiki_structure
+      returns a list of documentation topics as text
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      arg_repoName:
+        type: string
+write_digest:
+  description: Builds the markdown digest with a Reading list section of linked titles
+    and a Repo outline section holding the wiki outline.
+  output_schema:
+    type: object
+    properties:
+      digest:
+        type: string
+        description: Markdown document with Reading list and Repo outline sections
+    required:
+    - digest
+  output:
+    digest: str
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      pick_reading_list:
+        type: object
+        properties: *id003
+        required: *id004
+      read_repo_outline: {}

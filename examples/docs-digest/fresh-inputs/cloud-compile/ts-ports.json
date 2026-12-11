@@ -1,0 +1,14 @@
+[
+  {
+    "node": "pick_reading_list",
+    "status": "checked",
+    "cases": 10,
+    "reason": ""
+  },
+  {
+    "node": "write_digest",
+    "status": "checked",
+    "cases": 5,
+    "reason": ""
+  }
+]
