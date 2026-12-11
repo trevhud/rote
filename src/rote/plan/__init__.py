@@ -405,8 +405,9 @@ def code_parts(pipeline: Pipeline, plan: dict[str, Any]) -> list[dict[str, Any]]
     Each part: ``id``, ``steps`` (in plan order), ``input_fields`` (the
     pipeline input fields its steps bind; ``whole_input`` when one binds the
     input whole), ``values`` (agent steps whose result a step binds or is
-    conditional on), ``after`` (agent steps it only follows), ``prints`` (its
-    steps an agent step, or nothing, reads: the rest are kept for later parts)
+    conditional on, and every gate a step follows), ``after`` (other agent
+    steps it only follows), ``prints`` (its steps an agent step, a dropped
+    part or nothing reads: the rest are kept for later parts)
     and ``tool_calls`` (how many of its steps call a tool or vendor code).
 
     Only a part that pays is returned. A part that reads the agent's own work
@@ -455,6 +456,11 @@ def code_parts(pipeline: Pipeline, plan: dict[str, Any]) -> list[dict[str, Any]]
                     values.setdefault(node_id, None)
             if s.get("when") and s["when"]["node"] not in code:
                 values.setdefault(s["when"]["node"], None)
+            # A gate the part only follows is still an approval of its steps:
+            # the command takes the person's answer, as the driver's own run does.
+            for p in sorted(before[s["id"]]):
+                if kind[p] == "gate":
+                    values.setdefault(p, None)
         after = sorted(
             {p for s in members for p in before[s["id"]] if p not in code and p not in values}
         )
@@ -472,18 +478,19 @@ def code_parts(pipeline: Pipeline, plan: dict[str, Any]) -> list[dict[str, Any]]
                 "whole_input": whole,
                 "values": list(values),
                 "after": after,
-                "prints": [
-                    s["id"]
-                    for s in members
-                    if s["id"] in exits
-                    or not readers[s["id"]]
-                    or any(r not in code for r in readers[s["id"]])
-                ],
                 "tool_calls": sum(
                     1 for s in members if s["kind"] == "mcp" or s["node_kind"] == "external_call"
                 ),
             }
         )
+    for part in parts:  # after the drop pass: the agent does a dropped step itself
+        part["prints"] = [
+            i
+            for i in part["steps"]
+            if i in exits
+            or not readers[i]
+            or any(r not in code or r in dropped for r in readers[i])
+        ]
     return parts
 
 

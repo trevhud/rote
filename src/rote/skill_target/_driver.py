@@ -153,16 +153,16 @@ SWEEP_FINISHED_DAYS = 7
 SWEEP_WAITING_DAYS = 30
 SWEEP_GRACE_DAYS = 1
 
-#: Failures no retry can fix, matched by name (``_rote_mcp`` loads lazily):
-#: a login is needed (the run waits for it), no endpoint or a write refused
-#: (configuration), or a server asked for input mid-call. Every runtime's
-#: retry opt-out excludes the same three.
 #: The step kinds a code part may hold (``plan["parts"]``, an agent-led skill):
 #: what this driver runs with no model and no person.
 PART_KINDS = ("call", "mcp")
 #: The most of a part's results a PART block prints inline; past it the block
 #: names the file. A client cuts a command's output near 30,000 characters.
 PART_INLINE_BYTES = 24_000
+#: Failures no retry can fix, matched by name (``_rote_mcp`` loads lazily):
+#: a login is needed (the run waits for it), no endpoint or a write refused
+#: (configuration), or a server asked for input mid-call. Every runtime's
+#: retry opt-out excludes the same three.
 NEVER_RETRIED = frozenset({"RoteMcpAuthNeeded", "RoteMcpConfigError", "RoteMcpInputRequired"})
 
 #: ``{{ dotted.path }}``, exactly as the emitted judge's ``_interpolate``
@@ -963,8 +963,18 @@ class Driver:
             finally:
                 fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
-    def _read(self, path: Path) -> dict[str, Any]:
+    def _read(self, path: Path, *, parts: bool = False) -> dict[str, Any]:
+        """The run's journal. ``parts`` says the caller is ``part``: a run is
+        either the driver's or an agent-led skill's parts, never both."""
         state: dict[str, Any] = json.loads((path / "run.json").read_text(encoding="utf-8"))
+        if (state.get("lead") == "agent") != parts:
+            what = "is not a parts run" if parts else "is an agent-led skill's parts run"
+            fix = (
+                f"{self.command} part <id> '<json>' starts one"
+                if parts
+                else f"its only command is {self.command} part <id> --run {path.name} '<json>'"
+            )
+            raise Stop(self._error(path.name, f"run {path.name} {what}.", fix, usage=True))
         if state.get("format") != RUN_FORMAT:
             raise Stop(
                 self._error(
@@ -2969,14 +2979,13 @@ class Driver:
         else:
             path = self._dir(run)
             with self._locked(path):
-                state = self._read(path)
-            if state.get("lead") != "agent":
-                return self._error(run, f"run {run} is not a parts run.", usage, usage=True)
+                state = self._read(path, parts=True)
         state["input"].update(given.get("input") or {})
         results: dict[str, Any] = {}
         nodes = path / "nodes"
         for file in nodes.glob("*.json") if nodes.is_dir() else ():
             results[file.stem] = json.loads(file.read_text(encoding="utf-8"))["result"]
+        self._skips(results)
         problems: list[str] = []
         for node_id, value in (given.get("values") or {}).items():
             step = self.by_id.get(node_id)
@@ -2985,7 +2994,16 @@ class Driver:
                     f"values.{node_id}: not a step you do ({', '.join(part['values'])})"
                 )
                 continue
-            if value is not None:  # null: a step the skill skipped
+            if value is None:
+                # Null says the skill skipped the step, which only its own
+                # condition can do: an approval is never waved through.
+                runs = _step_runs(step, results) if step.get("when") else True
+                if runs is True:
+                    problems.append(
+                        f"values.{node_id}: null is for a step the skill skipped, and this "
+                        "one applies to this run: pass its result"
+                    )
+            else:
                 schema = step["answer_schema"] if step["kind"] == "gate" else answer_schema(step)
                 if step.get("fan_param"):
                     schema = {"type": "array", "items": schema}
@@ -3040,6 +3058,7 @@ class Driver:
                 return failed
             ran.append(current)
             with self._locked(path):
+                state = self._read(path, parts=True)  # another part command may have written
                 state["parts"] = [*[p for p in state["parts"] if p != current["id"]], current["id"]]
                 self._write(path, state)
             # The next part goes on in this command when nothing stands between:
@@ -3047,11 +3066,11 @@ class Driver:
             rest = order[order.index(current["id"]) + 1 :]
             current = parts[rest[0]] if rest else None
             if current is not None:
-                waits = [self.by_id[i] for i in (*current["values"], *current["after"])]
-                if not all(w.get("when") and _step_runs(w, results) is False for w in waits):
+                self._skips(results)
+                waits = (*current["values"], *current["after"])
+                lacks = required & set(current["input_fields"]) - set(state["input"])
+                if lacks or not all(i in results and results[i] is None for i in waits):
                     current = None
-                else:
-                    results.update({w["id"]: None for w in waits})
 
         shown = [i for p in ran for i in p["prints"]]
         printed = {i: results[i] for i in shown}
@@ -3084,6 +3103,17 @@ class Driver:
         else:
             lines.append("Go on with the skill: no compiled part is left.")
         return Block("PART", self._head(run, f"part={part_id}"), lines)
+
+    def _skips(self, results: dict[str, Any]) -> None:
+        """Give each step the run's own results skip its null result.
+
+        A skip is never written to the run folder (no file may stand in for a
+        gate a person never answered), so every ``part`` command derives it
+        again, in plan order, from the results it holds."""
+        for step in self.plan["steps"]:
+            skippable = step.get("when") and step["id"] not in results
+            if skippable and _step_runs(step, results) is False:
+                results[step["id"]] = None
 
     def _run_part(
         self, path: Path, part: dict[str, Any], run_input: dict[str, Any], results: dict[str, Any]

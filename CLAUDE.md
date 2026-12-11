@@ -1174,6 +1174,17 @@ Rules to keep (`rote.plan.code_parts`, `tests/test_skill_parts.py`):
 - **One command runs on into the next part** when every step that part waits
   on has a `when` the run's results make false. Without it a skipped gate
   cost a second command.
+- **A part takes the answer of every gate it follows**, bound or not
+  (`values`), and null only for a step whose own `when` the run's results do
+  not make true. The driver's calls skip the client's approval prompts, so a
+  write ordered after an approval must not run on a bare command.
+- **A skip is derived on every command, never written** (`Driver._skips`).
+  A skipped code step left no node file, and the next part then asked for
+  its part to be run again, forever.
+- **A step only a dropped part reads is printed**: the agent does that part
+  itself and needs what it read.
+- **A parts run and a driver run take only their own commands** (`_read`):
+  `status` on a parts run used to die on a missing result.json.
 - **A failed part hands the work back**, naming the part: the agent does
   those steps as the skill describes them and tells the user.
 - **Only an agent-led plan holds `lead` and `parts`.** Tests of the driver

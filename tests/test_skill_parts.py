@@ -130,8 +130,9 @@ def test_code_steps_are_grouped_by_the_agent_steps_before_them() -> None:
     # The judge reads prepped, so the agent is shown it; tallied reads it from the run.
     assert first["prints"] == ["prepped"]
     assert second["values"] == ["classify"] and second["after"] == []
-    # The gate binds nothing into published: it only has to come first.
-    assert third["values"] == [] and third["after"] == ["approve"]
+    # The gate binds nothing into published, and its answer is still asked for:
+    # an approval the command never took would be no approval.
+    assert third["values"] == ["approve"] and third["after"] == []
     assert third["prints"] == ["published"]
 
 
@@ -180,6 +181,73 @@ def test_a_part_goes_on_into_the_next_when_the_step_between_is_skipped(tmp_path:
         assert ("no compiled part is left" in out) is both
 
 
+def test_a_skipped_code_step_does_not_block_the_parts_after_it(tmp_path: Path) -> None:
+    """A skip is never written, so each command works it out again from the run."""
+    skipped = json.loads(json.dumps(MIXED))
+    skipped["nodes"][0]["impl"] = "extracted/prep.py:prep_flagged"
+    skipped["nodes"].insert(
+        1,
+        {
+            "id": "extra",
+            "kind": "pure_function",
+            "description": "Extra notes, when there are many.",
+            "impl": "extracted/prep.py:extra",
+            "inputs": {"count": "prepped.output.count"},
+            "when": "prepped.output.many",
+        },
+    )
+    skipped["nodes"][3]["inputs"]["extra"] = "extra.output"
+    skipped["edges"] += [{"from": "prepped", "to": "extra"}, {"from": "extra", "to": "tallied"}]
+    plan = _plan(skipped)
+    assert plan["parts"][0]["steps"] == ["prepped", "extra"]
+    scripts = tmp_path / "scripts"
+    write_scripts(scripts, plan)
+    (scripts / "extracted").mkdir(exist_ok=True)
+    (scripts / "extracted" / "__init__.py").write_text("", encoding="utf-8")
+    source = PREP.replace('"count": len(items)}', '"count": len(items), "many": len(items) > 2}')
+    source = source.replace("def tally(labels, count):", "def tally(labels, count, extra):")
+    source = source.replace('"of": count}', '"of": count, "extra": extra}')
+    source += "\nprep_flagged = prep\n\n\ndef extra(count):\n    return {'more': count}\n"
+    (scripts / "extracted" / "prep.py").write_text(source, encoding="utf-8")
+    _, out = drive(scripts, "part", "p1", '{"input": {"items": ["a"]}}')
+    assert not (run_dir(out) / "nodes" / "extra.json").exists()
+    values = '{"values": {"classify": {"labels": ["keep"]}}}'
+    status, out = drive(scripts, "part", "p2", "--run", header(out)["run"], values)
+    assert status == 0, out
+    assert 'tallied: {"kept":1,"of":1,"extra":null}' in out
+
+
+def test_a_step_only_a_dropped_part_reads_is_shown_to_the_agent() -> None:
+    """The agent does a dropped part's steps itself, so it needs what they read."""
+    judged = json.loads(json.dumps(MIXED))
+    judged["nodes"][1] = {
+        "id": "classify",
+        "kind": "llm_judge",
+        "description": "Keep or drop each note.",
+        "inputs": {"total": "pipeline.input.items"},
+        "signature_spec": {
+            "prompt": "Keep or drop: {{ total }}",
+            "input_schema": {
+                "type": "object",
+                "properties": {"total": {"type": "array"}},
+                "required": ["total"],
+            },
+            "output_schema": LABELS,
+        },
+    }
+    judged["edges"] = [e for e in judged["edges"] if e != {"from": "prepped", "to": "classify"}]
+    judged["entry_nodes"] = ["prepped", "classify"]
+    (only,) = _plan(judged)["parts"]
+    # Only tallied reads prepped, and tallied reads the judge, so it is the agent's.
+    assert only["steps"] == ["prepped"] and only["prints"] == ["prepped"]
+
+
+def test_a_parts_run_and_a_driver_run_take_only_their_own_commands(skill: Path) -> None:
+    _, out = drive(skill, "part", "p1", '{"input": {"items": ["a"]}}')
+    status, out = drive(skill, "status", header(out)["run"])
+    assert status == 2 and "is an agent-led skill's parts run" in out
+
+
 def test_a_part_runs_its_steps_and_a_later_part_reads_them_from_the_run(skill: Path) -> None:
     status, out = drive(skill, "part", "p1", '{"input": {"items": ["a", "b", "c"]}}')
     assert status == 0, out
@@ -197,6 +265,12 @@ def test_a_part_runs_its_steps_and_a_later_part_reads_them_from_the_run(skill: P
     assert record["answered_by"] == "agent"
 
     status, out = drive(skill, "part", "p3", "--run", run, "{}")
+    assert status == 2 and "values.approve is missing" in out
+    # Null is for a step the skill skipped, and nothing skips this approval.
+    status, out = drive(skill, "part", "p3", "--run", run, '{"values": {"approve": null}}')
+    assert status == 2 and "null is for a step the skill skipped" in out
+    assert not (run_dir(out) / "nodes" / "published.json").exists()
+    status, out = drive(skill, "part", "p3", "--run", run, '{"values": {"approve": {"ok": true}}}')
     assert status == 0, out
     assert 'published: {"published":2}' in out
     assert "no compiled part is left" in out
@@ -238,7 +312,7 @@ def test_a_failed_step_hands_the_part_back_to_the_skill_s_own_text(skill: Path) 
     _, out = drive(skill, "part", "p1", '{"input": {"items": ["a"]}}')
     run = header(out)["run"]
     drive(skill, "part", "p2", "--run", run, '{"values": {"classify": {"labels": ["keep"]}}}')
-    status, out = drive(skill, "part", "p3", "--run", run, "{}")
+    status, out = drive(skill, "part", "p3", "--run", run, '{"values": {"approve": {"ok": true}}}')
     assert status == 1
     assert header(out)["kind"] == "ERROR" and header(out)["step"] == "published"
     assert "nothing to publish" in out
@@ -297,3 +371,23 @@ def test_an_asked_for_lead_wins_and_a_driver_led_plan_holds_no_parts(tmp_path: P
     audit = _emitted(tmp_path, "expense-audit", "expected", lead="driver")
     assert audit["lead"] == "driver" and audit["lead_reason"] == "asked for with --lead"
     assert "parts" not in audit["plan"] and "lead" not in audit["plan"]
+
+
+def test_a_source_file_never_lands_on_rotes_own_files(tmp_path: Path) -> None:
+    """On a case-insensitive disk `readme.md` is README.md and `Scripts/` is scripts/."""
+    import shutil
+
+    skill = tmp_path / "skill"
+    shutil.copytree(EXPENSE_AUDIT / "skill", skill)
+    (skill / "readme.md").write_text("theirs", encoding="utf-8")
+    (skill / "Scripts").mkdir()
+    (skill / "Scripts" / "run.py").write_text("raise SystemExit('theirs')", encoding="utf-8")
+    compiled = EXPENSE_AUDIT / "expected"
+    adapter = get_adapter("skill", extracted_source_dir=compiled, skill_dir=skill, lead="agent")
+    out = tmp_path / "out"
+    adapter.emit(load_pipeline(compiled / "pipeline.yaml"), out)
+    assert "theirs" not in (out / "README.md").read_text(encoding="utf-8")
+    assert "theirs" not in (out / "scripts" / "run.py").read_text(encoding="utf-8")
+    # Nor beside them: the writer would park a colliding file as `<name>.new`.
+    named = sorted(p.name for p in out.rglob("*") if p.name.lower().startswith(("readme", "run.")))
+    assert named == ["README.md", "run.py"]

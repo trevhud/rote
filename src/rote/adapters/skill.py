@@ -1077,8 +1077,13 @@ class SkillAdapter:
         if agent_led:
             # The source skill's text is the body, so the files it points at
             # ship beside it, at the paths it names.
+            own = {name.casefold() for name in _OWN_PATHS}
+            taken: set[str] = set()
             for rel, text in source_files(identity.skill_md.parent).items():
-                if rel not in written and rel.split("/")[0] not in _OWN_PATHS:
+                # Compared without case: on a case-insensitive disk `readme.md`
+                # or `Scripts/x.py` would land on rote's own files.
+                if rel.split("/")[0].casefold() not in own and rel.casefold() not in taken:
+                    taken.add(rel.casefold())
                     written[rel] = writer.write(*rel.split("/"), content=text)
         for name in HELPER_FILES.keys() - shipped.keys():
             # A helper an earlier emit shipped and this plan does not need
