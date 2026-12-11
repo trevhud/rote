@@ -34,7 +34,7 @@ from __future__ import annotations
 import copy
 import json
 import re
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
@@ -580,6 +580,102 @@ class Structure:
         }
 
 
+# ── the schema as sent ────────────────────────────────────────────────────
+
+#: Lists the answer writes as one line of text on the wire, ``(path, how)``.
+#: The Messages API compiles an answer schema into a grammar and refuses one
+#: that is too large ("The compiled grammar is too large"). Measured
+#: 2026-12-10 on claude-haiku-5-5: ``SCHEMA`` as it stands is refused, so
+#: every compile on the api lane (and so every rote cloud compile) died in the
+#: structure pass, from the day a gate answer's ``fields`` and the run's
+#: ``run_outputs`` were added. ``claude -p`` sends a schema as a tool, which
+#: has no such limit, and no test calls a model, so nothing showed it. A list
+#: costs about three plain fields and a list of objects about six; these five
+#: are lists of names, which read the same as text. With them as text the
+#: skeleton's schema fits with room for 7 more plain fields and the
+#: second-opinion schema for 3 (``scripts/structure-grammar-probe.py``
+#: measures it). Everything past the call works on ``SCHEMA``'s own shapes:
+#: :func:`from_wire` converts an answer, :func:`to_wire` a previous answer
+#: shown back to the model.
+_NAMES = "names separated by commas, or ''"
+_WIRE_TEXT: dict[tuple[str, ...], str] = {
+    ("run_outputs",): f"every result the skill says the run produces, snake_case: {_NAMES}",
+    ("nodes", "gate", "payload"): f"the answer's keys: {_NAMES}",
+    ("nodes", "gate", "answers", "fields"): (f"a record's field {_NAMES} for any other shape"),
+    ("nodes", "gate", "shows"): (
+        "only what the person needs to see to decide, as name=source pairs separated by "
+        "commas: a snake_case name, then '<node id>.<output key>', '<node id>' for a "
+        "result with no keys, or 'pipeline.input.<field>'. '' for none"
+    ),
+    ("nodes", "loop", "tools"): f"the loop's tool {_NAMES}",
+}
+
+
+def _wire_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = json.loads(json.dumps(schema))
+    for path, description in _WIRE_TEXT.items():
+        at = out
+        for key in path[:-1]:
+            at = at["properties"][key]
+            at = at["items"] if at.get("type") == "array" else at
+        at["properties"][path[-1]] = _str(description=description)
+    return out
+
+
+def _each(answer: dict[str, Any], path: tuple[str, ...]) -> Iterator[dict[str, Any]]:
+    """Every object in ``answer`` that holds ``path``'s last key."""
+    holders = [answer]
+    for key in path[:-1]:
+        found: list[dict[str, Any]] = []
+        for holder in holders:
+            value = holder.get(key)
+            found += [
+                v for v in (value if isinstance(value, list) else [value]) if isinstance(v, dict)
+            ]
+        holders = found
+    return iter(holders)
+
+
+def from_wire(answer: dict[str, Any]) -> dict[str, Any]:
+    """``answer`` with each text list read back into ``SCHEMA``'s shape.
+
+    A value that is already a list is left alone, so a recorded answer and a
+    caller's own stay valid."""
+    for path in _WIRE_TEXT:
+        for holder in _each(answer, path):
+            value = holder.get(path[-1])
+            if not isinstance(value, str):
+                continue
+            parts = [part.strip() for part in value.split(",") if part.strip()]
+            if path[-1] == "shows":
+                holder["shows"] = [
+                    {"name": name.strip(), "from": source.strip()}
+                    for name, _, source in (part.partition("=") for part in parts)
+                ]
+            else:
+                holder[path[-1]] = parts
+    return answer
+
+
+def to_wire(answer: dict[str, Any]) -> dict[str, Any]:
+    """A copy of ``answer`` as the model writes it, for a prompt that shows it back."""
+    out: dict[str, Any] = json.loads(json.dumps(answer))
+    for path in _WIRE_TEXT:
+        for holder in _each(out, path):
+            value = holder.get(path[-1])
+            if not isinstance(value, list):
+                continue
+            if path[-1] == "shows":
+                holder["shows"] = ", ".join(
+                    f"{s.get('name', '')}={s.get('from', '')}" for s in value if isinstance(s, dict)
+                )
+            else:
+                holder[path[-1]] = ", ".join(str(v) for v in value)
+    return out
+
+
+WIRE_SCHEMA: dict[str, Any] = _wire_schema(SCHEMA)
+
 #: The second-opinion round's answer: the skeleton, plus a quoted reason for
 #: each disagreement it keeps.
 SECOND_OPINION_SCHEMA: dict[str, Any] = _obj(
@@ -599,6 +695,7 @@ SECOND_OPINION_SCHEMA: dict[str, Any] = _obj(
         },
     }
 )
+SECOND_OPINION_WIRE_SCHEMA: dict[str, Any] = _wire_schema(SECOND_OPINION_SCHEMA)
 #: The fewest words a keep's quote may have (provenance's citation floor).
 KEEP_QUOTE_MIN_WORDS = 4
 #: How many second-opinion answers: the first, and one more when a kept
@@ -1682,7 +1779,7 @@ def decide(
                 client=lane.client,
                 model=lane.model,
                 prompt=prompt,
-                output_schema=SCHEMA,
+                output_schema=WIRE_SCHEMA,
                 sdk_client=client,
                 max_tokens=MAX_TOKENS,
             )
@@ -1691,6 +1788,7 @@ def decide(
                 f"the System-1 structure pass ({lane.model}) failed: {e}",
                 result.usage + billed_rows(e),
             ) from e
+        answer = from_wire(answer)
         result.usage += [{"model": m, **u} for m, u in rows]
         result.rounds = round_ + 1
         if round_ == 0:
@@ -1707,7 +1805,7 @@ def decide(
             base
             + "\n\n"
             + _REPAIR.format(
-                previous=json.dumps(answer, indent=1),
+                previous=json.dumps(to_wire(answer), indent=1),
                 contradictions="\n".join(f"- {c}" for c in found),
             )
         )
@@ -1778,7 +1876,7 @@ def _second_opinion(
         base
         + "\n\n"
         + _SECOND_OPINION.format(
-            previous=json.dumps(answer, indent=1),
+            previous=json.dumps(to_wire(answer), indent=1),
             disagreements="\n".join(f"- section {d.section}: {d.text}" for d in first),
         )
     )
@@ -1791,7 +1889,7 @@ def _second_opinion(
                 client=lane.client,
                 model=lane.model,
                 prompt=prompt,
-                output_schema=SECOND_OPINION_SCHEMA,
+                output_schema=SECOND_OPINION_WIRE_SCHEMA,
                 sdk_client=client,
                 max_tokens=MAX_TOKENS,
             )
@@ -1800,6 +1898,7 @@ def _second_opinion(
                 f"the System-1 structure pass ({lane.model}) failed on the second opinion: {e}",
                 result.usage + billed_rows(e),
             ) from e
+        reply = from_wire(reply)
         result.usage += [{"model": m, **u} for m, u in rows]
         result.rounds += 1
         keeps = reply.pop("keeps", None) or []
@@ -1826,7 +1925,7 @@ def _second_opinion(
             base
             + "\n\n"
             + _SECOND_OPINION.format(
-                previous=json.dumps({**reply, "keeps": keeps}, indent=1),
+                previous=json.dumps({**to_wire(reply), "keeps": keeps}, indent=1),
                 disagreements="\n".join(f"- section {d.section}: {d.text}" for d in first),
             )
             + "\n=== WHAT FAILED IN THAT ANSWER ===\n"

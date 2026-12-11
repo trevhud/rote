@@ -131,6 +131,24 @@ def test_the_tests_calls_are_recorded_in_keyword_form(root: Path) -> None:
     ]
 
 
+def test_calls_are_recorded_in_a_work_dir_under_a_symlinked_temp_root(root: Path) -> None:
+    """A compile's work dir is under /var on macOS, a symlink to /private/var.
+    The first real compile recorded nothing there and shipped its ports unchecked."""
+    import tempfile
+
+    from rote.compiler import sandbox
+
+    temp = Path(tempfile.gettempdir())
+    if temp == temp.resolve() or sandbox.detect()[0] is None:
+        pytest.skip("needs a symlinked temp root and an OS sandbox, as on macOS")
+    with tempfile.TemporaryDirectory(prefix="rote-work-") as made:
+        work = Path(made) / "work"
+        shutil.copytree(root, work)
+        assert work != work.resolve()
+        calls, why = ts_port.record_calls(work, [("extracted.tally", "tally")], trust_skill=False)
+    assert why == "" and len(calls["extracted.tally:tally"]) == 3
+
+
 def test_a_port_nothing_can_run_is_written_and_said_to_be_unchecked(
     root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
