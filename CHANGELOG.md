@@ -11,6 +11,21 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
 
 ### Added
 
+- A compiled skill has two forms, and rote picks one from the plan and says
+  why. Fully compiled is the form so far: one command runs the plan and stops
+  for the agent or a person. Agent-led is new: SKILL.md is the source skill's
+  own text plus a "Steps rote compiled" section, and the agent runs each
+  stretch of compiled code with `rote skill run <name> part <id> '<json>'`
+  where the text reaches it. `rote compile` and `rote emit` choose agent-led
+  when the run would stop for a person or for the agent's own work and some
+  code can run without that work as input, and fully compiled otherwise.
+  They print the choice (`strategy: agent-led: ...`) and record it in the
+  manifest. `--lead driver|agent` overrides it. Measured on Haiku 5.5: a
+  roster skill with a gate used 42k input tokens agent-led against 65k to
+  78k as written, and a payroll skill ran in 73 s against 188 s. A skill
+  with a judge in the middle still costs more than the original in either
+  form (1.6x to 2x agent-led, 3x fully compiled).
+
 - `when:` works on any node, not only a gate. A step with
   `when: <node>.output.<field>` runs only when that boolean is true; when it
   is false the step is skipped and its result is null, which a later node

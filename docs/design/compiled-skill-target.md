@@ -35,6 +35,57 @@ The tier is a checked fact, not a convention. A gate answer must carry the
 person's words (`--said`), the driver refuses `--said` on an agent answer,
 and the journal records who answered (section 2).
 
+## Two forms: who leads
+
+The tiers above describe the fully compiled form, where the driver leads and
+the agent answers its blocks. A second form puts the agent in the lead:
+SKILL.md is the source skill's own text plus a "Steps rote compiled" section,
+and the agent runs each stretch of compiled code as one command where the
+text reaches it:
+
+```
+rote skill run <name> part p1 '{"input": {...}}'
+rote skill run <name> part p2 --run <run> '{"values": {"approve": {...}}}'
+```
+
+rote chooses the form from the plan (`rote.plan.choose_lead`) and prints the
+choice with its reason. A user is never asked which fits.
+
+| The plan shows | Form | Why |
+| --- | --- | --- |
+| Only code and tool calls | Fully compiled | One command runs it all |
+| Judges answered by the inference helper | Fully compiled | They run inside the driver |
+| Stops for a person or the agent, and some code needs none of the agent's work | Agent-led | The original stops there too, and the skill's text already says what to do between the code |
+| Stops, but every code step reads the agent's own work | Fully compiled | No part can be offered |
+
+A part is the code steps of one level, a step's level being the number of
+agent-done steps (gate, judge, DO, loop) on the path to it. A part that reads
+the agent's own work is not offered, nor is one that reads such a part: the
+agent would have to retype its work into the command, which cost more than
+doing the step (route-lead: 337k input tokens with every part offered, 107k
+without those). A gate's answer comes from the person, so a part may read it.
+One command runs on into the next part when every step that part waits on was
+skipped by its `when`. The run folder is the driver's own: step results in
+`nodes/`, values the agent passed recorded as `answered_by: agent`.
+
+Measured on Haiku 5.5, 2 to 3 trials a side, input tokens a run:
+
+| Skill | Shape | As written | Fully compiled | Agent-led |
+| --- | --- | --- | --- | --- |
+| cohort-roster | code, tools, a gate | 65k to 78k | 50k | 42k |
+| expense-audit | code, a gate | 79k to 90k, 35 to 40 s | 91k | 90k, 23 s |
+| payroll-prep | 10 code steps, 2 gates | 434k, 188 s | did not finish | 387k, 73 s |
+| calendar-reconcile | code and tools only | 55k | 52k | 66k |
+| route-lead | code and a judge | 52k | 138k to 179k | 107k |
+| crm-hygiene, 40 records | tools, code, a judge | 103k to 165k | failed | 170k |
+
+A skill with judgment in the middle costs more than the original in both
+forms. Agent-led cuts the loss, and the compile-worthiness check (which still
+prices the driver form) decides whether such a skill compiles at all.
+
+Not built: `status` and `resume` on an agent-led run, and trimming a part
+whose printed result is larger than its reader needs.
+
 ## Decisions at a glance
 
 | # | Question | Decision |
