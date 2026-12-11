@@ -1,0 +1,572 @@
+{
+ "vscode-extensions": {
+  "digest": "## Reading list\n\n- [Discover and consume APIs with the Azure API Center extension for Visual Studio Code](https://learn.microsoft.com/azure/api-center/discover-apis-vscode-extension#extension-setup)\n- [Discover and consume APIs with the Azure API Center extension for Visual Studio Code](https://learn.microsoft.com/azure/api-center/discover-apis-vscode-extension)\n- [Start developing extensions in Visual Studio](https://learn.microsoft.com/visualstudio/extensibility/starting-to-develop-visual-studio-extensions?view=visualstudio)\n- [Use the Microsoft Terraform Visual Studio Code extension](https://learn.microsoft.com/azure/developer/terraform/how-to-use-terraform-vscode-extension#azapi-provider-language-features)\n- [Add a Language Server Protocol extension](https://learn.microsoft.com/visualstudio/extensibility/adding-an-lsp-extension?view=visualstudio)\n\n## Repo outline\n\n```\nAvailable pages for microsoft/vscode:\n\n- 1 VS Code Architecture Overview\n  - 1.1 Repository Structure and Build System\n  - 1.2 Core Architectural Layers\n  - 1.3 Getting Started: Development Environment\n  - 1.4 Contribution Workflow and Repo Automation\n- 2 Electron Main Process\n  - 2.1 Application Lifecycle and Window Management\n  - 2.2 CLI and Environment Services\n- 3 Workbench UI Framework\n  - 3.1 Layout and Parts System\n  - 3.2 Editor Groups and Editor Service\n  - 3.3 Views, Panels, and Activity Bar\n  - 3.4 Theming, Icons, and Styling\n  - 3.5 Settings, Keybindings, and Configuration\n  - 3.6 Common UI Widgets and Dialogs\n- 4 Monaco Editor Core\n  - 4.1 Text Model and View Model\n  - 4.2 Editor Rendering and Input Handling\n  - 4.3 Language Features and Editor Contributions\n  - 4.4 Inline Completions and Ghost Text\n- 5 Extension System\n  - 5.1 Extension Host Architecture\n  - 5.2 VS Code Extension API\n  - 5.3 Extension Marketplace and Management\n  - 5.4 Webview and Custom Editors\n- 6 Terminal\n  - 6.1 Terminal Architecture and Process Management\n  - 6.2 Shell Integration and Terminal Contributions\n  - 6.3 Terminal Chat Agent Tools\n- 7 AI and Copilot Features\n  - 7.1 Chat Service and Widget\n  - 7.2 Chat Editing and Agent Sessions\n  - 7.3 Inline Chat\n  - 7.4 Copilot Extension: Agent Orchestration\n  - 7.5 Copilot CLI and Cloud Sessions\n  - 7.6 Prompt Syntax and Custom Instructions\n  - 7.7 MCP (Model Context Protocol) Integration\n  - 7.8 Agent Host Platform\n    - 7.8.1 Agent Host Protocol, State, and Session Lifecycle\n    - 7.8.2 Agent Providers: Copilot, Claude, and Codex\n    - 7.8.3 Agent Host Git, Changesets, and Pull Request Operations\n    - 7.8.4 Remote Agent Hosts and Transports\n- 8 Notebooks\n  - 8.1 Notebook Editor Architecture\n  - 8.2 Notebook Kernels and Extension API\n  - 8.3 Notebook Diff Editor and Interactive Window\n- 9 Source Control and Git\n  - 9.1 SCM Framework\n  - 9.2 Git Extension\n- 10 Debugging\n  - 10.1 Debug Service and Session Lifecycle\n  - 10.2 Debug Configuration and Adapters\n- 11 Search\n  - 11.1 Search Service and Engines\n  - 11.2 Search UI and Quick Access\n- 12 Tasks and Testing\n  - 12.1 Task System\n  - 12.2 Test Explorer\n- 13 Remote Development, Tunnels, and CLI Binaries\n  - 13.1 Remote Extension Host Server\n  - 13.2 CLI Tunnel Client (Rust)\n  - 13.3 Copilot CLI Shim (Rust)\n- 14 Platform Services\n  - 14.1 File System Service\n  - 14.2 Authentication and User Accounts\n  - 14.3 User Data Sync and Profiles\n  - 14.4 Workspace Trust and Comments\n  - 14.5 Welcome, Getting Started, and Release Notes\n- 15 Agents Window (Sessions Layer)\n  - 15.1 Sessions Architecture and Provider Model\n  - 15.2 Agents Window UI and Layout\n  - 15.3 Agents Window Contributions (Changes, GitHub, Feedback)\n  - 15.4 Session Automations\n- 16 Accessibility\n  - 16.1 Accessible View and Signals\n  - 16.2 Accessibility Integrations Across Workbench Features\n- 17 Testing Infrastructure\n  - 17.1 Unit and Integration Tests\n  - 17.2 Smoke Tests and Automation\n- 18 Built-in Language Extensions\n  - 18.1 TypeScript Language Features Extension\n  - 18.2 Markdown, HTML, CSS, and JSON Language Extensions\n- 19 Glossary\n```",
+  "is_error": false,
+  "wall_seconds": 12.0,
+  "turns": 3,
+  "cost_usd": 0.00481904,
+  "tokens": {
+   "input": 4,
+   "output": 2586,
+   "cache_read": 7604,
+   "cache_write": 17248
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "reading_list": true,
+   "outline": true,
+   "shape": true,
+   "pass": true
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "Discover and consume APIs with the Azure API Center extension for Visual Studio Code",
+     "url": "https://learn.microsoft.com/azure/api-center/discover-apis-vscode-extension#extension-setup"
+    },
+    {
+     "title": "Discover and consume APIs with the Azure API Center extension for Visual Studio Code",
+     "url": "https://learn.microsoft.com/azure/api-center/discover-apis-vscode-extension"
+    },
+    {
+     "title": "Start developing extensions in Visual Studio",
+     "url": "https://learn.microsoft.com/visualstudio/extensibility/starting-to-develop-visual-studio-extensions?view=visualstudio"
+    },
+    {
+     "title": "Use the Microsoft Terraform Visual Studio Code extension",
+     "url": "https://learn.microsoft.com/azure/developer/terraform/how-to-use-terraform-vscode-extension#azapi-provider-language-features"
+    },
+    {
+     "title": "Add a Language Server Protocol extension",
+     "url": "https://learn.microsoft.com/visualstudio/extensibility/adding-an-lsp-extension?view=visualstudio"
+    }
+   ],
+   "outline": "Available pages for microsoft/vscode:\n\n- 1 VS Code Architecture Overview\n  - 1.1 Repository Structure and Build System\n  - 1.2 Core Architectural Layers\n  - 1.3 Getting Started: Development Environment\n  - 1.4 Contribution Workflow and Repo Automation\n- 2 Electron Main Process\n  - 2.1 Application Lifecycle and Window Management\n  - 2.2 CLI and Environment Services\n- 3 Workbench UI Framework\n  - 3.1 Layout and Parts System\n  - 3.2 Editor Groups and Editor Service\n  - 3.3 Views, Panels, and Activity Bar\n  - 3.4 Theming, Icons, and Styling\n  - 3.5 Settings, Keybindings, and Configuration\n  - 3.6 Common UI Widgets and Dialogs\n- 4 Monaco Editor Core\n  - 4.1 Text Model and View Model\n  - 4.2 Editor Rendering and Input Handling\n  - 4.3 Language Features and Editor Contributions\n  - 4.4 Inline Completions and Ghost Text\n- 5 Extension System\n  - 5.1 Extension Host Architecture\n  - 5.2 VS Code Extension API\n  - 5.3 Extension Marketplace and Management\n  - 5.4 Webview and Custom Editors\n- 6 Terminal\n  - 6.1 Terminal Architecture and Process Management\n  - 6.2 Shell Integration and Terminal Contributions\n  - 6.3 Terminal Chat Agent Tools\n- 7 AI and Copilot Features\n  - 7.1 Chat Service and Widget\n  - 7.2 Chat Editing and Agent Sessions\n  - 7.3 Inline Chat\n  - 7.4 Copilot Extension: Agent Orchestration\n  - 7.5 Copilot CLI and Cloud Sessions\n  - 7.6 Prompt Syntax and Custom Instructions\n  - 7.7 MCP (Model Context Protocol) Integration\n  - 7.8 Agent Host Platform\n    - 7.8.1 Agent Host Protocol, State, and Session Lifecycle\n    - 7.8.2 Agent Providers: Copilot, Claude, and Codex\n    - 7.8.3 Agent Host Git, Changesets, and Pull Request Operations\n    - 7.8.4 Remote Agent Hosts and Transports\n- 8 Notebooks\n  - 8.1 Notebook Editor Architecture\n  - 8.2 Notebook Kernels and Extension API\n  - 8.3 Notebook Diff Editor and Interactive Window\n- 9 Source Control and Git\n  - 9.1 SCM Framework\n  - 9.2 Git Extension\n- 10 Debugging\n  - 10.1 Debug Service and Session Lifecycle\n  - 10.2 Debug Configuration and Adapters\n- 11 Search\n  - 11.1 Search Service and Engines\n  - 11.2 Search UI and Quick Access\n- 12 Tasks and Testing\n  - 12.1 Task System\n  - 12.2 Test Explorer\n- 13 Remote Development, Tunnels, and CLI Binaries\n  - 13.1 Remote Extension Host Server\n  - 13.2 CLI Tunnel Client (Rust)\n  - 13.3 Copilot CLI Shim (Rust)\n- 14 Platform Services\n  - 14.1 File System Service\n  - 14.2 Authentication and User Accounts\n  - 14.3 User Data Sync and Profiles\n  - 14.4 Workspace Trust and Comments\n  - 14.5 Welcome, Getting Started, and Release Notes\n- 15 Agents Window (Sessions Layer)\n  - 15.1 Sessions Architecture and Provider Model\n  - 15.2 Agents Window UI and Layout\n  - 15.3 Agents Window Contributions (Changes, GitHub, Feedback)\n  - 15.4 Session Automations\n- 16 Accessibility\n  - 16.1 Accessible View and Signals\n  - 16.2 Accessibility Integrations Across Workbench Features\n- 17 Testing Infrastructure\n  - 17.1 Unit and Integration Tests\n  - 17.2 Smoke Tests and Automation\n- 18 Built-in Language Extensions\n  - 18.1 TypeScript Language Features Extension\n  - 18.2 Markdown, HTML, CSS, and JSON Language Extensions\n- 19 Glossary"
+  },
+  "input": {
+   "id": "vscode-extensions",
+   "topic": "Visual Studio Code extension API",
+   "repo": "microsoft/vscode"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:11:37Z"
+ },
+ "typescript-generics": {
+  "digest": "**Reading list**\n\n- [Prefixed type-](https://learn.microsoft.com/javascript/api/teams-sdk-typescript/@microsoft/teams.apps/prefixed?view=msteams-sdk-ts-latest)\n- [IFilterGeneralTarget type-](https://learn.microsoft.com/javascript/api/powerbi/powerbi-models/ifiltergeneraltarget)\n- [Type type-](https://learn.microsoft.com/javascript/api/@azure/arm-storagesync/type?view=azure-node-latest)\n- [IFilterGeneralTarget type-](https://learn.microsoft.com/javascript/api/powerbi/powerbi-client/models.ifiltergeneraltarget)\n- [UnionToIntersection type-](https://learn.microsoft.com/javascript/api/teams-sdk-typescript/@microsoft/teams.apps/uniontointersection?view=msteams-sdk-ts-latest)\n\n**Repo outline**\n\nAvailable pages for microsoft/TypeScript:\n\n- 1 Overview\n  - 1.1 Repository Tour and Package Layout\n  - 1.2 Key Concepts and Artifacts\n- 2 Go Compiler Architecture (tsc/)\n  - 2.1 Scanner and Parser\n  - 2.2 Binder\n  - 2.3 Type Checker\n  - 2.4 Emitter and Printer\n  - 2.5 Program and Compilation\n  - 2.6 Transformation Pipeline\n- 3 Language Service (tsc/internal/ls/)\n  - 3.1 Code Completions and Signature Help\n  - 3.2 Code Actions, Fixes, and Refactorings\n  - 3.3 Navigation, References, and Rename\n  - 3.4 Formatting, Hover, and Inlay Hints\n- 4 LSP Server (tsc/internal/lsp/)\n  - 4.1 LSP Protocol and Server\n  - 4.2 Project Management\n  - 4.3 Automatic Type Acquisition\n- 5 API Layer (tsc/internal/api/ and packages/typescript/)\n  - 5.1 Go API Server Protocol\n  - 5.2 TypeScript Client API (packages/typescript/)\n  - 5.3 AST and Enum Definitions\n  - 5.4 WASI/WASM Package (packages/typescript-wasip1-wasm/)\n- 6 VS Code Extension (packages/vscode-typescript/)\n  - 6.1 Extension Architecture and LSP Client\n  - 6.2 Extension Features and Telemetry\n- 7 Incremental and Project Builds\n  - 7.1 tsc --build Command\n  - 7.2 Build Orchestration and Up-To-Date Checking\n- 8 Standard Library and Bundled Assets\n  - 8.1 ECMAScript and DOM Libraries\n  - 8.2 Library Embedding and Generation\n- 9 Code Generation and Tools (tools/)\n  - 9.1 AST Code Generators\n  - 9.2 Custom Linter and Go Tooling\n- 10 Build System and Development Workflow\n  - 10.1 hereby Task Runner\n  - 10.2 Code Quality and Formatting\n- 11 Test Infrastructure\n  - 11.1 Test Organization and Harness\n  - 11.2 Baseline Testing\n  - 11.3 Fourslash Testing\n- 12 Diagnostic Messages and Localization\n  - 12.1 Diagnostic Definitions and Generation\n  - 12.2 Localization Files\n- 13 Continuous Integration and Release\n  - 13.1 CI Pipeline\n  - 13.2 Automated Maintenance and Security\n  - 13.3 Release and Publishing Workflows\n- 14 Contributing Guide\n  - 14.1 Getting Started and Development Workflow\n  - 14.2 Writing Tests and Pull Request Process\n- 15 Issue Reporting\n  - 15.1 Bug Reports and Feature Requests\n  - 15.2 Library and Module Resolution Issues\n- 16 Glossary\n  - 16.1 Compiler and Type System Terms\n  - 16.2 Language Service, LSP, and API Terms\n  - 16.3 Build, Test, and Release Terms",
+  "is_error": false,
+  "wall_seconds": 9.0,
+  "turns": 3,
+  "cost_usd": 0.00180014,
+  "tokens": {
+   "input": 4,
+   "output": 1767,
+   "cache_read": 15204,
+   "cache_write": 3821
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": false,
+  "attempt": 3,
+  "check": {
+   "reading_list": false,
+   "outline": false,
+   "shape": false,
+   "pass": false
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "Constants module-",
+     "url": "https://learn.microsoft.com/javascript/api/@azure/msal-common/constants?view=msal-js-latest"
+    },
+    {
+     "title": "IFilterGeneralTarget type-",
+     "url": "https://learn.microsoft.com/javascript/api/powerbi/powerbi-client/models.ifiltergeneraltarget"
+    },
+    {
+     "title": "UnionToIntersection type-",
+     "url": "https://learn.microsoft.com/javascript/api/teams-sdk-typescript/@microsoft/teams.apps/uniontointersection?view=msteams-sdk-ts-latest"
+    },
+    {
+     "title": "Paged type-",
+     "url": "https://learn.microsoft.com/javascript/api/@azure/core-paging/paged?view=azure-node-latest"
+    },
+    {
+     "title": "Automatic Generalization",
+     "url": "https://learn.microsoft.com/dotnet/fsharp/language-reference/generics/automatic-generalization#value-restriction"
+    }
+   ],
+   "outline": "Available pages for microsoft/TypeScript:\n\n- 1 Overview\n  - 1.1 Repository Tour and Package Layout\n  - 1.2 Key Concepts and Artifacts\n- 2 Go Compiler Architecture (tsc/)\n  - 2.1 Scanner and Parser\n  - 2.2 Binder\n  - 2.3 Type Checker\n  - 2.4 Emitter and Printer\n  - 2.5 Program and Compilation\n  - 2.6 Transformation Pipeline\n- 3 Language Service (tsc/internal/ls/)\n  - 3.1 Code Completions and Signature Help\n  - 3.2 Code Actions, Fixes, and Refactorings\n  - 3.3 Navigation, References, and Rename\n  - 3.4 Formatting, Hover, and Inlay Hints\n- 4 LSP Server (tsc/internal/lsp/)\n  - 4.1 LSP Protocol and Server\n  - 4.2 Project Management\n  - 4.3 Automatic Type Acquisition\n- 5 API Layer (tsc/internal/api/ and packages/typescript/)\n  - 5.1 Go API Server Protocol\n  - 5.2 TypeScript Client API (packages/typescript/)\n  - 5.3 AST and Enum Definitions\n  - 5.4 WASI/WASM Package (packages/typescript-wasip1-wasm/)\n- 6 VS Code Extension (packages/vscode-typescript/)\n  - 6.1 Extension Architecture and LSP Client\n  - 6.2 Extension Features and Telemetry\n- 7 Incremental and Project Builds\n  - 7.1 tsc --build Command\n  - 7.2 Build Orchestration and Up-To-Date Checking\n- 8 Standard Library and Bundled Assets\n  - 8.1 ECMAScript and DOM Libraries\n  - 8.2 Library Embedding and Generation\n- 9 Code Generation and Tools (tools/)\n  - 9.1 AST Code Generators\n  - 9.2 Custom Linter and Go Tooling\n- 10 Build System and Development Workflow\n  - 10.1 hereby Task Runner\n  - 10.2 Code Quality and Formatting\n- 11 Test Infrastructure\n  - 11.1 Test Organization and Harness\n  - 11.2 Baseline Testing\n  - 11.3 Fourslash Testing\n- 12 Diagnostic Messages and Localization\n  - 12.1 Diagnostic Definitions and Generation\n  - 12.2 Localization Files\n- 13 Continuous Integration and Release\n  - 13.1 CI Pipeline\n  - 13.2 Automated Maintenance and Security\n  - 13.3 Release and Publishing Workflows\n- 14 Contributing Guide\n  - 14.1 Getting Started and Development Workflow\n  - 14.2 Writing Tests and Pull Request Process\n- 15 Issue Reporting\n  - 15.1 Bug Reports and Feature Requests\n  - 15.2 Library and Module Resolution Issues\n- 16 Glossary\n  - 16.1 Compiler and Type System Terms\n  - 16.2 Language Service, LSP, and API Terms\n  - 16.3 Build, Test, and Release Terms"
+  },
+  "input": {
+   "id": "typescript-generics",
+   "topic": "TypeScript generics",
+   "repo": "microsoft/TypeScript"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:12:18Z"
+ },
+ "aspnet-minimal-apis": {
+  "digest": "## Reading list\n\n- [APIs overview](https://learn.microsoft.com/aspnet/core/fundamentals/apis?view=aspnetcore-11.0)\n- [Tutorial: Create a Minimal API with ASP.NET Core](https://learn.microsoft.com/aspnet/core/tutorials/min-web-api?view=aspnetcore-11.0)\n- [What's new in ASP.NET Core in .NET 10](https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-10.0?view=aspnetcore-11.0#minimal-apis)\n- [Minimal APIs quick reference](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-11.0#aspnet-core-middleware)\n- [What's new in ASP.NET Core in .NET 11](https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-11?view=aspnetcore-11.0#minimal-apis)\n\n## Repo outline\n\nAvailable pages for dotnet/aspnetcore:\n\n- 1 Overview\n- 2 Build System and Infrastructure\n  - 2.1 Versioning and Dependency Management\n  - 2.2 Build Orchestration and MSBuild Configuration\n  - 2.3 CI/CD Pipeline and GitHub Automation\n  - 2.4 Package Generation and Installers\n  - 2.5 Test Infrastructure and Helix\n- 3 Core HTTP Framework\n  - 3.1 Request Processing and Minimal APIs\n  - 3.2 Kestrel Server Implementation\n  - 3.3 HTTPS and Certificate Management\n  - 3.4 HTTP/2 and HTTP/3 Protocol Implementation\n  - 3.5 Hosting and Application Lifecycle\n  - 3.6 IIS and HttpSys Server Integration\n- 4 Blazor UI Framework\n  - 4.1 Blazor Client-Side Runtime\n  - 4.2 Blazor Server-Side Architecture\n  - 4.3 Blazor Component Model and Features\n  - 4.4 Blazor Performance and Observability\n- 5 Real-time Communication (SignalR)\n  - 5.1 SignalR HTTP Connections and Hub Dispatching\n  - 5.2 SignalR Client Libraries\n- 6 Authentication and Security\n  - 6.1 Authentication Middleware and Protocols\n  - 6.2 ASP.NET Core Identity\n  - 6.3 Data Protection\n- 7 MVC, Razor Pages, and API Framework\n  - 7.1 MVC Controllers, Filters, and Action Invocation\n  - 7.2 OpenAPI and API Documentation\n  - 7.3 Roslyn Analyzers and Code Generation\n- 8 Middleware and Cross-Cutting Concerns\n  - 8.1 Diagnostics and Error Handling Middleware\n  - 8.2 Static Files, Caching, and Response Middleware\n  - 8.3 Security Middleware and Policies\n- 9 Shared Framework and Runtime\n- 10 Project Templates and Developer Tools\n  - 10.1 Project Templates\n  - 10.2 Developer CLI Tools\n- 11 Repository Organization and Development Workflow\n- 12 Glossary",
+  "is_error": false,
+  "wall_seconds": 9.0,
+  "turns": 3,
+  "cost_usd": 0.00346928,
+  "tokens": {
+   "input": 4,
+   "output": 1515,
+   "cache_read": 12218,
+   "cache_write": 12946
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "reading_list": true,
+   "outline": true,
+   "shape": true,
+   "pass": true
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "APIs overview",
+     "url": "https://learn.microsoft.com/aspnet/core/fundamentals/apis?view=aspnetcore-11.0"
+    },
+    {
+     "title": "Tutorial: Create a Minimal API with ASP.NET Core",
+     "url": "https://learn.microsoft.com/aspnet/core/tutorials/min-web-api?view=aspnetcore-11.0"
+    },
+    {
+     "title": "What's new in ASP.NET Core in .NET 10",
+     "url": "https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-10.0?view=aspnetcore-11.0#minimal-apis"
+    },
+    {
+     "title": "Minimal APIs quick reference",
+     "url": "https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-11.0#aspnet-core-middleware"
+    },
+    {
+     "title": "What's new in ASP.NET Core in .NET 11",
+     "url": "https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-11?view=aspnetcore-11.0#minimal-apis"
+    }
+   ],
+   "outline": "Available pages for dotnet/aspnetcore:\n\n- 1 Overview\n- 2 Build System and Infrastructure\n  - 2.1 Versioning and Dependency Management\n  - 2.2 Build Orchestration and MSBuild Configuration\n  - 2.3 CI/CD Pipeline and GitHub Automation\n  - 2.4 Package Generation and Installers\n  - 2.5 Test Infrastructure and Helix\n- 3 Core HTTP Framework\n  - 3.1 Request Processing and Minimal APIs\n  - 3.2 Kestrel Server Implementation\n  - 3.3 HTTPS and Certificate Management\n  - 3.4 HTTP/2 and HTTP/3 Protocol Implementation\n  - 3.5 Hosting and Application Lifecycle\n  - 3.6 IIS and HttpSys Server Integration\n- 4 Blazor UI Framework\n  - 4.1 Blazor Client-Side Runtime\n  - 4.2 Blazor Server-Side Architecture\n  - 4.3 Blazor Component Model and Features\n  - 4.4 Blazor Performance and Observability\n- 5 Real-time Communication (SignalR)\n  - 5.1 SignalR HTTP Connections and Hub Dispatching\n  - 5.2 SignalR Client Libraries\n- 6 Authentication and Security\n  - 6.1 Authentication Middleware and Protocols\n  - 6.2 ASP.NET Core Identity\n  - 6.3 Data Protection\n- 7 MVC, Razor Pages, and API Framework\n  - 7.1 MVC Controllers, Filters, and Action Invocation\n  - 7.2 OpenAPI and API Documentation\n  - 7.3 Roslyn Analyzers and Code Generation\n- 8 Middleware and Cross-Cutting Concerns\n  - 8.1 Diagnostics and Error Handling Middleware\n  - 8.2 Static Files, Caching, and Response Middleware\n  - 8.3 Security Middleware and Policies\n- 9 Shared Framework and Runtime\n- 10 Project Templates and Developer Tools\n  - 10.1 Project Templates\n  - 10.2 Developer CLI Tools\n- 11 Repository Organization and Development Workflow\n- 12 Glossary"
+  },
+  "input": {
+   "id": "aspnet-minimal-apis",
+   "topic": "ASP.NET Core minimal APIs",
+   "repo": "dotnet/aspnetcore"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:12:31Z"
+ },
+ "playwright-testing": {
+  "digest": "## Reading list\n\n- [Microsoft Playwright Testing](https://learn.microsoft.com/rest/api/playwright/)\n- [Quickstart: Set up continuous end-to-end testing with Playwright Workspaces (playwright-test-runner)](https://learn.microsoft.com/azure/app-testing/playwright-workspaces/quickstart-automate-end-to-end-testing)\n- [Quickstart: Run end-to-end tests at scale with Playwright Workspaces (playwright-test-runner)](https://learn.microsoft.com/azure/app-testing/playwright-workspaces/quickstart-run-end-to-end-tests#run-your-tests-at-scale-with-playwright-workspaces)\n- [Run Playwright tests at scale](https://learn.microsoft.com/azure/app-testing/playwright-workspaces/overview-run-playwright-tests-at-scale)\n- [Quickstart: Set up continuous end-to-end testing with Playwright Workspaces (playwright-test-runner)](https://learn.microsoft.com/azure/app-testing/playwright-workspaces/quickstart-automate-end-to-end-testing#update-the-workflow-definition)\n\n## Repo outline\n\n```\nAvailable pages for microsoft/playwright:\n\n- 1 Playwright Overview\n  - 1.1 Core Architecture\n  - 1.2 Package Structure\n- 2 Browser Management\n  - 2.1 Browser Configuration and Protocols\n  - 2.2 Browser Installation and Registry\n  - 2.3 Browser Patching System\n  - 2.4 Browser Engine Implementations\n- 3 Core API\n  - 3.1 Browser and Context Management\n  - 3.2 Page and Frame Management\n  - 3.3 Locator and Element Interactions\n  - 3.4 Network Interception\n  - 3.5 API Request Context\n  - 3.6 Media Capture: Screenshots, Video and Screencast\n- 4 Test Framework\n  - 4.1 Test Configuration and Projects\n  - 4.2 Fixtures and Lifecycle\n  - 4.3 Test Execution Architecture\n    - 4.3.1 Module Loading and TypeScript Transform\n  - 4.4 Assertions and Expectations\n- 5 Developer Tools\n  - 5.1 Recorder and Code Generation\n  - 5.2 UI Mode\n  - 5.3 Trace Viewer\n    - 5.3.1 Tracing and Snapshot Capture\n  - 5.4 Playwright CLI, Daemon and Dashboard\n  - 5.5 Shared Web UI Components\n- 6 Reporting System\n  - 6.1 HTML Reporter\n  - 6.2 Built-in Reporters\n  - 6.3 Blob Reporter and Report Merging\n- 7 CI/CD and Release Management\n  - 7.1 Test Workflows\n  - 7.2 Release and Distribution\n  - 7.3 Cross-Language Synchronization\n- 8 Advanced Topics\n  - 8.1 Component Testing\n  - 8.2 Protocol Communication Architecture\n  - 8.3 MCP Browser Automation Server\n    - 8.3.1 Chrome Extension and CDP Relay\n  - 8.4 Electron, Android, and WebView2\n  - 8.5 Clock, Storage and Other Emulation Utilities\n- 9 Contributing to Playwright\n  - 9.1 Adding APIs and Protocol Changes\n  - 9.2 Adding MCP Tools and CLI Commands\n  - 9.3 Build System and Tooling\n  - 9.4 Test Suite Organization\n    - 9.4.1 Test Registry and Identifiers\n- 10 Glossary\n```",
+  "is_error": false,
+  "wall_seconds": 11.1,
+  "turns": 3,
+  "cost_usd": 0.0035999200000000004,
+  "tokens": {
+   "input": 4,
+   "output": 2290,
+   "cache_read": 12212,
+   "cache_write": 11662
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "reading_list": true,
+   "outline": true,
+   "shape": true,
+   "pass": true
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "Microsoft Playwright Testing",
+     "url": "https://learn.microsoft.com/rest/api/playwright/"
+    },
+    {
+     "title": "Quickstart: Set up continuous end-to-end testing with Playwright Workspaces (playwright-test-runner)",
+     "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/quickstart-automate-end-to-end-testing"
+    },
+    {
+     "title": "Quickstart: Run end-to-end tests at scale with Playwright Workspaces (playwright-test-runner)",
+     "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/quickstart-run-end-to-end-tests#run-your-tests-at-scale-with-playwright-workspaces"
+    },
+    {
+     "title": "Run Playwright tests at scale",
+     "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/overview-run-playwright-tests-at-scale"
+    },
+    {
+     "title": "Quickstart: Set up continuous end-to-end testing with Playwright Workspaces (playwright-test-runner)",
+     "url": "https://learn.microsoft.com/azure/app-testing/playwright-workspaces/quickstart-automate-end-to-end-testing#update-the-workflow-definition"
+    }
+   ],
+   "outline": "Available pages for microsoft/playwright:\n\n- 1 Playwright Overview\n  - 1.1 Core Architecture\n  - 1.2 Package Structure\n- 2 Browser Management\n  - 2.1 Browser Configuration and Protocols\n  - 2.2 Browser Installation and Registry\n  - 2.3 Browser Patching System\n  - 2.4 Browser Engine Implementations\n- 3 Core API\n  - 3.1 Browser and Context Management\n  - 3.2 Page and Frame Management\n  - 3.3 Locator and Element Interactions\n  - 3.4 Network Interception\n  - 3.5 API Request Context\n  - 3.6 Media Capture: Screenshots, Video and Screencast\n- 4 Test Framework\n  - 4.1 Test Configuration and Projects\n  - 4.2 Fixtures and Lifecycle\n  - 4.3 Test Execution Architecture\n    - 4.3.1 Module Loading and TypeScript Transform\n  - 4.4 Assertions and Expectations\n- 5 Developer Tools\n  - 5.1 Recorder and Code Generation\n  - 5.2 UI Mode\n  - 5.3 Trace Viewer\n    - 5.3.1 Tracing and Snapshot Capture\n  - 5.4 Playwright CLI, Daemon and Dashboard\n  - 5.5 Shared Web UI Components\n- 6 Reporting System\n  - 6.1 HTML Reporter\n  - 6.2 Built-in Reporters\n  - 6.3 Blob Reporter and Report Merging\n- 7 CI/CD and Release Management\n  - 7.1 Test Workflows\n  - 7.2 Release and Distribution\n  - 7.3 Cross-Language Synchronization\n- 8 Advanced Topics\n  - 8.1 Component Testing\n  - 8.2 Protocol Communication Architecture\n  - 8.3 MCP Browser Automation Server\n    - 8.3.1 Chrome Extension and CDP Relay\n  - 8.4 Electron, Android, and WebView2\n  - 8.5 Clock, Storage and Other Emulation Utilities\n- 9 Contributing to Playwright\n  - 9.1 Adding APIs and Protocol Changes\n  - 9.2 Adding MCP Tools and CLI Commands\n  - 9.3 Build System and Tooling\n  - 9.4 Test Suite Organization\n    - 9.4.1 Test Registry and Identifiers\n- 10 Glossary"
+  },
+  "input": {
+   "id": "playwright-testing",
+   "topic": "Playwright end-to-end testing",
+   "repo": "microsoft/playwright"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:12:46Z"
+ },
+ "semantic-kernel-agents": {
+  "digest": "## Reading list\n\n- [Semantic Kernel Agent Framework (programming-language-csharp)](https://learn.microsoft.com/semantic-kernel/frameworks/agent/)\n- [Semantic Kernel Agent Framework (programming-language-python)](https://learn.microsoft.com/semantic-kernel/frameworks/agent/#when-to-use-an-ai-agent)\n- [Semantic Kernel Agent Framework (programming-language-java)](https://learn.microsoft.com/semantic-kernel/frameworks/agent/#when-to-use-an-ai-agent)\n- [Semantic Kernel Agent Framework (programming-language-csharp)](https://learn.microsoft.com/semantic-kernel/frameworks/agent/#how-do-i-install-the-semantic-kernel-agent-framework)\n- [An Overview of the Agent Architecture (programming-language-csharp)](https://learn.microsoft.com/semantic-kernel/frameworks/agent/agent-architecture#agent-alignment-with-semantic-kernel-features)\n\n## Repo outline\n\nAvailable pages for microsoft/semantic-kernel:\n\n- 1 Overview\n- 2 Architecture\n  - 2.1 .NET Implementation\n  - 2.2 Python Implementation\n  - 2.3 Package Management and Dependencies\n- 3 Core Components\n  - 3.1 Kernel Orchestration\n  - 3.2 Functions and Plugins\n  - 3.3 Memory and Vector Stores\n- 4 AI Service Integration\n  - 4.1 OpenAI and Azure OpenAI Connectors\n  - 4.2 Service Selection and Configuration\n  - 4.3 Other AI Service Connectors\n- 5 Agent Framework\n  - 5.1 Agent Architecture and Base Classes\n  - 5.2 .NET Agent Implementations\n  - 5.3 Python Agent Implementations\n  - 5.4 Multi-Agent Orchestration\n- 6 Advanced Features\n  - 6.1 OpenAPI Integration\n  - 6.2 Prompt Execution Settings and Tool Calling\n  - 6.3 Filtering and Extensibility\n  - 6.4 Python Code Execution Tools\n  - 6.5 Process Framework\n  - 6.6 Model Context Protocol (MCP) Integration\n- 7 Development Guide\n  - 7.1 CI/CD and Build System\n  - 7.2 Sample Applications and Getting Started\n  - 7.3 Configuration and Setup\n- 8 Glossary",
+  "is_error": false,
+  "wall_seconds": 7.9,
+  "turns": 3,
+  "cost_usd": 0.0009682,
+  "tokens": {
+   "input": 4,
+   "output": 1420,
+   "cache_read": 25780,
+   "cache_write": 0
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": true,
+  "attempt": 3,
+  "check": {
+   "reading_list": false,
+   "outline": true,
+   "shape": true,
+   "pass": false
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "Semantic Kernel Agent Framework (programming-language-csharp)",
+     "url": "https://learn.microsoft.com/semantic-kernel/frameworks/agent/"
+    },
+    {
+     "title": "Semantic Kernel Agent Framework (programming-language-python)",
+     "url": "https://learn.microsoft.com/semantic-kernel/frameworks/agent/#when-to-use-an-ai-agent"
+    },
+    {
+     "title": "Semantic Kernel Agent Framework (programming-language-java)",
+     "url": "https://learn.microsoft.com/semantic-kernel/frameworks/agent/#when-to-use-an-ai-agent"
+    },
+    {
+     "title": "Semantic Kernel Agent Framework (programming-language-csharp)",
+     "url": "https://learn.microsoft.com/semantic-kernel/frameworks/agent/#how-do-i-install-the-semantic-kernel-agent-framework"
+    },
+    {
+     "title": "An Overview of the Agent Architecture (programming-language-java)",
+     "url": "https://learn.microsoft.com/semantic-kernel/frameworks/agent/agent-architecture#agent-alignment-with-semantic-kernel-features"
+    }
+   ],
+   "outline": "Available pages for microsoft/semantic-kernel:\n\n- 1 Overview\n- 2 Architecture\n  - 2.1 .NET Implementation\n  - 2.2 Python Implementation\n  - 2.3 Package Management and Dependencies\n- 3 Core Components\n  - 3.1 Kernel Orchestration\n  - 3.2 Functions and Plugins\n  - 3.3 Memory and Vector Stores\n- 4 AI Service Integration\n  - 4.1 OpenAI and Azure OpenAI Connectors\n  - 4.2 Service Selection and Configuration\n  - 4.3 Other AI Service Connectors\n- 5 Agent Framework\n  - 5.1 Agent Architecture and Base Classes\n  - 5.2 .NET Agent Implementations\n  - 5.3 Python Agent Implementations\n  - 5.4 Multi-Agent Orchestration\n- 6 Advanced Features\n  - 6.1 OpenAPI Integration\n  - 6.2 Prompt Execution Settings and Tool Calling\n  - 6.3 Filtering and Extensibility\n  - 6.4 Python Code Execution Tools\n  - 6.5 Process Framework\n  - 6.6 Model Context Protocol (MCP) Integration\n- 7 Development Guide\n  - 7.1 CI/CD and Build System\n  - 7.2 Sample Applications and Getting Started\n  - 7.3 Configuration and Setup\n- 8 Glossary"
+  },
+  "input": {
+   "id": "semantic-kernel-agents",
+   "topic": "Semantic Kernel agent framework",
+   "repo": "microsoft/semantic-kernel"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:13:23Z"
+ },
+ "efcore-migrations": {
+  "digest": "**Reading list**\n\n- [Migrations Overview](https://learn.microsoft.com/ef/core/managing-schemas/migrations/)\n- [Managing Migrations](https://learn.microsoft.com/ef/core/managing-schemas/migrations/managing)\n- [What's New in EF Core 11](https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/whatsnew#migrations)\n- [Migrations Overview](https://learn.microsoft.com/ef/core/managing-schemas/migrations/#getting-started)\n- [What's New in EF Core 11](https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/whatsnew#migrations)\n\n**Repo outline**\n\n```\nAvailable pages for dotnet/efcore:\n\n- 1 Overview\n  - 1.1 Repository Structure\n  - 1.2 NuGet Packages\n  - 1.3 Building and Testing\n- 2 Core Architecture\n  - 2.1 DbContext and Entity Management\n  - 2.2 Change Tracking System\n  - 2.3 Metadata System\n- 3 Query System\n  - 3.1 Query Pipeline\n  - 3.2 Expression Translation\n  - 3.3 Query Compilation\n- 4 Database Providers\n  - 4.1 SQL Server Provider\n  - 4.2 SQLite Provider\n  - 4.3 Cosmos DB Provider\n  - 4.4 InMemory Provider\n- 5 Migrations\n  - 5.1 Migration Operations\n  - 5.2 SQL Generation\n  - 5.3 Model Snapshots\n- 6 Scaffolding and Design-Time Tools\n  - 6.1 Reverse Engineering\n  - 6.2 Command-Line Tools\n  - 6.3 Code Generation\n- 7 Build and CI/CD System\n  - 7.1 Build Scripts and Configuration\n  - 7.2 Versioning and Dependencies\n  - 7.3 CI/CD Pipeline\n- 8 Glossary\n```",
+  "is_error": false,
+  "wall_seconds": 7.3,
+  "turns": 3,
+  "cost_usd": 0.00302682,
+  "tokens": {
+   "input": 4,
+   "output": 1131,
+   "cache_read": 12212,
+   "cache_write": 11694
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "reading_list": false,
+   "outline": false,
+   "shape": false,
+   "pass": false
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "Migrations Overview",
+     "url": "https://learn.microsoft.com/ef/core/managing-schemas/migrations/"
+    },
+    {
+     "title": "Managing Migrations",
+     "url": "https://learn.microsoft.com/ef/core/managing-schemas/migrations/managing"
+    },
+    {
+     "title": "What's New in EF Core 11",
+     "url": "https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/whatsnew#migrations"
+    },
+    {
+     "title": "Migrations Overview",
+     "url": "https://learn.microsoft.com/ef/core/managing-schemas/migrations/#getting-started"
+    },
+    {
+     "title": "What's New in EF Core 11",
+     "url": "https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/whatsnew#migrations"
+    }
+   ],
+   "outline": "Available pages for dotnet/efcore:\n\n- 1 Overview\n  - 1.1 Repository Structure\n  - 1.2 NuGet Packages\n  - 1.3 Building and Testing\n- 2 Core Architecture\n  - 2.1 DbContext and Entity Management\n  - 2.2 Change Tracking System\n  - 2.3 Metadata System\n- 3 Query System\n  - 3.1 Query Pipeline\n  - 3.2 Expression Translation\n  - 3.3 Query Compilation\n- 4 Database Providers\n  - 4.1 SQL Server Provider\n  - 4.2 SQLite Provider\n  - 4.3 Cosmos DB Provider\n  - 4.4 InMemory Provider\n- 5 Migrations\n  - 5.1 Migration Operations\n  - 5.2 SQL Generation\n  - 5.3 Model Snapshots\n- 6 Scaffolding and Design-Time Tools\n  - 6.1 Reverse Engineering\n  - 6.2 Command-Line Tools\n  - 6.3 Code Generation\n- 7 Build and CI/CD System\n  - 7.1 Build Scripts and Configuration\n  - 7.2 Versioning and Dependencies\n  - 7.3 CI/CD Pipeline\n- 8 Glossary"
+  },
+  "input": {
+   "id": "efcore-migrations",
+   "topic": "Entity Framework Core migrations",
+   "repo": "dotnet/efcore"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:13:34Z"
+ },
+ "bicep-modules": {
+  "digest": "**Reading list**\n\n- [Bicep modules](https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules)\n- [Bicep modules](https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules#define-modules)\n- [Bicep modules](https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules#path-to-a-module)\n- [Bicep modules](https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules#path-to-a-module)\n- [Bicep modules](https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules#use-decorators)\n\n**Repo outline**\n\nAvailable pages for Azure/bicep:\n\n- 1 Overview\n- 2 Core Architecture\n  - 2.1 Compilation Pipeline\n  - 2.2 Type System\n  - 2.3 Diagnostic System\n- 3 Syntax Highlighting\n  - 3.1 TextMate and Monarch Grammars\n  - 3.2 Highlight.js Grammar\n- 4 Editor Integration\n  - 4.1 VS Code Extension\n  - 4.2 Language Server\n  - 4.3 Visual Studio Integration\n- 5 Module System\n  - 5.1 OCI Registry and Module Dispatch\n  - 5.2 Registry Module Tool\n- 6 Command Line Interface\n  - 6.1 CLI Commands\n  - 6.2 JSON-RPC Interface and RPC Client\n- 7 Playground\n- 8 Decompiler\n- 9 MSBuild Integration\n- 10 Configuration System\n  - 10.1 Feature Flags and Experimental Features\n  - 10.2 Linter Configuration\n- 11 Testing Infrastructure\n  - 11.1 .NET Test Suites\n  - 11.2 End-to-End and Live Tests\n- 12 CI/CD and Build System\n  - 12.1 Build Pipeline\n  - 12.2 Auxiliary Workflows and Versioning\n- 13 Contribution Guide\n- 14 Extensions and Local Deploy\n  - 14.1 Local Extension SDK\n  - 14.2 MCP Server\n- 15 Glossary",
+  "is_error": false,
+  "wall_seconds": 7.4,
+  "turns": 3,
+  "cost_usd": 0.00326296,
+  "tokens": {
+   "input": 4,
+   "output": 1191,
+   "cache_read": 12206,
+   "cache_write": 12725
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "reading_list": false,
+   "outline": false,
+   "shape": false,
+   "pass": false
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "Bicep modules",
+     "url": "https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules"
+    },
+    {
+     "title": "Bicep modules",
+     "url": "https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules#define-modules"
+    },
+    {
+     "title": "Bicep modules",
+     "url": "https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules#path-to-a-module"
+    },
+    {
+     "title": "Bicep modules",
+     "url": "https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules#define-modules"
+    },
+    {
+     "title": "Bicep modules",
+     "url": "https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules#use-decorators"
+    }
+   ],
+   "outline": "Available pages for Azure/bicep:\n\n- 1 Overview\n- 2 Core Architecture\n  - 2.1 Compilation Pipeline\n  - 2.2 Type System\n  - 2.3 Diagnostic System\n- 3 Syntax Highlighting\n  - 3.1 TextMate and Monarch Grammars\n  - 3.2 Highlight.js Grammar\n- 4 Editor Integration\n  - 4.1 VS Code Extension\n  - 4.2 Language Server\n  - 4.3 Visual Studio Integration\n- 5 Module System\n  - 5.1 OCI Registry and Module Dispatch\n  - 5.2 Registry Module Tool\n- 6 Command Line Interface\n  - 6.1 CLI Commands\n  - 6.2 JSON-RPC Interface and RPC Client\n- 7 Playground\n- 8 Decompiler\n- 9 MSBuild Integration\n- 10 Configuration System\n  - 10.1 Feature Flags and Experimental Features\n  - 10.2 Linter Configuration\n- 11 Testing Infrastructure\n  - 11.1 .NET Test Suites\n  - 11.2 End-to-End and Live Tests\n- 12 CI/CD and Build System\n  - 12.1 Build Pipeline\n  - 12.2 Auxiliary Workflows and Versioning\n- 13 Contribution Guide\n- 14 Extensions and Local Deploy\n  - 14.1 Local Extension SDK\n  - 14.2 MCP Server\n- 15 Glossary"
+  },
+  "input": {
+   "id": "bicep-modules",
+   "topic": "Bicep modules",
+   "repo": "Azure/bicep"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:13:45Z"
+ },
+ "powershell-remoting": {
+  "digest": "## Reading list\n\n- [PowerShell Remoting FAQ](https://learn.microsoft.com/powershell/scripting/security/remoting/powershell-remoting-faq?view=powershell-7.6#must-both-computers-have-powershell-installed)\n- [Chapter 8 - PowerShell remoting](https://learn.microsoft.com/powershell/scripting/learn/ps101/08-powershell-remoting?view=powershell-7.6#one-to-many-remoting)\n- [about\\_Remote\\_Requirements](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_remote_requirements?view=powershell-7.6#how-to-configure-your-computer-for-remoting)\n- [Running Remote Commands](https://learn.microsoft.com/powershell/scripting/security/remoting/running-remote-commands?view=powershell-7.6#windows-powershell-remoting)\n- [Chapter 8 - PowerShell remoting](https://learn.microsoft.com/powershell/scripting/learn/ps101/08-powershell-remoting?view=powershell-7.6#one-to-one-remoting)\n\n## Repo outline\n\n```\nAvailable pages for PowerShell/PowerShell:\n\n- 1 PowerShell Overview\n  - 1.1 Installation and Setup\n  - 1.2 Repository Structure\n- 2 Build and Packaging System\n  - 2.1 Build Orchestration with build.psm1\n  - 2.2 Cross-Platform Package Generation\n  - 2.3 Platform-Specific Build Details\n  - 2.4 Version Management and Release Metadata\n- 3 Continuous Integration and Release Pipeline\n  - 3.1 CI Workflow Architecture\n  - 3.2 Test Execution and Result Processing\n  - 3.3 Security Scanning and Quality Gates\n  - 3.4 Release Automation with releaseTools.psm1\n- 4 Core PowerShell Engine\n  - 4.1 System.Management.Automation Architecture\n  - 4.2 Command Modules and Project Structure\n  - 4.3 Platform Compilation and Conditional Code\n  - 4.4 Language Parser and Compiler\n- 5 Session State and Module System\n  - 5.1 Session Initialization and Configuration\n  - 5.2 Module Discovery and Loading\n  - 5.3 Module Compatibility and Edition Checking\n  - 5.4 Help System and Updatable Help\n- 6 Command Processing and Intelligence\n  - 6.1 Command Discovery and Resolution\n  - 6.2 Type Inference and Analysis\n  - 6.3 Tab Completion System\n  - 6.4 Parameter Binding and Native Command Execution\n- 7 Provider System and File Access\n  - 7.1 Provider Model Architecture\n  - 7.2 FileSystem Provider Implementation\n  - 7.3 Path Resolution and Navigation\n- 8 Console Host Implementation\n  - 8.1 Console Host Architecture and Lifecycle\n  - 8.2 User Interface and Progress Display\n  - 8.3 Command Line Parameter Parsing\n  - 8.4 Break Handler and Pipeline Cancellation\n- 9 Web Cmdlets and HTTP Processing\n  - 9.1 WebRequestPSCmdlet Base Architecture\n  - 9.2 Content Processing and Deserialization\n  - 9.3 HTTP Features and Error Handling\n- 10 Output Formatting and Display\n  - 10.1 Format System Architecture\n  - 10.2 Format Cmdlets and Output Rendering\n  - 10.3 Graphical Host Components (Out-GridView, Show-Command)\n- 11 Remoting and Job Infrastructure\n  - 11.1 Remoting Transport and Session Management\n  - 11.2 Job System and Parallel Execution\n  - 11.3 WSMan Configuration and CIM Cmdlets\n- 12 Security and Execution Policy\n  - 12.1 Execution Policy and Script Signing\n  - 12.2 Constrained Language Mode and AMSI\n  - 12.3 Logging, Tracing and Telemetry\n- 13 Development Workflow and Contribution\n  - 13.1 Development Environment Setup\n  - 13.2 Building PowerShell from Source\n  - 13.3 Contribution Workflow and Community\n- 14 Glossary\n```",
+  "is_error": false,
+  "wall_seconds": 9.4,
+  "turns": 3,
+  "cost_usd": 0.00304328,
+  "tokens": {
+   "input": 4,
+   "output": 1980,
+   "cache_read": 15208,
+   "cache_write": 9504
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": false,
+  "attempt": 2,
+  "check": {
+   "reading_list": false,
+   "outline": true,
+   "shape": true,
+   "pass": false
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "PowerShell Remoting FAQ",
+     "url": "https://learn.microsoft.com/powershell/scripting/security/remoting/powershell-remoting-faq?view=powershell-7.6#must-both-computers-have-powershell-installed"
+    },
+    {
+     "title": "Chapter 8 - PowerShell remoting",
+     "url": "https://learn.microsoft.com/powershell/scripting/learn/ps101/08-powershell-remoting?view=powershell-7.6#one-to-many-remoting"
+    },
+    {
+     "title": "Running Remote Commands",
+     "url": "https://learn.microsoft.com/powershell/scripting/security/remoting/running-remote-commands?view=powershell-7.6#windows-powershell-remoting"
+    },
+    {
+     "title": "Chapter 8 - PowerShell remoting",
+     "url": "https://learn.microsoft.com/powershell/scripting/learn/ps101/08-powershell-remoting?view=powershell-7.6#one-to-one-remoting"
+    },
+    {
+     "title": "Chapter 8 - PowerShell remoting",
+     "url": "https://learn.microsoft.com/powershell/scripting/learn/ps101/08-powershell-remoting?view=powershell-7.6"
+    }
+   ],
+   "outline": "Available pages for PowerShell/PowerShell:\n\n- 1 PowerShell Overview\n  - 1.1 Installation and Setup\n  - 1.2 Repository Structure\n- 2 Build and Packaging System\n  - 2.1 Build Orchestration with build.psm1\n  - 2.2 Cross-Platform Package Generation\n  - 2.3 Platform-Specific Build Details\n  - 2.4 Version Management and Release Metadata\n- 3 Continuous Integration and Release Pipeline\n  - 3.1 CI Workflow Architecture\n  - 3.2 Test Execution and Result Processing\n  - 3.3 Security Scanning and Quality Gates\n  - 3.4 Release Automation with releaseTools.psm1\n- 4 Core PowerShell Engine\n  - 4.1 System.Management.Automation Architecture\n  - 4.2 Command Modules and Project Structure\n  - 4.3 Platform Compilation and Conditional Code\n  - 4.4 Language Parser and Compiler\n- 5 Session State and Module System\n  - 5.1 Session Initialization and Configuration\n  - 5.2 Module Discovery and Loading\n  - 5.3 Module Compatibility and Edition Checking\n  - 5.4 Help System and Updatable Help\n- 6 Command Processing and Intelligence\n  - 6.1 Command Discovery and Resolution\n  - 6.2 Type Inference and Analysis\n  - 6.3 Tab Completion System\n  - 6.4 Parameter Binding and Native Command Execution\n- 7 Provider System and File Access\n  - 7.1 Provider Model Architecture\n  - 7.2 FileSystem Provider Implementation\n  - 7.3 Path Resolution and Navigation\n- 8 Console Host Implementation\n  - 8.1 Console Host Architecture and Lifecycle\n  - 8.2 User Interface and Progress Display\n  - 8.3 Command Line Parameter Parsing\n  - 8.4 Break Handler and Pipeline Cancellation\n- 9 Web Cmdlets and HTTP Processing\n  - 9.1 WebRequestPSCmdlet Base Architecture\n  - 9.2 Content Processing and Deserialization\n  - 9.3 HTTP Features and Error Handling\n- 10 Output Formatting and Display\n  - 10.1 Format System Architecture\n  - 10.2 Format Cmdlets and Output Rendering\n  - 10.3 Graphical Host Components (Out-GridView, Show-Command)\n- 11 Remoting and Job Infrastructure\n  - 11.1 Remoting Transport and Session Management\n  - 11.2 Job System and Parallel Execution\n  - 11.3 WSMan Configuration and CIM Cmdlets\n- 12 Security and Execution Policy\n  - 12.1 Execution Policy and Script Signing\n  - 12.2 Constrained Language Mode and AMSI\n  - 12.3 Logging, Tracing and Telemetry\n- 13 Development Workflow and Contribution\n  - 13.1 Development Environment Setup\n  - 13.2 Building PowerShell from Source\n  - 13.3 Contribution Workflow and Community\n- 14 Glossary"
+  },
+  "input": {
+   "id": "powershell-remoting",
+   "topic": "PowerShell remoting",
+   "repo": "PowerShell/PowerShell"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:14:12Z"
+ },
+ "maui-data-binding": {
+  "digest": "## Reading list\n\n- [Data binding](https://learn.microsoft.com/dotnet/maui/fundamentals/data-binding/?view=net-maui-10.0)\n- [Data binding basics](https://learn.microsoft.com/dotnet/maui/xaml/fundamentals/data-binding-basics?view=net-maui-10.0)\n- [Basic bindings](https://learn.microsoft.com/dotnet/maui/fundamentals/data-binding/basic-bindings?view=net-maui-10.0)\n- [Data binding](https://learn.microsoft.com/dotnet/maui/fundamentals/data-binding/?view=net-maui-10.0)\n- [Binding mode](https://learn.microsoft.com/dotnet/maui/fundamentals/data-binding/binding-mode?view=net-maui-10.0)\n\n## Repo outline\n\nAvailable pages for dotnet/maui:\n\n- 1 Overview\n- 2 Getting Started\n  - 2.1 Development Environment Setup\n  - 2.2 Project Templates\n- 3 Build System\n  - 3.1 Versioning and Dependencies\n  - 3.2 Build Pipelines and Automation\n  - 3.3 .NET MAUI Workload System\n  - 3.4 Local Development and Packaging\n- 4 Core UI Framework\n  - 4.1 Handler Architecture and View System\n  - 4.2 Layout System\n  - 4.3 Text Input Controls\n  - 4.4 Public API Management\n  - 4.5 XAML Infrastructure\n  - 4.6 Data Binding and Element Model\n  - 4.7 Shell Navigation\n  - 4.8 CollectionView and ItemsView\n- 5 Platform Integration\n  - 5.1 Android Platform\n  - 5.2 iOS and MacCatalyst Platforms\n  - 5.3 Windows Platform\n  - 5.4 Cross-Platform View Extensions\n  - 5.5 Essentials\n  - 5.6 BlazorWebView and HybridWebView\n- 6 Testing Infrastructure\n  - 6.1 Device Tests\n  - 6.2 UI Tests with Appium\n  - 6.3 Unit Tests\n  - 6.4 Test Infrastructure and Tooling\n- 7 Contributing\n  - 7.1 Issue Reporting\n  - 7.2 Development Workflow\n  - 7.3 AI-Assisted PR Review System\n- 8 Glossary",
+  "is_error": false,
+  "wall_seconds": 8.2,
+  "turns": 3,
+  "cost_usd": 0.0030993,
+  "tokens": {
+   "input": 4,
+   "output": 1364,
+   "cache_read": 12210,
+   "cache_write": 11474
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "reading_list": true,
+   "outline": true,
+   "shape": true,
+   "pass": true
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "Data binding",
+     "url": "https://learn.microsoft.com/dotnet/maui/fundamentals/data-binding/?view=net-maui-10.0"
+    },
+    {
+     "title": "Data binding basics",
+     "url": "https://learn.microsoft.com/dotnet/maui/xaml/fundamentals/data-binding-basics?view=net-maui-10.0"
+    },
+    {
+     "title": "Basic bindings",
+     "url": "https://learn.microsoft.com/dotnet/maui/fundamentals/data-binding/basic-bindings?view=net-maui-10.0"
+    },
+    {
+     "title": "Data binding",
+     "url": "https://learn.microsoft.com/dotnet/maui/fundamentals/data-binding/?view=net-maui-10.0"
+    },
+    {
+     "title": "Binding mode",
+     "url": "https://learn.microsoft.com/dotnet/maui/fundamentals/data-binding/binding-mode?view=net-maui-10.0"
+    }
+   ],
+   "outline": "Available pages for dotnet/maui:\n\n- 1 Overview\n- 2 Getting Started\n  - 2.1 Development Environment Setup\n  - 2.2 Project Templates\n- 3 Build System\n  - 3.1 Versioning and Dependencies\n  - 3.2 Build Pipelines and Automation\n  - 3.3 .NET MAUI Workload System\n  - 3.4 Local Development and Packaging\n- 4 Core UI Framework\n  - 4.1 Handler Architecture and View System\n  - 4.2 Layout System\n  - 4.3 Text Input Controls\n  - 4.4 Public API Management\n  - 4.5 XAML Infrastructure\n  - 4.6 Data Binding and Element Model\n  - 4.7 Shell Navigation\n  - 4.8 CollectionView and ItemsView\n- 5 Platform Integration\n  - 5.1 Android Platform\n  - 5.2 iOS and MacCatalyst Platforms\n  - 5.3 Windows Platform\n  - 5.4 Cross-Platform View Extensions\n  - 5.5 Essentials\n  - 5.6 BlazorWebView and HybridWebView\n- 6 Testing Infrastructure\n  - 6.1 Device Tests\n  - 6.2 UI Tests with Appium\n  - 6.3 Unit Tests\n  - 6.4 Test Infrastructure and Tooling\n- 7 Contributing\n  - 7.1 Issue Reporting\n  - 7.2 Development Workflow\n  - 7.3 AI-Assisted PR Review System\n- 8 Glossary"
+  },
+  "input": {
+   "id": "maui-data-binding",
+   "topic": ".NET MAUI data binding",
+   "repo": "dotnet/maui"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:14:24Z"
+ },
+ "azure-sdk-python-auth": {
+  "digest": "## Reading list\n\n- [Authorization in the Azure SDK libraries for Python](https://learn.microsoft.com/azure/developer/python/sdk/authorization/overview)\n- [Authorization in the Azure SDK libraries for Python: Use authorization in Azure SDK for Python](https://learn.microsoft.com/azure/developer/python/sdk/authorization/overview#use-authorization-in-azure-sdk-for-python)\n- [Microsoft Azure SDK for Python](https://learn.microsoft.com/python/api/overview/azure/mgmt-authorization-readme?view=azure-python)\n- [Azure SDK Language Design Guidelines for Python](https://learn.microsoft.com/azure/developer/python/sdk/fundamentals/language-design-guidelines#python-specific-guidelines)\n- [Identity and access management for Python apps on Azure](https://learn.microsoft.com/azure/developer/python/quickstarts-identity-security)\n\n## Repo outline\n\nAvailable pages for Azure/azure-sdk-for-python:\n\n- 1 Overview\n- 2 Core Infrastructure\n  - 2.1 Service Client Patterns\n  - 2.2 Authentication and Identity\n- 3 Service SDKs\n  - 3.1 Data Services\n    - 3.1.1 Azure Cosmos DB SDK\n  - 3.2 AI and Machine Learning Services\n    - 3.2.1 Azure Machine Learning SDK\n    - 3.2.2 Azure AI Evaluation SDK\n  - 3.3 Health and Life Sciences\n    - 3.3.1 Azure Health Insights Radiology Insights SDK\n  - 3.4 Monitoring and Observability\n    - 3.4.1 Azure Monitor OpenTelemetry Exporter\n    - 3.4.2 Azure Monitor OpenTelemetry Distro\n- 4 SDK Development Infrastructure\n  - 4.1 SDK Code Generation Pipeline\n  - 4.2 Release Automation\n  - 4.3 GitHub Automation and Repository Management\n  - 4.4 Testing Infrastructure",
+  "is_error": false,
+  "wall_seconds": 8.2,
+  "turns": 3,
+  "cost_usd": 0.0034317899999999997,
+  "tokens": {
+   "input": 4,
+   "output": 1360,
+   "cache_read": 12219,
+   "cache_write": 13146
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "reading_list": false,
+   "outline": true,
+   "shape": true,
+   "pass": false
+  },
+  "reference": {
+   "reading_list": [
+    {
+     "title": "Authorization in the Azure SDK libraries for Python",
+     "url": "https://learn.microsoft.com/azure/developer/python/sdk/authorization/overview"
+    },
+    {
+     "title": "Authorization in the Azure SDK libraries for Python",
+     "url": "https://learn.microsoft.com/azure/developer/python/sdk/authorization/overview#use-authorization-in-azure-sdk-for-python"
+    },
+    {
+     "title": "Microsoft Azure SDK for Python",
+     "url": "https://learn.microsoft.com/python/api/overview/azure/mgmt-authorization-readme?view=azure-python"
+    },
+    {
+     "title": "Azure SDK Language Design Guidelines for Python",
+     "url": "https://learn.microsoft.com/azure/developer/python/sdk/fundamentals/language-design-guidelines#python-specific-guidelines"
+    },
+    {
+     "title": "Identity and access management for Python apps on Azure",
+     "url": "https://learn.microsoft.com/azure/developer/python/quickstarts-identity-security"
+    }
+   ],
+   "outline": "Available pages for Azure/azure-sdk-for-python:\n\n- 1 Overview\n- 2 Core Infrastructure\n  - 2.1 Service Client Patterns\n  - 2.2 Authentication and Identity\n- 3 Service SDKs\n  - 3.1 Data Services\n    - 3.1.1 Azure Cosmos DB SDK\n  - 3.2 AI and Machine Learning Services\n    - 3.2.1 Azure Machine Learning SDK\n    - 3.2.2 Azure AI Evaluation SDK\n  - 3.3 Health and Life Sciences\n    - 3.3.1 Azure Health Insights Radiology Insights SDK\n  - 3.4 Monitoring and Observability\n    - 3.4.1 Azure Monitor OpenTelemetry Exporter\n    - 3.4.2 Azure Monitor OpenTelemetry Distro\n- 4 SDK Development Infrastructure\n  - 4.1 SDK Code Generation Pipeline\n  - 4.2 Release Automation\n  - 4.3 GitHub Automation and Repository Management\n  - 4.4 Testing Infrastructure"
+  },
+  "input": {
+   "id": "azure-sdk-python-auth",
+   "topic": "Azure SDK for Python authentication",
+   "repo": "Azure/azure-sdk-for-python"
+  },
+  "model": "claude-haiku-5-5",
+  "at": "2026-12-11T01:14:37Z"
+ }
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "vscode-extensions",
+  "topic": "Visual Studio Code extension API",
+  "repo": "microsoft/vscode"
+ },
+ {
+  "id": "aspnet-minimal-apis",
+  "topic": "ASP.NET Core minimal APIs",
+  "repo": "dotnet/aspnetcore"
+ },
+ {
+  "id": "efcore-migrations",
+  "topic": "Entity Framework Core migrations",
+  "repo": "dotnet/efcore"
+ },
+ {
+  "id": "bicep-modules",
+  "topic": "Bicep modules",
+  "repo": "Azure/bicep"
+ },
+ {
+  "id": "maui-data-binding",
+  "topic": ".NET MAUI data binding",
+  "repo": "dotnet/maui"
+ },
+ {
+  "id": "azure-sdk-python-auth",
+  "topic": "Azure SDK for Python authentication",
+  "repo": "Azure/azure-sdk-for-python"
+ },
+ {
+  "id": "aspire-service-discovery",
+  "topic": ".NET Aspire service discovery",
+  "repo": "dotnet/aspire"
+ },
+ {
+  "id": "winget-package-manager",
+  "topic": "WinGet package manager",
+  "repo": "microsoft/winget-cli"
+ },
+ {
+  "id": "azure-cli-extensions",
+  "topic": "Azure CLI extensions",
+  "repo": "Azure/azure-cli"
+ },
+ {
+  "id": "fluent-ui-react",
+  "topic": "Fluent UI React components",
+  "repo": "microsoft/fluentui"
+ },
+ {
+  "id": "kusto-query-language",
+  "topic": "Kusto Query Language",
+  "repo": "microsoft/Kusto-Query-Language"
+ },
+ {
+  "id": "azure-functions-bindings",
+  "topic": "Azure Functions triggers and bindings",
+  "repo": "Azure/azure-functions-host"
+ }
+]

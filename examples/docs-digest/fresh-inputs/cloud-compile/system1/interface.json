@@ -1,0 +1,245 @@
+{
+ "pick_reading_list": {
+  "description": "Keeps the first 5 search results and, for each, its title and link.",
+  "output_fields": [
+   {
+    "description": "First kept results in search order",
+    "enum": [],
+    "items": "object",
+    "nullable": false,
+    "path": "reading_list",
+    "required": true,
+    "type": "array"
+   },
+   {
+    "description": "Result title as text",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "reading_list[].title",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "Result link as text",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "reading_list[].url",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "The source search result record, whole",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "reading_list[].row",
+    "required": true,
+    "type": "object"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "reading_list": {
+     "description": "First kept results in search order",
+     "items": {
+      "properties": {
+       "row": {
+        "description": "The source search result record, whole",
+        "properties": {},
+        "type": "object"
+       },
+       "title": {
+        "description": "Result title as text",
+        "type": "string"
+       },
+       "url": {
+        "description": "Result link as text",
+        "type": "string"
+       }
+      },
+      "required": [
+       "title",
+       "url",
+       "row"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "reading_list"
+   ],
+   "type": "object"
+  }
+ },
+ "read_repo_outline": {
+  "description": "Reads the wiki outline of the GitHub repository from DeepWiki and returns it as text, as the server returned it.",
+  "output_fields": [
+   {
+    "description": "Wiki outline text; inferred as a string since read_wiki_structure returns a list of documentation topics as text",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "",
+    "required": true,
+    "type": "string"
+   }
+  ],
+  "output_schema": {
+   "description": "Wiki outline text; inferred as a string since read_wiki_structure returns a list of documentation topics as text",
+   "type": "string"
+  }
+ },
+ "search_docs": {
+  "description": "Searches Microsoft Learn with the topic and returns the tool's structured result, an object whose results array holds the matching documentation chunks.",
+  "output_fields": [
+   {
+    "description": "Search results, up to 10, in ranked order",
+    "enum": [],
+    "items": "object",
+    "nullable": false,
+    "path": "results",
+    "required": true,
+    "type": "array"
+   },
+   {
+    "description": "Result identifier, if any",
+    "enum": [],
+    "items": "",
+    "nullable": true,
+    "path": "results[].id",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "description": "Article title",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "results[].title",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "Content excerpt of the result",
+    "enum": [],
+    "items": "",
+    "nullable": true,
+    "path": "results[].content",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "description": "Link to the article",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "results[].contentUrl",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "Whether the content was omitted",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "results[].content_omitted",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "description": "Extra data attached to the result",
+    "enum": [],
+    "items": "",
+    "nullable": true,
+    "path": "results[].extensionData",
+    "required": false,
+    "type": "object"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "results": {
+     "description": "Search results, up to 10, in ranked order",
+     "items": {
+      "properties": {
+       "content": {
+        "description": "Content excerpt of the result",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "contentUrl": {
+        "description": "Link to the article",
+        "type": "string"
+       },
+       "content_omitted": {
+        "description": "Whether the content was omitted",
+        "type": "boolean"
+       },
+       "extensionData": {
+        "description": "Extra data attached to the result",
+        "properties": {},
+        "type": [
+         "object",
+         "null"
+        ]
+       },
+       "id": {
+        "description": "Result identifier, if any",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "title": {
+        "description": "Article title",
+        "type": "string"
+       }
+      },
+      "required": [
+       "title",
+       "contentUrl"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "results"
+   ],
+   "type": "object"
+  }
+ },
+ "write_digest": {
+  "description": "Builds the markdown digest with a Reading list section of linked titles and a Repo outline section holding the wiki outline.",
+  "output_fields": [
+   {
+    "description": "Markdown document with Reading list and Repo outline sections",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "digest",
+    "required": true,
+    "type": "string"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "digest": {
+     "description": "Markdown document with Reading list and Repo outline sections",
+     "type": "string"
+    }
+   },
+   "required": [
+    "digest"
+   ],
+   "type": "object"
+  }
+ }
+}

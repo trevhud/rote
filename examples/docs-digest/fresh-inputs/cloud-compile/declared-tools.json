@@ -1,0 +1,12 @@
+[
+ {
+  "server": "deepwiki",
+  "tool": "read_wiki_structure",
+  "output_schema": null
+ },
+ {
+  "server": "mslearn",
+  "tool": "microsoft_docs_search",
+  "output_schema": null
+ }
+]
