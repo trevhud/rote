@@ -1145,6 +1145,63 @@ written and 11 to 28 compiled (11x the tokens). `--update` and
 which would refuse a skill that pays off. The table behind the line is in
 `worth.py`.
 
+### A compiled skill has two forms, and rote chooses which
+
+`rote.plan.choose_lead` picks who leads from the plan alone and returns the
+reason, which `rote compile` / `rote emit` print (`strategy: ...`) and the
+manifest records (`lead`, `lead_reason`). The user never has to know which
+fits; `--lead` overrides it. The forms:
+
+- **`driver` (fully compiled):** the driver runs the plan and stops with
+  DECIDE / DO / LOOP / HUMAN blocks. Chosen when every step is code or a tool
+  call, when judges run through the helper, or when no code can run without
+  the agent's own work as input.
+- **`agent` (agent-led):** SKILL.md is the source skill's text verbatim plus
+  a "Steps rote compiled" section, the skill's own files ship beside it
+  (`adapters.skill.source_files`), and the agent runs each code part with
+  `rote skill run <name> part <id> [--run <run>] '<json>'` (`Driver.part`).
+  Chosen when the run stops for a person or the agent and at least one part
+  exists.
+
+Rules to keep (`rote.plan.code_parts`, `tests/test_skill_parts.py`):
+
+- **A part is the code steps of one level**, where a step's level is how
+  many agent-done steps (gate, judge, do, loop) the path to it passes.
+- **A part that reads the agent's own work is dropped**, and so is a part
+  that reads a dropped part. A gate's answer is not the agent's work: the
+  person gave it. Measured: with every part offered, route-lead cost 337k
+  input tokens and crm-hygiene 336k; with this rule 107k and 170k.
+- **One command runs on into the next part** when every step that part waits
+  on has a `when` the run's results make false. Without it a skipped gate
+  cost a second command.
+- **A part takes the answer of every gate it follows**, bound or not
+  (`values`), and null only for a step whose own `when` the run's results do
+  not make true. The driver's calls skip the client's approval prompts, so a
+  write ordered after an approval must not run on a bare command.
+- **A skip is derived on every command, never written** (`Driver._skips`).
+  A skipped code step left no node file, and the next part then asked for
+  its part to be run again, forever.
+- **A step only a dropped part reads is printed**: the agent does that part
+  itself and needs what it read.
+- **A parts run and a driver run take only their own commands** (`_read`):
+  `status` on a parts run used to die on a missing result.json.
+- **A failed part hands the work back**, naming the part: the agent does
+  those steps as the skill describes them and tells the user.
+- **Only an agent-led plan holds `lead` and `parts`.** Tests of the driver
+  form pass `lead="driver"`, because the choice would otherwise change with
+  the fixture.
+
+Measured (Haiku 5.5, 2 to 3 trials a side, input tokens a run; the table is
+in `choose_lead`'s docstring): cohort-roster 42k agent-led against 65k to 78k
+as written; payroll-prep 73 s and $0.022 against 188 s and $0.037;
+calendar-reconcile (code and tools only) 52k fully compiled against 55k as
+written and 66k agent-led. A skill with a judge in the middle still loses in
+both forms (route-lead 107k against 52k). Whether such a skill compiles at
+all is `rote.compiler.worth`'s call, which still prices the driver form.
+Not built yet: `status` / `resume` on an agent-led run, and trimming a part
+whose printed result is larger than its reader needs (payroll-prep's second
+part printed 48 KB).
+
 ### First-run output: three contracts that live in one place each
 
 Found by a fresh-install run of the published wheel, where every one of

@@ -81,7 +81,17 @@ from rote.adapters._py_common import (
 )
 from rote.contracts import ImplStatus, impl_status
 from rote.ir import Node, NodeKind, Pipeline, is_field_name
-from rote.plan import JUDGE_MODES, JudgeMode, PlanError, build_plan, plan_hash, plan_text
+from rote.plan import (
+    JUDGE_MODES,
+    JudgeMode,
+    Lead,
+    PlanError,
+    build_plan,
+    choose_lead,
+    code_parts,
+    plan_hash,
+    plan_text,
+)
 
 #: The manifest's record of what this emit decided (:func:`emitted_skill`).
 MANIFEST_KEY = "skill"
@@ -120,6 +130,11 @@ class SkillAdapterConfig:
     external_backend: Literal["mcp", "api"] = "mcp"
     judges: JudgeMode = "session"
     allow_stubs: bool = False
+    #: Who leads a run (:data:`rote.plan.Lead`). ``agent``: SKILL.md is the
+    #: source skill's own text plus one command per code part, and the agent
+    #: does every other step as the source skill says.
+    #: None: rote chooses from the plan (:func:`rote.plan.choose_lead`).
+    lead: Lead | None = None
 
 
 # ───────── the source skill's identity ─────────
@@ -480,6 +495,163 @@ def skill_md(identity: SkillIdentity, pipeline: Pipeline, plan: dict[str, Any]) 
     return "\n".join([*frontmatter, "", *body]) + "\n"
 
 
+#: What rote writes at the top of a compiled skill: a source file of the same
+#: name is not shipped over it.
+_OWN_PATHS = frozenset({SKILL_FILE, "README.md", "scripts", MANIFEST_NAME})
+
+
+def source_files(skill_dir: Path) -> dict[str, str]:
+    """``{relative path: text}`` for the files a source skill ships beside its SKILL.md.
+
+    Every regular UTF-8 file inside the skill dir: a skill names its
+    reference files however it likes (``reference/``, ``templates/x.csv``),
+    and an agent following its text opens them by those paths. Hidden files,
+    symlinks and anything not text are left out, and the whole set is held
+    to the size rote reads of a skill's references.
+    """
+    import os
+
+    from rote.skill_files import REFERENCES_MAX_BYTES, SkillTooLarge
+
+    found: dict[str, str] = {}
+    total = 0
+    for directory, dirs, files in os.walk(skill_dir, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d != "__pycache__")
+        for name in sorted(files):
+            path = Path(directory) / name
+            if name.startswith(".") or path.is_symlink() or not path.is_file():
+                continue
+            total += path.stat().st_size
+            if total > REFERENCES_MAX_BYTES:
+                raise SkillTooLarge(
+                    f"{skill_dir} holds more than {REFERENCES_MAX_BYTES // (1024 * 1024)} MB "
+                    "of files to ship with an agent-led skill"
+                )
+            try:
+                found[path.relative_to(skill_dir).as_posix()] = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+    return found
+
+
+def _source_body(text: str) -> str:
+    """A SKILL.md's text below its YAML frontmatter."""
+    lines = text.splitlines()
+    if lines and lines[0].strip() == "---":
+        for i in range(1, len(lines)):
+            if lines[i].strip() == "---":
+                return "\n".join(lines[i + 1 :]).lstrip("\n")
+    return text
+
+
+def _part_lines(
+    part: dict[str, Any], known: set[str], command: str, pipeline: Pipeline, plan: dict[str, Any]
+) -> list[str]:
+    """One code part's entry in an agent-led SKILL.md: what it replaces and its command.
+
+    ``known`` holds the input fields earlier parts took (``""`` in it: the
+    whole input). The run keeps them, so a later part does not ask for them again."""
+    from rote.inference import passthrough_answer_schema
+    from rote.skill_target._driver import _brief, _first_line
+
+    def answer_schema(step: dict[str, Any]) -> Any:
+        """The driver's ``answer_schema``, without the helper module it loads at run time."""
+        if step["kind"] == "judge":
+            return passthrough_answer_schema(step["output_schema"], step.get("passthrough"))
+        return step.get("answer_schema") or step["output_schema"]
+
+    by_id = {s["id"]: s for s in plan["steps"]}
+    nodes = {n.id: n for n in pipeline.nodes}
+    schema = pipeline.input.input_schema or {}
+    sources = [nodes[i].source for i in part["steps"]]
+    sections = list(dict.fromkeys(src.section for src in sources if src is not None))
+    lines = [f"### Part {part['id']}", ""]
+    if sections:
+        lines.append("Replaces, in the skill below: " + "; ".join(f'"{h}"' for h in sections) + ".")
+    # The whole section stays in context all session, so a step gets one short line.
+    lines += [f"- `{i}`: {_first_line(nodes[i].description, 100)}" for i in part["steps"]]
+    arg: dict[str, str] = {}
+    first = not known
+    fields = [n for n in part["input_fields"] if n not in known]
+    if part["whole_input"] and "" not in known:
+        arg["input"] = "the whole input you were given"
+        known.add("")
+    elif fields and "" not in known:
+        arg["input"] = "{" + ", ".join(f"{n}: {_field_type(schema, n)}" for n in fields) + "}"
+    known.update(fields)
+    if part["values"]:
+        arg["values"] = (
+            "{" + ", ".join(f"{i}: {_brief(answer_schema(by_id[i]))}" for i in part["values"]) + "}"
+        )
+    shape = "{" + ", ".join(f'"{k}": {v}' for k, v in arg.items()) + "}"
+    run = "" if first else " --run <the run id an earlier part printed>"
+    lines += ["", f"    {command} part {part['id']}{run} '<json>'", "", f"JSON: `{shape}`"]
+    for i in part["values"]:
+        skipped = " Pass null when the skill did not reach it." if by_id[i].get("when") else ""
+        lines.append(
+            f"- `values.{i}` is your result for: {_first_line(nodes[i].description)}{skipped}"
+        )
+    if part["after"]:
+        lines.append(
+            "Run it only after: "
+            + "; ".join(_first_line(nodes[i].description) for i in part["after"])
+            + "."
+        )
+    lines.append("")
+    return lines
+
+
+def agent_led_skill_md(identity: SkillIdentity, pipeline: Pipeline, plan: dict[str, Any]) -> str:
+    """An agent-led compiled skill's SKILL.md: the source skill's text, and its code parts.
+
+    The agent follows the source skill as written. Where the text reaches
+    steps rote compiled, it runs that part's command (``plan["parts"]``) and
+    uses what it prints. Nothing else changes, so a judgment, a question for
+    the person or a step with no code costs what it cost in the original: no
+    block, no extra round trip.
+    """
+    from rote.skill_files import read_skill_md
+    from rote.skill_target._driver import MAX_ARGUMENT_CHARS
+
+    name = identity.name
+    command = f"rote skill run {name}"
+    digest = plan_hash(plan_text(plan))
+    frontmatter = [
+        "---",
+        f"name: {name}",
+        f"description: {py_str_literal(identity.description)}",
+        f"allowed-tools: Bash({command} *)",
+        f"compatibility: {py_str_literal(_compatibility(plan))}",
+        "metadata:",
+        "  rote-compiled: " + py_str_literal(f"{pipeline.name} {pipeline.version} {digest[:12]}"),
+        "---",
+    ]
+    parts = plan["parts"]
+    count = sum(len(p["steps"]) for p in parts)
+    head = [
+        "## Steps rote compiled",
+        "",
+        f"{count} of this skill's steps run as code, in {len(parts)} part(s). Follow the skill "
+        "below as written, with one change: where it reaches the steps a part lists, run that "
+        "part's command instead of doing them, and use what it prints as their result. Do "
+        "every other step yourself, as the skill says. The code already applies the rules "
+        "and reference files of the steps it replaces: open a reference file only for a "
+        "step you do yourself.",
+        "",
+        "Pass the JSON as the command's one single-quoted argument, an apostrophe inside it "
+        f"as \\u0027. Past about {MAX_ARGUMENT_CHARS:,} characters the command is refused: "
+        "write the JSON to a file in the current directory and pass `--file <path>`. Run "
+        "the command exactly as shown and nothing else in the shell: only it is approved, "
+        "and a refused other command does not mean this one is.",
+        "",
+    ]
+    known: set[str] = set()
+    for part in parts:
+        head += _part_lines(part, known, command, pipeline, plan)
+    body = _source_body(read_skill_md(identity.skill_md.parent))
+    return "\n".join([*frontmatter, "", *head, "---", "", body.rstrip("\n")]) + "\n"
+
+
 # ───────── README.md and run.py ─────────
 
 
@@ -752,6 +924,8 @@ class SkillAdapter:
 
     def __init__(self, config: SkillAdapterConfig | None = None) -> None:
         self.config = config or SkillAdapterConfig()
+        #: Why the last plan built here has the lead it has (the manifest records it).
+        self.lead_reason = ""
         if self.config.judges not in JUDGE_MODES:
             raise ValueError(
                 f"judges must be one of {', '.join(JUDGE_MODES)}, got {self.config.judges!r}"
@@ -777,6 +951,15 @@ class SkillAdapter:
             )
         except PlanError as e:
             raise PlanError(f"the skill runtime cannot run this pipeline: {e}") from e
+        parts = code_parts(pipeline, plan)
+        lead, self.lead_reason = (
+            choose_lead(plan, parts) if cfg.lead is None else (cfg.lead, "asked for with --lead")
+        )
+        if lead == "agent":
+            # Present only on an agent-led skill, so a driver-led plan is byte
+            # for byte what it was.
+            plan["lead"] = "agent"
+            plan["parts"] = parts
         problem = unrunnable_step(plan)
         if problem:
             raise PlanError(
@@ -874,8 +1057,15 @@ class SkillAdapter:
 
         from rote.skill_target import HELPER_FILES, script_files
 
+        agent_led = plan.get("lead") == "agent"
+        if agent_led and not plan["parts"]:
+            raise ValueError(
+                "no step of this pipeline runs as code, so an agent-led compiled skill would "
+                "be the source skill unchanged"
+            )
+        render = agent_led_skill_md if agent_led else skill_md
         written: dict[str, Path] = {
-            "SKILL": writer.write(SKILL_FILE, content=skill_md(identity, pipeline, plan)),
+            "SKILL": writer.write(SKILL_FILE, content=render(identity, pipeline, plan)),
             "README": writer.write("README.md", content=readme(identity, pipeline, plan)),
             "run": scripts.write("run.py", content=run_py(identity, pipeline, plan)),
         }
@@ -884,6 +1074,17 @@ class SkillAdapter:
             written[name.removesuffix(".py").removesuffix(".json")] = scripts.write(
                 name, content=text
             )
+        if agent_led:
+            # The source skill's text is the body, so the files it points at
+            # ship beside it, at the paths it names.
+            own = {name.casefold() for name in _OWN_PATHS}
+            taken: set[str] = set()
+            for rel, text in source_files(identity.skill_md.parent).items():
+                # Compared without case: on a case-insensitive disk `readme.md`
+                # or `Scripts/x.py` would land on rote's own files.
+                if rel.split("/")[0].casefold() not in own and rel.casefold() not in taken:
+                    taken.add(rel.casefold())
+                    written[rel] = writer.write(*rel.split("/"), content=text)
         for name in HELPER_FILES.keys() - shipped.keys():
             # A helper an earlier emit shipped and this plan does not need
             # (re-emitted with --judges session, or with no MCP step left):
@@ -915,6 +1116,8 @@ class SkillAdapter:
                 "judges": cfg.judges,
                 "backend": cfg.external_backend,
                 "plan_sha256": plan_hash(plan_text(plan)),
+                "lead": plan.get("lead", "driver"),
+                "lead_reason": self.lead_reason,
             },
         )
         writer.finalize()

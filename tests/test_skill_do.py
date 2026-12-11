@@ -114,7 +114,7 @@ def _emit(root: Path, modules: dict[str, str], pipeline: dict[str, Any] = NOTES)
         (compiled / "extracted" / name).write_text(text, encoding="utf-8")
     (compiled / "pipeline.yaml").write_text(yaml.safe_dump(pipeline), encoding="utf-8")
     out = root / str(pipeline["name"])
-    get_adapter("skill", extracted_source_dir=compiled, skill_dir=source).emit(
+    get_adapter("skill", extracted_source_dir=compiled, skill_dir=source, lead="driver").emit(
         load_pipeline(compiled / "pipeline.yaml"), out
     )
     return out
@@ -463,7 +463,7 @@ def test_a_do_block_carries_the_skills_query_and_the_answers_contract(
     (compiled / "extracted" / "check.py").write_text(CHECK, encoding="utf-8")
     (compiled / "pipeline.yaml").write_text(yaml.safe_dump(ROSTER), encoding="utf-8")
     out = tmp_path / "session-roster"
-    get_adapter("skill", extracted_source_dir=compiled, skill_dir=source).emit(
+    get_adapter("skill", extracted_source_dir=compiled, skill_dir=source, lead="driver").emit(
         load_pipeline(compiled / "pipeline.yaml"), out
     )
     plan = json.loads((out / "scripts" / "plan.json").read_text(encoding="utf-8"))

@@ -214,7 +214,7 @@ def _print_stub_todo(
 
 def _add_skill_runtime_args(parser: argparse.ArgumentParser, *, with_skill_dir: bool) -> None:
     """The ``--runtime skill`` options, shared by emit and compile."""
-    from rote.plan import JUDGE_MODES
+    from rote.plan import JUDGE_MODES, LEADS
 
     group = parser.add_argument_group("--runtime skill")
     if with_skill_dir:
@@ -248,6 +248,17 @@ def _add_skill_runtime_args(parser: argparse.ArgumentParser, *, with_skill_dir: 
             "with an ERROR at its first call)"
         ),
     )
+    group.add_argument(
+        "--lead",
+        default=None,
+        choices=LEADS,
+        help=(
+            "Who leads the compiled skill's run. rote chooses from the plan by default and "
+            "prints its choice. 'driver' runs the whole plan and stops for the agent; "
+            "'agent' keeps the source skill's own text and runs only its code steps as "
+            "commands"
+        ),
+    )
 
 
 def _skill_runtime_options(args: argparse.Namespace) -> dict[str, Any]:
@@ -258,6 +269,7 @@ def _skill_runtime_options(args: argparse.Namespace) -> dict[str, Any]:
         "skill_dir": getattr(args, "skill_dir", None),
         "judges": args.judges,
         "allow_stubs": args.allow_stubs,
+        "lead": args.lead,
     }
 
 
@@ -269,6 +281,7 @@ def _reject_skill_flags_off_skill(args: argparse.Namespace, command: str) -> boo
             ("--skill", getattr(args, "skill_dir", None)),
             ("--judges", args.judges),
             ("--allow-stubs", args.allow_stubs),
+            ("--lead", args.lead),
         )
         if value
     ]
@@ -299,6 +312,11 @@ def _note_skill_dir_name(out_dir: Path) -> None:
     from rote.adapters.skill import emitted_skill
 
     skill = emitted_skill(out_dir)
+    if skill and skill.get("lead_reason"):
+        # rote picks the form, so it says which and why: nobody compiling a
+        # skill can be expected to know which one suits it.
+        form = "agent-led" if skill.get("lead") == "agent" else "fully compiled"
+        print(f"  strategy: {form}: {skill['lead_reason']}", file=sys.stderr)
     if skill and out_dir.resolve().name != skill["name"]:
         print(
             f"rote emit: note: clients expect a skill's folder to be named after it; this one "
@@ -5078,6 +5096,7 @@ def _cmd_eval_skill_ab(args: argparse.Namespace) -> int:
             max_turns=args.max_turns,
             log=log,
             agent=agent,
+            lead=args.lead,
         )
         report = skill_ab.run_subject(harness, subject, args.trials)
     except skill_ab.BudgetExhausted as e:
@@ -7237,6 +7256,13 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="ID",
         help="run a bench case from <example>/fidelity/cases.yaml (its input, fixture "
         "servers and gate answers) instead of --input",
+    )
+    skill_ab.add_argument(
+        "--lead",
+        default=None,
+        choices=("driver", "agent"),
+        help="the compiled side's lead, 'driver' or 'agent'; by default the one rote "
+        "chooses from the plan, as `rote compile` does",
     )
     skill_ab.add_argument(
         "--replay",
