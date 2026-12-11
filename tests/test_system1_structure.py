@@ -151,7 +151,11 @@ class FakeCall:
         assert kw["max_tokens"] == structure.MAX_TOKENS
         usage = {"input_tokens": 1000, "output_tokens": 100}
         usage |= {"cache_write_tokens": 0, "cache_read_tokens": 0, "cost_usd": 0.01}
-        return copy.deepcopy(self.answers.pop(0)), [(kw["model"], usage)]
+        answer = copy.deepcopy(self.answers.pop(0))
+        if kw["output_schema"] is not structure.REDECIDE_SCHEMA:
+            # As a model answers that schema: its lists of names are text.
+            answer = structure.to_wire(answer)
+        return answer, [(kw["model"], usage)]
 
 
 def run(skill: Any, *answers: dict[str, Any]) -> tuple[Any, Any, FakeCall]:

@@ -113,6 +113,21 @@ def _reply(keeps: list[dict[str, Any]] | None = None, **change: Any) -> dict[str
     return {**answer, "keeps": keeps or []}
 
 
+def test_a_second_opinion_reply_is_read_back_from_its_wire_form(skill: Any) -> None:
+    """The model writes its lists of names as text; the checker and the code
+    checks after it must see lists again."""
+    seen: list[Any] = []
+
+    def opinion(answer: dict[str, Any]) -> list[Any]:
+        seen.append(answer.get("run_outputs"))
+        return [D2] if answer["nodes"][1]["kind"] == "llm_judge" else []
+
+    first = {**good_answer(), "run_outputs": []}
+    reply = {**_reply(kind="pure_function", fan_out_over=""), "run_outputs": []}
+    _decide(skill, FakeCall(first, reply), opinion)
+    assert seen == [[], []]
+
+
 def test_a_changed_node_settles_the_disagreement(skill: Any) -> None:
     def opinion(answer: dict[str, Any]) -> list[Any]:
         return [D2] if answer["nodes"][1]["kind"] == "llm_judge" else []
