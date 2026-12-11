@@ -555,6 +555,19 @@ def _status_error(status: int) -> BaseException:
     )
 
 
+def _stream_error(kind: str) -> BaseException:
+    """What the SDK raises for an error event sent after a stream's 200."""
+    import anthropic
+    import httpx
+
+    request = httpx.Request("POST", "https://api.example.test/v1/messages")
+    return anthropic.APIStatusError(
+        kind,
+        response=httpx.Response(200, request=request),
+        body={"type": "error", "error": {"type": kind, "message": kind}},
+    )
+
+
 def _connection_error() -> BaseException:
     import anthropic
     import httpx
@@ -572,6 +585,9 @@ def _connection_error() -> BaseException:
         (_status_error(500), True),
         (_status_error(408), True),
         (_connection_error(), True),  # no answer at all
+        (_stream_error("overloaded_error"), True),  # mid-stream, status 200
+        (_stream_error("rate_limit_error"), True),
+        (_stream_error("invalid_request_error"), False),
         (_status_error(400), False),  # the request itself is wrong
         (_status_error(401), False),
         (_status_error(404), False),

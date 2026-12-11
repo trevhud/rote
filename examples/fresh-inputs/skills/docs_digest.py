@@ -33,6 +33,7 @@ whole outline.
 The same function scores the original skill's answer and the compiled
 pipeline's. It reads the digest text only: nothing about who produced it.
 """
+
 from __future__ import annotations
 
 import json
@@ -71,12 +72,14 @@ async def reference(item: dict) -> dict:
 
 def layout(digest: str) -> str:
     """How the digest marks its two sections and its outline."""
+
     def mark(name: str) -> str:
         if re.search(rf"^#{{1,6}}\s*{name}\s*$", digest, flags=re.MULTILINE | re.IGNORECASE):
             return "heading"
         if re.search(rf"^\*\*{name}:?\*\*:?\s*$", digest, flags=re.MULTILINE | re.IGNORECASE):
             return "bold"
         return "none"
+
     fence = "fenced" if "```" in digest else "plain"
     return f"{mark('Reading list')}/{mark('Repo outline')}/{fence}"
 
@@ -87,7 +90,11 @@ ENTRY = re.compile(r"^(\s*)[-*] (\d+(?:\.\d+)* .*?)\s*$")
 def entries(text: str) -> list[tuple[int, str]]:
     """The outline entries in ``text`` as ``(depth in spaces, text)``, with
     the indent shared by all of them removed."""
-    found = [(len(m.group(1).expandtabs(4)), m.group(2)) for m in map(ENTRY.match, text.splitlines()) if m]
+    found = [
+        (len(m.group(1).expandtabs(4)), m.group(2))
+        for m in map(ENTRY.match, text.splitlines())
+        if m
+    ]
     base = min((depth for depth, _ in found), default=0)
     return [(depth - base, entry) for depth, entry in found]
 
@@ -108,7 +115,9 @@ def check(digest: str, ref: dict) -> dict:
     got = [(re.sub(r"\\(.)", r"\1", title), url) for title, url in links]
     want = [(x["title"], x["url"]) for x in ref["reading_list"]]
     reading_ok = got == want
-    outline_ok = entries(ref["outline"]) != [] and _in_order(entries(ref["outline"]), entries(digest))
+    outline_ok = entries(ref["outline"]) != [] and _in_order(
+        entries(ref["outline"]), entries(digest)
+    )
     return {
         "reading_list": reading_ok,
         "outline": outline_ok,
@@ -125,14 +134,18 @@ def own(calls: list[dict], item: dict) -> dict | None:
             if call["tool"].endswith("microsoft_docs_search"):
                 data = json.loads(call["result"])
                 results = data.get("results", data) if isinstance(data, dict) else data
-                found["reading_list"] = [{"title": x["title"], "url": x["contentUrl"]} for x in results[:5]]
+                found["reading_list"] = [
+                    {"title": x["title"], "url": x["contentUrl"]} for x in results[:5]
+                ]
             elif call["tool"].endswith("read_wiki_structure"):
                 # DeepWiki answers a string wrapped as {"result": ...}.
                 try:
                     wrapped = json.loads(call["result"])
                 except ValueError:
                     wrapped = None
-                found["outline"] = wrapped["result"] if isinstance(wrapped, dict) else call["result"]
+                found["outline"] = (
+                    wrapped["result"] if isinstance(wrapped, dict) else call["result"]
+                )
         except (ValueError, KeyError, TypeError):
             return None
     return found if {"reading_list", "outline"} <= found.keys() else None

@@ -675,6 +675,23 @@ def test_measured_tokens_of_a_pipeline_with_no_model_step_are_zero_and_an_unknow
     assert _row(render_measured_markdown(result, CATALOG), "Model tokens per run") == ["—", "0"]
 
 
+def test_measured_tokens_of_a_model_call_with_no_usage_are_unknown() -> None:
+    result = EmpiricalResult(
+        trials=1,
+        skill_runs=(MeasuredRun(wall_seconds=9.0, output={}, turns=3, output_tokens=5),),
+        pipeline_runs=(
+            _pipeline_run(
+                [
+                    {"model": "claude-mid-9", "input_tokens": 500, "output_tokens": 50},
+                    {"model": "other", "input_tokens": None, "output_tokens": None},
+                ]
+            ),
+        ),
+        skill_model="claude-mid-9",
+    )
+    assert _row(render_measured_markdown(result, CATALOG), "Model tokens per run") == ["5", "—"]
+
+
 def test_append_corpus_writes_jsonl(tmp_path: Path) -> None:
     corpus = tmp_path / "corpus.jsonl"
     path = append_corpus(_result(), generated_at="2026-07-03T00:00:00Z", path=corpus)

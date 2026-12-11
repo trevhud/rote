@@ -1049,14 +1049,14 @@ def run_tokens(run: MeasuredRun, *, pipeline: bool) -> int | None:
     almost all of its input in the two cache buckets), and ``None`` when it
     reported none of them: an unknown is never shown as zero. A pipeline
     run's tokens are its judges' and agent loops' usage rows, so a pipeline
-    with no model step is 0.
+    with no model step is 0, and one with a row that reports no count is
+    unknown too.
     """
     if pipeline:
-        return sum(
-            row.get(key) or 0
-            for row in run.judge_usage
-            for key in ("input_tokens", "cache_write_tokens", "cache_read_tokens", "output_tokens")
-        )
+        keys = ("input_tokens", "cache_write_tokens", "cache_read_tokens", "output_tokens")
+        if any(all(row.get(key) is None for key in keys) for row in run.judge_usage):
+            return None  # a model call that reported no usage
+        return sum(row.get(key) or 0 for row in run.judge_usage for key in keys)
     own = (run.input_tokens, run.cache_creation_tokens, run.cache_read_tokens, run.output_tokens)
     if all(count is None for count in own):
         return None

@@ -12,10 +12,12 @@ The skill's own text is the specification:
 A report passes when all of these hold against a reference the checker
 builds itself from the same public server, for the same resource types:
 
-  1. ready: every region that is missing nothing is named in the report,
-     and the report says of none of them that a resource type is missing.
+  1. ready: every region that is missing nothing is named on a line that
+     names no blocked region and no resource type, and the report says of
+     none of them that a resource type is missing.
   2. blocked: for every other region, the report names exactly the missing
-     resource types, no more and no fewer.
+     resource types, no more and no fewer, and it names no region the
+     server does not list.
   3. counts: the number the report gives for a blocked region is the number
      of resource types it is missing.
 
@@ -28,6 +30,7 @@ sorted as the skill asks. It is reported and is not part of passing.
 The same function scores the original skill's answer and the compiled
 pipeline's. It reads the report text only: nothing about who produced it.
 """
+
 from __future__ import annotations
 
 import json
@@ -40,6 +43,7 @@ SERVERS = {"aws": AWS}
 TOOLS = ["mcp__aws__aws___list_regions", "mcp__aws__aws___get_regional_availability"]
 
 RESOURCE = re.compile(r"AWS::[A-Za-z0-9]+::[A-Za-z0-9]+")
+REGION_SHAPED = re.compile(r"(?<![A-Za-z0-9-])[a-z]{2,5}(?:-[a-z]+){1,3}-\d+(?![A-Za-z0-9-])")
 GROUP = 10
 
 
@@ -54,7 +58,9 @@ def _value(text: str) -> object:
     return data["content"]["result"]
 
 
-def _missing(regions: list[str], resources: list[str], answers: list[tuple[list[str], dict]]) -> dict:
+def _missing(
+    regions: list[str], resources: list[str], answers: list[tuple[list[str], dict]]
+) -> dict:
     """``{region: [missing resource types, in input order]}`` for every region."""
     status: dict[str, dict[str, str]] = {region: {} for region in regions}
     for group, per_resource in answers:
@@ -64,7 +70,8 @@ def _missing(regions: list[str], resources: list[str], answers: list[tuple[list[
             for region, state in by_region.items():
                 status[region][resource] = state
     return {
-        region: [r for r in resources if status[region].get(r) != "isAvailableIn"] for region in regions
+        region: [r for r in resources if status[region].get(r) != "isAvailableIn"]
+        for region in regions
     }
 
 
@@ -113,7 +120,9 @@ def same(a: dict, b: dict) -> bool:
 
 def _region_pattern(regions: list[str]) -> re.Pattern[str]:
     longest_first = sorted(regions, key=len, reverse=True)
-    return re.compile(r"(?<![A-Za-z0-9-])(" + "|".join(map(re.escape, longest_first)) + r")(?![A-Za-z0-9-])")
+    return re.compile(
+        r"(?<![A-Za-z0-9-])(" + "|".join(map(re.escape, longest_first)) + r")(?![A-Za-z0-9-])"
+    )
 
 
 def check(report: str, ref: dict) -> dict:
@@ -121,26 +130,33 @@ def check(report: str, ref: dict) -> dict:
     region_re = _region_pattern(list(ref["regions"]))
     said_missing: dict[str, set[str]] = {}
     said_count: dict[str, list[int]] = {}
-    named: set[str] = set()
+    said_ready: set[str] = set()
     row_order: list[str] = []
+    # A region id the server does not list: the report made it up.
+    invented = sorted(set(REGION_SHAPED.findall(report)) - set(ref["regions"]))
     for line in report.splitlines():
         regions = region_re.findall(line)
         if not regions:
             continue
-        named.update(regions)
         types = RESOURCE.findall(line)
         if not types:
+            # A line of ready regions names no blocked one. A line that lists
+            # every region ("Regions checked: ...") says nothing about any.
+            if all(not missing[region] for region in regions):
+                said_ready.update(regions)
             continue
         for region in regions:
             said_missing.setdefault(region, set()).update(types)
         if len(regions) == 1:
             row_order.append(regions[0])
             rest = RESOURCE.sub(" ", region_re.sub(" ", line))
-            said_count.setdefault(regions[0], []).extend(int(n) for n in re.findall(r"(?<![\w.])\d+(?![\w.])", rest))
+            said_count.setdefault(regions[0], []).extend(
+                int(n) for n in re.findall(r"(?<![\w.])\d+(?![\w.])", rest)
+            )
     ready = {region for region, types in missing.items() if not types}
     blocked = {region: types for region, types in missing.items() if types}
-    ready_ok = ready <= named and not (ready & said_missing.keys())
-    blocked_ok = said_missing == blocked
+    ready_ok = ready <= said_ready and not (ready & said_missing.keys())
+    blocked_ok = said_missing == blocked and not invented
     counts_ok = all(said_count.get(region) == [len(types)] for region, types in blocked.items())
     wanted_order = sorted(blocked, key=lambda region: (len(blocked[region]), region))
     return {
@@ -150,6 +166,7 @@ def check(report: str, ref: dict) -> dict:
         "pass": ready_ok and blocked_ok and counts_ok,
         "order": row_order == wanted_order,
         "wrong_regions": sorted(
-            region for region in missing if said_missing.get(region, set()) != missing[region]
+            [region for region in missing if said_missing.get(region, set()) != missing[region]]
+            + invented
         ),
     }

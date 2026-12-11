@@ -58,7 +58,7 @@ The stored runs print and score again with no model call and no server call:
 
 ```sh
 python run.py table              # the tables below
-python run.py rescore region-fit # score the stored answers with the check
+python run.py rescore region-fit # score the stored answers again; writes nothing
 ```
 
 To measure a skill of your own the same way, compile it and run
@@ -125,9 +125,9 @@ What a pass means:
   results, in order, with the titles and URLs the server returned, and every
   entry of DeepWiki's outline is present, in order, with its text and depth
   unchanged.
-- **`region-fit`:** every region that is missing nothing is named, every
-  other region is given exactly its missing resource types, and each count
-  is right.
+- **`region-fit`:** every region that is missing nothing is named as ready,
+  every other region is given exactly its missing resource types, each count
+  is right, and no region is named that AWS does not list.
 - **`license-check`:** every model's license, gated flag and verdict are
   right, and the totals line is right.
 
@@ -223,6 +223,11 @@ counted nowhere.
 
 **One smoke run per new skill came before its batch**, to check the script
 (`smoke-original-haiku.json`). They are counted nowhere.
+
+**An independent review of this folder found two holes in the `region-fit`
+check**: a report could name a region AWS does not list, or leave a ready
+region out of its ready list while mentioning it elsewhere, and still pass.
+Both are closed. Every stored answer scores the same under the tighter check.
 
 **Two cloud compiles started together hit the model gateway's rate limit.**
 One failed and was run again alone. The compiler now waits before it asks a

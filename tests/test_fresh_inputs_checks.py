@@ -128,6 +128,22 @@ def test_region_fit_does_not_read_one_region_id_inside_another(skills) -> None:
     assert result["ready"] is False
 
 
+def test_region_fit_fails_a_region_the_server_does_not_list(skills) -> None:
+    for extra in ("- us-fake-9 (Nowhere)\n", "| xx-nowhere-1 | 1 | AWS::AppRunner::Service |\n"):
+        result = skills["region_fit"].check(REGION_REPORT + extra, REGION_REF)
+        assert result["pass"] is False
+        assert result["blocked"] is False
+        assert result["wrong_regions"] == [extra.split()[1]]
+
+
+def test_region_fit_a_line_listing_every_region_does_not_call_any_ready(skills) -> None:
+    report = REGION_REPORT.replace("- eu-west-1 (Europe (Ireland))\n", "")
+    report += "\nRegions checked: us-east-1, us-gov-east-1, eu-west-1, ap-east-2\n"
+    result = skills["region_fit"].check(report, REGION_REF)
+    assert result["ready"] is False
+    assert result["pass"] is False
+
+
 def test_region_fit_order_is_reported_and_is_not_part_of_passing(skills) -> None:
     rows = REGION_REPORT.splitlines()
     rows[-1], rows[-2] = rows[-2], rows[-1]
@@ -213,6 +229,11 @@ def test_license_check_fails_one_wrong_fact(
     assert result["pass"] is False
     assert result[failed] is False
     assert result["wrong_models"] == wrong
+
+
+def test_license_check_reads_a_linked_model_id(skills) -> None:
+    report = LICENSE_REPORT.replace("| a/apache |", "| [a/apache](https://hf.co/a/apache) |")
+    assert skills["license_check"].check(report, LICENSE_REF)["pass"] is True
 
 
 def test_license_check_totals_are_not_read_from_the_table(skills) -> None:

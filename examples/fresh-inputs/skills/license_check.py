@@ -23,6 +23,7 @@ input's order. It is reported and is not part of passing.
 The same function scores the original skill's answer and the compiled
 pipeline's. It reads the report text only: nothing about who produced it.
 """
+
 from __future__ import annotations
 
 import json
@@ -107,7 +108,14 @@ def own(calls: list[dict], item: dict) -> dict | None:
         found = not re.search(r"^- Error:", body, flags=re.MULTILINE)
         license_line = re.search(r"^- \*\*License:\*\* (\S+)\s*$", body, flags=re.MULTILINE)
         gated = bool(re.search(r"^- \*\*Status:\*\* .*Gated", body, flags=re.MULTILINE))
-        rows.append(_row(model, found, license_line.group(1) if license_line and found else None, gated and found))
+        rows.append(
+            _row(
+                model,
+                found,
+                license_line.group(1) if license_line and found else None,
+                gated and found,
+            )
+        )
     return {"rows": rows}
 
 
@@ -128,13 +136,18 @@ def check(report: str, ref: dict) -> dict:
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         for index, cell in enumerate(cells):
-            model = re.sub(r"[`*]", "", cell).strip()
+            # The bare id, or the id as a link's text.
+            model = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", re.sub(r"[`*]", "", cell)).strip()
             if model in wanted and model not in got and len(cells) >= index + 4:
                 gated = _cell(cells[index + 2])
                 got[model] = {
                     "model": model,
                     "license": _cell(cells[index + 1]),
-                    "gated": "yes" if gated.startswith("yes") else "no" if gated.startswith("no") else gated,
+                    "gated": "yes"
+                    if gated.startswith("yes")
+                    else "no"
+                    if gated.startswith("no")
+                    else gated,
                     "verdict": _cell(cells[index + 3]),
                 }
                 order.append(model)
@@ -148,7 +161,9 @@ def check(report: str, ref: dict) -> dict:
     said = {}
     for name in VERDICTS:
         # The number on the same line, so a verdict cell is never read as a total.
-        match = re.search(rf"(?<![\w-]){re.escape(name)}[^\w\n]{{0,6}}(\d+)", report, flags=re.IGNORECASE)
+        match = re.search(
+            rf"(?<![\w-]){re.escape(name)}[^\w\n]{{0,6}}(\d+)", report, flags=re.IGNORECASE
+        )
         said[name] = int(match.group(1)) if match else None
     return {
         "rows": not wrong,
