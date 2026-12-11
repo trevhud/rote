@@ -36,6 +36,7 @@ then skips the tests unless the user passed ``--trust-skill``.
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import os
 import shutil
@@ -148,6 +149,16 @@ def current_layout(extra_read_dirs: tuple[Path, ...] = ()) -> Layout:
         read_dirs=tuple(sorted(read_dirs)),
         read_files=tuple(sorted(read_files)),
         exec_files=tuple(sorted(exec_files)),
+    )
+
+
+def with_programs(layout: Layout, programs: tuple[Path, ...]) -> Layout:
+    """``layout`` plus each of ``programs`` as a single readable, executable file."""
+    files = tuple(Path(os.path.realpath(p)) for p in programs)
+    return dataclasses.replace(
+        layout,
+        read_files=tuple(sorted({*layout.read_files, *files})),
+        exec_files=tuple(sorted({*layout.exec_files, *files})),
     )
 
 
@@ -276,9 +287,14 @@ def wrap(
     tmp_dir: Path,
     env: dict[str, str],
     extra_read_dirs: tuple[Path, ...] = (),
+    programs: tuple[Path, ...] = (),
 ) -> tuple[list[str], dict[str, str]]:
-    """``(argv, env)`` that run ``argv`` inside ``sandbox``."""
-    layout = current_layout(extra_read_dirs)
+    """``(argv, env)`` that run ``argv`` inside ``sandbox``.
+
+    ``programs`` are other executables the run starts (node, for a TypeScript
+    port's check): each is readable and executable as one resolved file,
+    never its directory."""
+    layout = with_programs(current_layout(extra_read_dirs), programs)
     if sandbox.kind == "sandbox-exec":
         profile = tmp_dir / "sandbox.sb"
         profile.write_text(macos_profile(work_dir, tmp_dir, layout), encoding="utf-8")

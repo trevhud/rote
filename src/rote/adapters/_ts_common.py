@@ -32,9 +32,11 @@ import only Zod and the vendor SDK, and take API keys via an explicit
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Callable, Sequence
+from pathlib import Path
 from typing import Any
 
 from rote.adapters._common import (
@@ -4631,3 +4633,57 @@ def emit_node_agent_loop_module(
         sub_node_env_arg=lambda sub: judge_env_arg(sub) if sub.kind is NodeKind.LLM_JUDGE else None,
         helpers=[REQUIRE_ENV_HELPER] if NodeKind.LLM_JUDGE in sub_kinds else [],
     )
+
+
+# ───────── a TypeScript implementation beside the pipeline ─────────
+
+#: The first line of a port the compile wrote (:mod:`rote.compiler.ts_port`):
+#: the Python module it was ported from, and that module's hash.
+PORT_HEADER = "// rote: ported from {impl} sha256:{digest}"
+_PORT_HEADER_RE = re.compile(r"^// rote: ported from (\S+) sha256:([0-9a-f]{64})\s*$")
+
+
+def source_digest(source: str) -> str:
+    return hashlib.sha256(source.encode("utf-8")).hexdigest()
+
+
+def ported_from(text: str) -> tuple[str, str] | None:
+    """``(impl path, sha256)`` a port's first line names, or None for a file
+    rote did not port (a person's own implementation)."""
+    match = _PORT_HEADER_RE.match(text.split("\n", 1)[0])
+    return (match.group(1), match.group(2)) if match else None
+
+
+def ts_impl_source(source_dir: Path | None, node: Node) -> str | None:
+    """The TypeScript for ``node`` found beside the pipeline.yaml, or None.
+
+    ``<source_dir>/extracted/<node id>.ts`` is emitted verbatim in place of a
+    stub, as the Python runtimes emit ``extracted/<module>.py``. A port the
+    compile wrote names the Python module it came from by hash and is used
+    only while the node still points at that module and it still has that
+    hash: a port of code that has since changed would run the old rule under
+    the new pipeline. A file with no
+    such line is a person's own and is used as it is.
+    """
+    if source_dir is None:
+        return None
+    file = source_dir / "extracted" / f"{node.id}.ts"
+    if not file.is_file():
+        return None
+    try:
+        text = file.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None
+    origin = ported_from(text)
+    if origin is None:
+        return text
+    # The module is the node's own, never a path the file's first line names.
+    impl = (node.impl or "").partition(":")[0]
+    python = source_dir / impl
+    if not impl or origin[0] != impl or not python.is_file():
+        return None
+    try:
+        current = python.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None
+    return text if source_digest(current) == origin[1] else None

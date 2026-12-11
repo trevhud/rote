@@ -167,6 +167,10 @@ jobs:
       # /tmp is a quota-limited tmpfs on ubuntu-26.04. See the action.
       - uses: ./.github/actions/disk-tmp
 
+      # test_ts_port.py runs a generated TypeScript port under node inside
+      # the same sandbox the generated tests use.
+      - uses: ./.github/actions/bubblewrap
+
       # The locked environment, as in the test job.
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
@@ -214,6 +218,7 @@ jobs:
             tests/test_judge_schema_parity_e2e.py \
             tests/test_schema_validator_parity.py \
             tests/test_ts_typed_impls_e2e.py \
+            tests/test_ts_port.py \
             tests/test_holdout_ts_e2e.py \
             tests/test_mcp_ts_e2e.py \
             tests/test_mcp_text_payload_parity_e2e.py \

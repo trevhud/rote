@@ -86,6 +86,7 @@ from rote.adapters._ts_common import (
     needs_schema_helper,
     payload_ts_literal,
     required_inputs_ts_guard,
+    ts_impl_source,
 )
 from rote.ir import Node, NodeKind, Pipeline, parse_input_ref
 from rote.mcp.parked import AUTH_PARK_MARKER, GATE_PARK_MARKER
@@ -109,6 +110,10 @@ class CloudflareAdapterConfig:
     """"mcp" (default): external_call nodes with an ``mcp:`` binding emit a
     working call authenticated from provisioned Worker secrets
     (`rote mcp export`) with KV-cached tokens. "api": direct-SDK stubs."""
+    extracted_source_dir: Path | None = None
+    """Directory of the pipeline.yaml being emitted. A TypeScript
+    implementation found there (``extracted/<node id>.ts``, a compile's
+    port or a person's own) is emitted in place of the stub."""
     mcp_client: Literal["direct", "binding"] = "direct"
     """"direct" (default): emitted MCP code carries its own OAuth refresh —
     per-server Worker secrets plus the ROTE_MCP_TOKENS KV cache. "binding":
@@ -1476,7 +1481,8 @@ class CloudflareAdapter:
                     "src",
                     "extracted",
                     f"{node.id}.ts",
-                    content=emit_extracted_module(node),
+                    content=ts_impl_source(cfg.extracted_source_dir, node)
+                    or emit_extracted_module(node),
                 )
         # An agent_loop that declares tools needs the MCP helper beside it
         # even when no node carries an `mcp:` binding — Node.tools are MCP

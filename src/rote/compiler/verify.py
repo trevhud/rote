@@ -305,6 +305,7 @@ def run_confined(
     timeout: float,
     read_back: tuple[str, ...] = (),
     extra_paths: tuple[Path, ...] = (),
+    program: Path | None = None,
 ) -> ConfinedRun:
     """Run the interpreter on agent-written code in ``root``, confined.
 
@@ -317,7 +318,9 @@ def run_confined(
     ``read_back`` names scratch files to return in :attr:`ConfinedRun.files`.
     ``extra_paths`` are import roots the code also needs (the app's vendor
     libraries, :mod:`rote.vendor_specs.deps`): on ``PYTHONPATH``, and
-    readable inside the sandbox.
+    readable inside the sandbox. ``program`` runs that executable in place of
+    the interpreter (node, for a TypeScript port's check), confined the same
+    way and allowed as one resolved file.
     """
     from rote.compiler import sandbox
 
@@ -326,7 +329,10 @@ def run_confined(
         box, why = sandbox.detect()
         if box is None:
             return ConfinedRun(unconfined_reason=why)
-        unsafe = sandbox.refusal(sandbox.current_layout(extra_paths))
+        programs = (program,) if program is not None else ()
+        unsafe = sandbox.refusal(
+            sandbox.with_programs(sandbox.current_layout(extra_paths), programs)
+        )
         if unsafe is not None:
             return ConfinedRun(
                 unconfined_reason=f"the vendor libraries cannot be confined: {unsafe}"
@@ -341,7 +347,17 @@ def run_confined(
             extra = [str(p) for p in extra_paths]
             if box is None:
                 env["PYTHONPATH"] = os.pathsep.join([str(root), *extra])
-                argv = [sys.executable, *args]
+                argv = [str(program) if program is not None else sys.executable, *args]
+            elif program is not None:
+                argv, env = sandbox.wrap(
+                    box,
+                    [os.path.realpath(program), *args],
+                    root,
+                    scratch,
+                    env,
+                    extra_read_dirs=extra_paths,
+                    programs=(program,),
+                )
             else:
                 # -S: no site processing, so no .pth file (which can point
                 # anywhere and run code) is read. The site-packages dirs that

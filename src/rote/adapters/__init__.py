@@ -59,12 +59,11 @@ def _cloudflare_adapter_factory(**options: Any) -> Adapter:
     mcp_client = options.get("mcp_client")
     if mcp_client not in (None, "direct", "binding"):
         raise ValueError(f"mcp_client must be 'direct' or 'binding', got {mcp_client!r}")
-    if backend is None and mcp_client is None:
-        return CloudflareAdapter()
     return CloudflareAdapter(
         CloudflareAdapterConfig(
             external_backend=backend or "mcp",
             mcp_client=mcp_client or "direct",
+            extracted_source_dir=_source_dir(options),
         )
     )
 
@@ -72,11 +71,11 @@ def _cloudflare_adapter_factory(**options: Any) -> Adapter:
 def _source_dir(options: dict[str, Any]) -> Path | None:
     """The ``extracted_source_dir`` option, normalized to a Path.
 
-    Directory of the pipeline.yaml being emitted; Python-emitting
-    adapters use the agent-written ``extracted/`` modules found there
-    verbatim instead of IR-derived stubs. TS adapters ignore it — a
-    Python module can't back a TS step (the compiler would have to
-    emit TS implementations; a known, documented gap).
+    Directory of the pipeline.yaml being emitted. Python-emitting
+    adapters use the agent-written ``extracted/<module>.py`` found there
+    verbatim instead of IR-derived stubs, and TypeScript adapters use
+    ``extracted/<node id>.ts`` the same way: a compile for a TypeScript
+    runtime ports each pure function (:mod:`rote.compiler.ts_port`).
     """
     value = options.get("extracted_source_dir")
     return Path(value) if value is not None else None
@@ -98,18 +97,22 @@ def _dbos_ts_adapter_factory(**options: Any) -> Adapter:
     from rote.adapters.dbos_ts import DbosTsAdapter, DbosTsAdapterConfig
 
     backend = _validated_backend(options)
-    if backend is None:
-        return DbosTsAdapter()
-    return DbosTsAdapter(DbosTsAdapterConfig(external_backend=backend))
+    return DbosTsAdapter(
+        DbosTsAdapterConfig(
+            external_backend=backend or "mcp", extracted_source_dir=_source_dir(options)
+        )
+    )
 
 
 def _inngest_adapter_factory(**options: Any) -> Adapter:
     from rote.adapters.inngest import InngestAdapter, InngestAdapterConfig
 
     backend = _validated_backend(options)
-    if backend is None:
-        return InngestAdapter()
-    return InngestAdapter(InngestAdapterConfig(external_backend=backend))
+    return InngestAdapter(
+        InngestAdapterConfig(
+            external_backend=backend or "mcp", extracted_source_dir=_source_dir(options)
+        )
+    )
 
 
 def _python_adapter_factory(**options: Any) -> Adapter:

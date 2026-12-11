@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, cast
 
-from rote.compiler import api_docs, system1, tool_grounding
+from rote.compiler import api_docs, system1, tool_grounding, ts_port
 from rote.compiler.backend import BACKENDS, write_backend
 from rote.compiler.drivers import (
     CompilerDriver,
@@ -960,6 +960,14 @@ class Compiler:
                     ],
                 )
             self._emit_verification(verification)
+            ports = self._port_to_typescript(
+                driver,
+                pipeline,
+                Path(result.pipeline_yaml_path).parent,
+                verification,
+                s1_plan,
+                Path(result.work_dir),
+            )
             # The sample was reference material for the agent, not output.
             remove_materialized(Path(result.pipeline_yaml_path).parent)
 
@@ -1003,10 +1011,13 @@ class Compiler:
             contract_questions = [
                 (f"Contract: {q.node_id}", q.text) for q in verification.questions
             ]
+            port_questions = [
+                (f"TypeScript: {p.node_id}", p.line()) for p in ports if p.status != "checked"
+            ]
             mode = s1_extras or ReportExtras()
             extras = dataclasses.replace(
                 mode,
-                questions=[*mode.questions, *contract_questions],
+                questions=[*mode.questions, *contract_questions, *port_questions],
                 api_backend=self.api_backend,
                 runtime=self.emit_target.runtime if self.emit_target is not None else "dbos",
                 judges=self.emit_target.judges if self.emit_target is not None else None,
@@ -1161,6 +1172,71 @@ class Compiler:
             return changes
 
         return run
+
+    def _port_to_typescript(
+        self,
+        driver: Any,
+        pipeline: Pipeline,
+        root: Path,
+        verification: Verification,
+        s1_plan: system1.Plan | None,
+        work_dir: Path,
+    ) -> list[ts_port.Port]:
+        """Port each implemented pure function when the runtime runs TypeScript.
+
+        The compile writes and tests those modules in Python, and cloudflare,
+        inngest and dbos-ts would emit a stub for each (:mod:`rote.compiler.ts_port`).
+        Skipped for a deliverable that failed verification: a port of code
+        going back for repair is wasted. The calls run on the compile's own
+        lane and bill to the structure pass's record when there is one.
+        """
+        from rote.runners import _TS_RUNTIMES
+
+        if self.emit_target is None or self.emit_target.runtime not in _TS_RUNTIMES:
+            return []
+        if verification.errors or not ts_port.targets(pipeline, root):
+            return []
+        from rote.compiler.system1 import structure, tiebreak
+
+        try:
+            lane = structure.lane_with(
+                tiebreak.lane_for(
+                    driver,
+                    caller=(
+                        f"the {self.emit_target.runtime} runtime runs TypeScript, so each "
+                        "code step is ported by a model"
+                    ),
+                    opt_out="--runtime dbos",
+                ),
+                ts_port.MODEL_CHOICE,
+            )
+        except tiebreak.TieBreakUnavailable as e:
+            self._emit("warning", f"typescript: code steps not ported, they stay stubs: {e}")
+            return []
+        try:
+            run = ts_port.port_pure_functions(
+                pipeline,
+                root,
+                lane,
+                trust_skill=self.trust_skill,
+                run_tests=self.run_generated_tests,
+                sdk_client=structure._client(lane),
+                log=lambda line: self._emit("log", line),
+            )
+        except Exception as e:  # noqa: BLE001 (the compile is paid for; ports are extra)
+            self._emit(
+                "warning",
+                f"typescript: porting stopped, code steps stay stubs: {type(e).__name__}: {e}",
+            )
+            return []
+        rows = [{"model": m, **u} for m, u in run.usage]
+        if rows:
+            spent = tiebreak.spent_summary(rows)
+            self._emit("log", f"typescript: {len(rows)} port call(s) on {lane.label} ({spent})")
+        if s1_plan is not None and s1_plan.structure is not None:
+            s1_plan.structure.usage += rows
+            system1.record_structure(work_dir, s1_plan)
+        return run.ports
 
     def _rebind(
         self, driver: Any, skill_dir: Path, work_dir: Path, s1_plan: system1.Plan
