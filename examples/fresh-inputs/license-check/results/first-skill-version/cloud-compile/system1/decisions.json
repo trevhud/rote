@@ -1,0 +1,215 @@
+{
+ "nodes": {
+  "lookup_models": {
+   "unit": 3,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "external_call",
+     "confidence": 0.95,
+     "rule": "structure pass: One fixed call on the declared huggingface tool."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input"
+     },
+     "confidence": 0.95,
+     "rule": "structure pass: One fixed call on the declared huggingface tool."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.95,
+     "rule": "structure pass: One fixed call on the declared huggingface tool."
+    },
+    {
+     "field": "mcp",
+     "value": {
+      "server": "huggingface",
+      "tool": "hub_repo_details",
+      "args": {
+       "repo_ids": "arg_repo_ids",
+       "repo_type": {
+        "literal": "model"
+       }
+      }
+     },
+     "confidence": 0.95,
+     "rule": "structure pass: One fixed call on the declared huggingface tool."
+    },
+    {
+     "field": "mcp.args.repo_type",
+     "value": {
+      "literal": "model"
+     },
+     "confidence": 0.69,
+     "rule": "the structure pass fixed `repo_type` to a literal"
+    },
+    {
+     "field": "system",
+     "value": {
+      "io": "read",
+      "how": "declared_tool",
+      "name": "huggingface"
+     },
+     "confidence": 0.95,
+     "rule": "structure pass: One fixed call on the declared huggingface tool."
+    }
+   ]
+  },
+  "decide_verdicts": {
+   "unit": 4,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "pure_function",
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed rule table applied to parsed fields, no judgment."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input",
+      "lookup_models": "lookup_models.output"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed rule table applied to parsed fields, no judgment."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed rule table applied to parsed fields, no judgment."
+    },
+    {
+     "field": "constants",
+     "value": {
+      "approved_licenses": "apache-2.0`, `mit`, `bsd-2-clause`, `bsd-3-clause`, `cc0-1.0`, `cc-by-4.0",
+      "nc_marker": "-nc"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed rule table applied to parsed fields, no judgment."
+    }
+   ]
+  },
+  "write_report": {
+   "unit": 5,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "pure_function",
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed markdown template over the verdicts."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input",
+      "decide_verdicts": "decide_verdicts.output"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed markdown template over the verdicts."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed markdown template over the verdicts."
+    }
+   ]
+  }
+ },
+ "review": [
+  "`lookup_models` mcp.args.repo_type = {'literal': 'model'} (confidence 0.69): the structure pass fixed `repo_type` to a literal"
+ ],
+ "rule_tables": [],
+ "structure": {
+  "model": "anthropic/claude-haiku-5.5",
+  "lane": "Anthropic API",
+  "rounds": 2,
+  "contradictions": [
+   [
+    "node decide_verdicts: constant 'approved_licenses' = 'apache-2.0,mit,bsd-2-clause,bsd-3-clause,cc0-1.0,cc-by-4.0' does not appear in its quote 'is one of `apache-2.0`, `mit`, `bsd-2-clause`, `bsd-3-clause`, `cc0-1.0`, `cc-by-4.0`'"
+   ],
+   []
+  ],
+  "resolved": [],
+  "redecided": [],
+  "checked": [],
+  "changed": [],
+  "kept": [],
+  "cost_usd": 0.074814,
+  "usage": [
+   {
+    "model": "anthropic/claude-haiku-5.5",
+    "input_tokens": 12736,
+    "output_tokens": 3742,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   },
+   {
+    "model": "anthropic/claude-haiku-5.5",
+    "input_tokens": 14592,
+    "output_tokens": 1984,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   },
+   {
+    "model": "anthropic/claude-sonnet-5.5",
+    "input_tokens": 4114,
+    "output_tokens": 3756,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   },
+   {
+    "model": "anthropic/claude-sonnet-5.5",
+    "input_tokens": 2240,
+    "output_tokens": 1895,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   }
+  ]
+ },
+ "decider": {
+  "name": "clef",
+  "model": "@cf/cloudflare/clef",
+  "cost_usd": 0.002197,
+  "units": {
+   "0": {
+    "kind": "external_call",
+    "kind_confidence": 0.3798,
+    "human": 0.0154
+   },
+   "1": {
+    "kind": "external_call",
+    "kind_confidence": 0.4269,
+    "human": 0.0176
+   },
+   "2": {
+    "kind": "external_call",
+    "kind_confidence": 0.8836,
+    "human": 0.0102
+   },
+   "3": {
+    "kind": "external_call",
+    "kind_confidence": 0.9684,
+    "human": 0.0076
+   },
+   "4": {
+    "kind": "pure_function",
+    "kind_confidence": 0.8274,
+    "human": 0.015
+   },
+   "5": {
+    "kind": "pure_function",
+    "kind_confidence": 0.859,
+    "human": 0.0156
+   }
+  }
+ },
+ "checker": {
+  "decider": "clef",
+  "why": "the default: Clef, the best-measured decision model with credentials here (Workers AI)"
+ }
+}

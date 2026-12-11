@@ -1,0 +1,102 @@
+lookup_models:
+  description: Calls hub_repo_details on the huggingface MCP server once for all input
+    model ids and returns the markdown text with one section per model.
+  output_schema:
+    type: string
+    description: 'Markdown text, inferred from the skill: one section per model, each
+      starting with a ''# owner/name'' heading, with License, Status and Error lines'
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: &id002
+          models:
+            type: array
+            items: &id001
+              type: string
+        required: &id003
+        - models
+      arg_repo_ids:
+        type: array
+        items: *id001
+decide_verdicts:
+  description: Parses the lookup text into one record per model and decides each model's
+    verdict (approved, legal-review, blocked or not-found) by the first matching rule.
+  output_schema:
+    type: object
+    properties: &id004
+      verdicts:
+        type: array
+        items:
+          type: object
+          properties:
+            model_id:
+              type: string
+              description: The model id in owner/name form
+            license:
+              type: string
+              description: License id read from the section, or none when it has no
+                license or was not found
+            gated:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+              description: yes when the section has the Gated status line, else no
+            verdict:
+              type: string
+              enum:
+              - approved
+              - legal-review
+              - blocked
+              - not-found
+              description: Verdict from the first matching rule
+            row:
+              type: object
+              properties: {}
+              description: The model's record whole, as this step read it from the
+                lookup
+          required:
+          - model_id
+          - license
+          - gated
+          - verdict
+          - row
+        description: One entry per model, in the order the input gave them
+    required: &id005
+    - verdicts
+  output:
+    verdicts: list
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id002
+        required: *id003
+      lookup_models: {}
+write_report:
+  description: 'Builds the markdown report: a table with one row per model in input
+    order (id, license, gated, verdict) followed by one line of verdict totals.'
+  output_schema:
+    type: object
+    properties:
+      report:
+        type: string
+        description: Markdown document with the model table and the totals line
+    required:
+    - report
+  output:
+    report: str
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id002
+        required: *id003
+      decide_verdicts:
+        type: object
+        properties: *id004
+        required: *id005

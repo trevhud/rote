@@ -1,0 +1,1 @@
+{"models": ["sentence-transformers/all-mpnet-base-v2", "meta-llama/Llama-3.1-8B-Instruct", "facebook/musicgen-small", "openai/whisper-large-v3", "nope/doesnotexist"]}

@@ -1,0 +1,20 @@
+[
+  {
+    "node": "parse_sections",
+    "status": "checked",
+    "cases": 6,
+    "reason": ""
+  },
+  {
+    "node": "decide_verdicts",
+    "status": "checked",
+    "cases": 16,
+    "reason": ""
+  },
+  {
+    "node": "write_report",
+    "status": "checked",
+    "cases": 5,
+    "reason": ""
+  }
+]

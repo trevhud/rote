@@ -1,0 +1,58 @@
+{
+  "cost_basis": "driver_estimate",
+  "driver": "api",
+  "metadata": {
+    "cache_read_tokens": 54792,
+    "cache_write_tokens": 9132,
+    "cost_usd": 0.110444,
+    "duration_ms": 33122,
+    "input_tokens": 8143,
+    "num_turns": 7,
+    "output_tokens": 6585,
+    "repair_rounds": 0,
+    "usage_complete": true,
+    "usage_source": "generations"
+  },
+  "schema_version": 1,
+  "usage": {
+    "complete": false,
+    "missing": [
+      "decider: the clef model records its cost, not its tokens"
+    ],
+    "stages": [
+      {
+        "reason": "the clef model records its cost, not its tokens",
+        "stage": "decider",
+        "status": "unavailable",
+        "tokens": null
+      },
+      {
+        "stage": "structure",
+        "status": "measured",
+        "tokens": {
+          "cache_read": 0,
+          "cache_write": 0,
+          "input": 20541,
+          "output": 10944
+        }
+      },
+      {
+        "stage": "agent",
+        "status": "measured",
+        "tokens": {
+          "cache_read": 54792,
+          "cache_write": 9132,
+          "input": 8143,
+          "output": 6585
+        }
+      }
+    ],
+    "status": "partial",
+    "tokens": {
+      "cache_read": 54792,
+      "cache_write": 9132,
+      "input": 28684,
+      "output": 17529
+    }
+  }
+}

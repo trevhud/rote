@@ -1,0 +1,115 @@
+{
+ "small-chat": {
+  "answer": "| model | license | gated | verdict |\n| --- | --- | --- | --- |\n| meta-llama/Llama-3.2-3B-Instruct | llama3.2 | yes | legal-review |\n| google/gemma-2-2b-it | gemma | yes | legal-review |\n| microsoft/Phi-3.5-mini-instruct | mit | no | approved |\n| Qwen/Qwen2.5-3B-Instruct | other | no | legal-review |\n| HuggingFaceTB/SmolLM2-1.7B-Instruct | apache-2.0 | no | approved |\n| mistralai/Mistral-7B-Instruct-v0.3 | apache-2.0 | no | approved |\n| TinyLlama/TinyLlama-1.1B-Chat-v1.0 | apache-2.0 | no | approved |\n| stabilityai/stablelm-2-zephyr-1_6b | other | no | legal-review |\n\napproved: 4, legal-review: 3, blocked: 0, not-found: 0",
+  "is_error": false,
+  "wall_seconds": 7.0,
+  "turns": 2,
+  "cost_usd": 0.00373427,
+  "tokens": {
+   "input": 4,
+   "output": 1080,
+   "cache_read": 7447,
+   "cache_write": 15597
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "tool_calls": [
+   {
+    "tool": "mcp__huggingface__hub_repo_details",
+    "arguments": {
+     "repo_ids": [
+      "meta-llama/Llama-3.2-3B-Instruct",
+      "google/gemma-2-2b-it",
+      "microsoft/Phi-3.5-mini-instruct",
+      "Qwen/Qwen2.5-3B-Instruct",
+      "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "mistralai/Mistral-7B-Instruct-v0.3",
+      "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+      "stabilityai/stablelm-2-zephyr-1_6b"
+     ],
+     "repo_type": "model"
+    },
+    "result": "# meta-llama/Llama-3.2-3B-Instruct\n\n## Overview\n- **Author:** meta-llama\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 51.6M | **Likes:** 3193\n- **Updated:** 24 Oct, 2024\n- **Status:** \ud83d\udd12 Gated\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 3212.7M\n- **Architecture:** llama\n\n## Tags\n`transformers` `safetensors` `llama` `text-generation` `facebook` `meta` `pytorch` `llama-3` `conversational` `en` `de` `fr` `it` `pt` `hi` `es` `th` `arxiv:2204.05149` `arxiv:2405.16406` `license:llama3.2` `text-generation-inference` `endpoints_compatible` `deploy:sagemaker` `region:us`\n\n## Metadata\n- **Language:** en, de, fr, it, pt, hi, es, th\n- **License:** llama3.2\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [vram-and-gpu-cost-calculator](https://hf.co/spaces/fastgpu/vram-and-gpu-cost-calculator)\n- [prompt-plus-plus](https://hf.co/spaces/baconnier/prompt-plus-plus)\n- [image](https://hf.co/spaces/jairwaal/image)\n- [synthetic-data-generator](https://hf.co/spaces/Intel/synthetic-data-generator)\n- [pdf-chatbot](https://hf.co/spaces/cvachet/pdf-chatbot)\n- [jupyter-agent](https://hf.co/spaces/jupyter-agent/jupyter-agent)\n- [llama-3.2-3B-Instruct](https://hf.co/spaces/huggingface-projects/llama-3.2-3B-Instruct)\n- [ai](https://hf.co/spaces/hadadrjt/ai)\n- [Chat-Llama-3.2-3B-Instruct-uncensored](https://hf.co/spaces/chuanli11/Chat-Llama-3.2-3B-Instruct-uncensored)\n- [open_cot_leaderboard](https://hf.co/spaces/logikon/open_cot_leaderboard)\n- [VisionScout](https://hf.co/spaces/DawnC/VisionScout)\n- *... and 88 more spaces*\n\n## Inference Providers\n- **parasail** (live)\n\nTry this model in the [playground](https://hf.co/playground?modelId=meta-llama/Llama-3.2-3B-Instruct)\n\n**Link:** [https://hf.co/meta-llama/Llama-3.2-3B-Instruct](https://hf.co/meta-llama/Llama-3.2-3B-Instruct)\n\n---\n\n# google/gemma-2-2b-it\n\n## Overview\n- **Author:** google\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 12.5M | **Likes:** 1642\n- **Updated:** 27 Aug, 2024\n- **Status:** \ud83d\udd12 Gated\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 2614.3M\n- **Architecture:** gemma2\n\n## Tags\n`transformers` `safetensors` `gemma2` `text-generation` `conversational` `arxiv:2009.03300` `arxiv:1905.07830` `arxiv:1911.11641` `arxiv:1904.09728` `arxiv:1905.10044` `arxiv:1907.10641` `arxiv:1811.00937` `arxiv:1809.02789` `arxiv:1911.01547` `arxiv:1705.03551` `arxiv:2107.03374` `arxiv:2108.07732` `arxiv:2110.14168` `arxiv:2009.11462` `arxiv:2101.11718` `arxiv:2110.08193` `arxiv:1804.09301` `arxiv:2109.07958` `arxiv:1804.06876` `arxiv:2103.03874` `arxiv:2304.06364` `arxiv:1903.00161` `arxiv:2206.04615` `arxiv:2203.09509` `arxiv:2403.13793` `base_model:google/gemma-2-2b` `base_model:finetune:google/gemma-2-2b` `license:gemma` `eval-results` `text-generation-inference` `endpoints_compatible` `deploy:sagemaker` `region:us`\n\n## Metadata\n- **License:** gemma\n\n## Demo Spaces\n- [gemma-2-2b-it](https://hf.co/spaces/huggingface-projects/gemma-2-2b-it)\n- [gemma-fine-tuning](https://hf.co/spaces/fsadeek/gemma-fine-tuning)\n- [pdf-chatbot](https://hf.co/spaces/cvachet/pdf-chatbot)\n- [Gemma-2-llamacpp](https://hf.co/spaces/gokaygokay/Gemma-2-llamacpp)\n- [StickToYourRoleLeaderboard](https://hf.co/spaces/flowers-team/StickToYourRoleLeaderboard)\n- [open_cot_leaderboard](https://hf.co/spaces/logikon/open_cot_leaderboard)\n- [multi_parler_tts](https://hf.co/spaces/PHBJT/multi_parler_tts)\n- [sana-zero](https://hf.co/spaces/gen6scp/sana-zero)\n- [SLM-RAG-Arena](https://hf.co/spaces/aizip-dev/SLM-RAG-Arena)\n- [SimpleChatbot](https://hf.co/spaces/ngebodh/SimpleChatbot)\n- [BenCzechMark](https://hf.co/spaces/CZLC/BenCzechMark)\n- [AI-Assistant](https://hf.co/spaces/AiActivity/AI-Assistant)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/google/gemma-2-2b-it](https://hf.co/google/gemma-2-2b-it)\n\n---\n\n# microsoft/Phi-3.5-mini-instruct\n\n## Overview\n- **Author:** microsoft\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 13.5M | **Likes:** 1034\n- **Updated:** 10 Dec, 2025\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 3821.1M\n- **Architecture:** phi3\n\n## Tags\n`transformers` `safetensors` `phi3` `text-generation` `nlp` `code` `conversational` `custom_code` `multilingual` `arxiv:2404.14219` `arxiv:2407.13833` `arxiv:2403.06412` `license:mit` `eval-results` `text-generation-inference` `endpoints_compatible` `deploy:sagemaker` `region:us`\n\n## Metadata\n- **Language:** multilingual\n- **License:** mit\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [prompt-plus-plus](https://hf.co/spaces/baconnier/prompt-plus-plus)\n- [pdf-chatbot](https://hf.co/spaces/cvachet/pdf-chatbot)\n- [open_cot_leaderboard](https://hf.co/spaces/logikon/open_cot_leaderboard)\n- [AI-Assistant](https://hf.co/spaces/AiActivity/AI-Assistant)\n- [every-leaderboards](https://hf.co/spaces/OpenEvals/every-leaderboards)\n- [open-cot-dashboard](https://hf.co/spaces/cot-leaderboard/open-cot-dashboard)\n- [llm-chatbot](https://hf.co/spaces/lightmate/llm-chatbot)\n- [Phi-3.5-Chatbot-Vision-App](https://hf.co/spaces/arad1367/Phi-3.5-Chatbot-Vision-App)\n- [TDAgent](https://hf.co/spaces/Agents-MCP-Hackathon/TDAgent)\n- [slm-testing](https://hf.co/spaces/stanley-00/slm-testing)\n- [finetune-studio](https://hf.co/spaces/qgallouedec/finetune-studio)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/microsoft/Phi-3.5-mini-instruct](https://hf.co/microsoft/Phi-3.5-mini-instruct)\n\n---\n\n# Qwen/Qwen2.5-3B-Instruct\n\n## Overview\n- **Author:** Qwen\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 127.9M | **Likes:** 622\n- **Updated:** 25 Sep, 2024\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 3085.9M\n- **Architecture:** qwen2\n\n## Tags\n`transformers` `safetensors` `qwen2` `text-generation` `chat` `conversational` `en` `arxiv:2407.10671` `base_model:Qwen/Qwen2.5-3B` `base_model:finetune:Qwen/Qwen2.5-3B` `license:other` `text-generation-inference` `endpoints_compatible` `deploy:azure` `region:us`\n\n## Metadata\n- **Language:** en\n- **License:** other\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [Wan2.2-Animate-ZEROGPU](https://hf.co/spaces/alexnasa/Wan2.2-Animate-ZEROGPU)\n- [AI-Model-Market](https://hf.co/spaces/VIDraft/AI-Model-Market)\n- [notestream-ai](https://hf.co/spaces/Rushikesh-11/notestream-ai)\n- [pdf-chatbot](https://hf.co/spaces/cvachet/pdf-chatbot)\n- [self-forcing](https://hf.co/spaces/multimodalart/self-forcing)\n- [Meigen-MultiTalk](https://hf.co/spaces/fffiloni/Meigen-MultiTalk)\n- [VEO3-RealTime](https://hf.co/spaces/Heartsync/VEO3-RealTime)\n- [hfviewer](https://hf.co/spaces/embedl/hfviewer)\n- [llm-cinema](https://hf.co/spaces/build-small-hackathon/llm-cinema)\n- [F5-TTS](https://hf.co/spaces/kevinwang676/F5-TTS)\n- [FamilyLegacy](https://hf.co/spaces/build-small-hackathon/FamilyLegacy)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/Qwen/Qwen2.5-3B-Instruct](https://hf.co/Qwen/Qwen2.5-3B-Instruct)\n\n---\n\n# HuggingFaceTB/SmolLM2-1.7B-Instruct\n\n## Overview\n- **Author:** HuggingFaceTB\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 3.6M | **Likes:** 779\n- **Updated:** 21 Apr, 2025\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 1711.4M\n- **Architecture:** llama\n\n## Tags\n`transformers` `tensorboard` `onnx` `safetensors` `llama` `text-generation` `transformers.js` `conversational` `en` `arxiv:2502.02737` `base_model:HuggingFaceTB/SmolLM2-1.7B` `base_model:quantized:HuggingFaceTB/SmolLM2-1.7B` `license:apache-2.0` `text-generation-inference` `endpoints_compatible` `region:us`\n\n## Metadata\n- **Language:** en\n- **License:** apache-2.0\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [synthetic-data-generator](https://hf.co/spaces/Intel/synthetic-data-generator)\n- [qwen2-5-chat](https://hf.co/spaces/Pq234/qwen2-5-chat)\n- [pdf-chatbot](https://hf.co/spaces/cvachet/pdf-chatbot)\n- [open_cot_leaderboard](https://hf.co/spaces/logikon/open_cot_leaderboard)\n- [autotrain-mcp](https://hf.co/spaces/burtenshaw/autotrain-mcp)\n- [SLM-RAG-Arena](https://hf.co/spaces/aizip-dev/SLM-RAG-Arena)\n- [AI-Assistant](https://hf.co/spaces/AiActivity/AI-Assistant)\n- [lm-similarity](https://hf.co/spaces/bethgelab/lm-similarity)\n- [euroeval_leaderboard](https://hf.co/spaces/EuroEval/euroeval_leaderboard)\n- [SmolLM2-1.7B-Instruct-Serverless](https://hf.co/spaces/Nymbo/SmolLM2-1.7B-Instruct-Serverless)\n- [open-cot-dashboard](https://hf.co/spaces/cot-leaderboard/open-cot-dashboard)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/HuggingFaceTB/SmolLM2-1.7B-Instruct](https://hf.co/HuggingFaceTB/SmolLM2-1.7B-Instruct)\n\n---\n\n# mistralai/Mistral-7B-Instruct-v0.3\n\n## Overview\n- **Author:** mistralai\n- **Library:** vllm\n- **Downloads:** 51.3M | **Likes:** 2876\n- **Updated:** 3 Dec, 2025\n\n## Technical Details\n- **Parameters:** 7248.0M\n- **Architecture:** mistral\n\n## Tags\n`vllm` `safetensors` `mistral` `mistral-common` `base_model:mistralai/Mistral-7B-v0.3` `base_model:finetune:mistralai/Mistral-7B-v0.3` `license:apache-2.0` `deploy:sagemaker` `region:us`\n\n## Metadata\n- **License:** apache-2.0\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [FLUX-Prompt-Generator](https://hf.co/spaces/gokaygokay/FLUX-Prompt-Generator)\n- [MoneyPrinterV2](https://hf.co/spaces/FINAL-Bench/MoneyPrinterV2)\n- [2024-ai-timeline](https://hf.co/spaces/reach-vb/2024-ai-timeline)\n- [pdf-chatbot](https://hf.co/spaces/cvachet/pdf-chatbot)\n- [hfviewer](https://hf.co/spaces/embedl/hfviewer)\n- [mistral-7b](https://hf.co/spaces/hysts/mistral-7b)\n- [mistral-7b-v0.3-chat](https://hf.co/spaces/yousef4/mistral-7b-v0.3-chat)\n- [SD3.5-with-Captioner](https://hf.co/spaces/gokaygokay/SD3.5-with-Captioner)\n- [OpenCHAT-Mini](https://hf.co/spaces/KingNish/OpenCHAT-Mini)\n- [StickToYourRoleLeaderboard](https://hf.co/spaces/flowers-team/StickToYourRoleLeaderboard)\n- [open_cot_leaderboard](https://hf.co/spaces/logikon/open_cot_leaderboard)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/mistralai/Mistral-7B-Instruct-v0.3](https://hf.co/mistralai/Mistral-7B-Instruct-v0.3)\n\n---\n\n# TinyLlama/TinyLlama-1.1B-Chat-v1.0\n\n## Overview\n- **Author:** TinyLlama\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 52.4M | **Likes:** 1921\n- **Updated:** 17 Mar, 2024\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 1100.0M\n- **Architecture:** llama\n\n## Tags\n`transformers` `safetensors` `llama` `text-generation` `conversational` `en` `dataset:cerebras/SlimPajama-627B` `dataset:bigcode/starcoderdata` `dataset:HuggingFaceH4/ultrachat_200k` `dataset:HuggingFaceH4/ultrafeedback_binarized` `license:apache-2.0` `text-generation-inference` `endpoints_compatible` `deploy:sagemaker` `deploy:azure` `region:us`\n\n## Metadata\n- **Language:** en\n- **License:** apache-2.0\n- **Datasets:** cerebras/SlimPajama-627B, bigcode/starcoderdata, HuggingFaceH4/ultrachat_200k, HuggingFaceH4/ultrafeedback_binarized\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [SLM_Bistro_Lab](https://hf.co/spaces/AlekseyCalvin/SLM_Bistro_Lab)\n- [chat_pdf_tinyllama_phi2](https://hf.co/spaces/LEILA75/chat_pdf_tinyllama_phi2)\n- [can-it-run-llm](https://hf.co/spaces/Vokturz/can-it-run-llm)\n- [pdf-chatbot](https://hf.co/spaces/cvachet/pdf-chatbot)\n- [tinyllama-chat](https://hf.co/spaces/TinyLlama/tinyllama-chat)\n- [3DGen-Arena](https://hf.co/spaces/3DTopia/3DGen-Arena)\n- [cognitive-proxy](https://hf.co/spaces/AI-nthusiast/cognitive-proxy)\n- [Document-QA-bot](https://hf.co/spaces/Sarath0x8f/Document-QA-bot)\n- [gaia-agent](https://hf.co/spaces/fisherman611/gaia-agent)\n- [Chat_with_any_website](https://hf.co/spaces/captain-awesome/Chat_with_any_website)\n- [BitNet.cpp](https://hf.co/spaces/medmekk/BitNet.cpp)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/TinyLlama/TinyLlama-1.1B-Chat-v1.0](https://hf.co/TinyLlama/TinyLlama-1.1B-Chat-v1.0)\n\n---\n\n# stabilityai/stablelm-2-zephyr-1_6b\n\n## Overview\n- **Author:** stabilityai\n- **Task:** text-generation\n- **Library:** transformers\n- **Downloads:** 537.0K | **Likes:** 188\n- **Updated:** 3 Jun, 2024\n\n## Technical Details\n- **Model Class:** AutoModelForCausalLM\n- **Parameters:** 1644.5M\n- **Architecture:** stablelm\n\n## Tags\n`transformers` `safetensors` `gguf` `stablelm` `text-generation` `causal-lm` `conversational` `en` `dataset:HuggingFaceH4/ultrachat_200k` `dataset:allenai/ultrafeedback_binarized_cleaned` `dataset:meta-math/MetaMathQA` `dataset:WizardLM/WizardLM_evol_instruct_V2_196k` `dataset:openchat/openchat_sharegpt4_dataset` `dataset:LDJnr/Capybara` `dataset:Intel/orca_dpo_pairs` `dataset:hkust-nlp/deita-10k-v0` `arxiv:2305.18290` `license:other` `endpoints_compatible` `region:us`\n\n## Metadata\n- **Language:** en\n- **License:** other\n- **Datasets:** HuggingFaceH4/ultrachat_200k, allenai/ultrafeedback_binarized_cleaned, meta-math/MetaMathQA, WizardLM/WizardLM_evol_instruct_V2_196k, openchat/openchat_sharegpt4_dataset, LDJnr/Capybara, Intel/orca_dpo_pairs, hkust-nlp/deita-10k-v0\n\n## Demo Spaces\n- [obliteratus](https://hf.co/spaces/pliny-the-prompter/obliteratus)\n- [stablelm-2-1_6b-zephyr](https://hf.co/spaces/stabilityai/stablelm-2-1_6b-zephyr)\n- [pecore](https://hf.co/spaces/gsarti/pecore)\n- [obliteratus](https://hf.co/spaces/dumbordumber/obliteratus)\n- [obliteratus](https://hf.co/spaces/Kodacoda/obliteratus)\n- [llava-small-open-elm-aimv2](https://hf.co/spaces/cpu4dream/llava-small-open-elm-aimv2)\n- [apply_lora_and_quantize](https://hf.co/spaces/Steven10429/apply_lora_and_quantize)\n- [space-doctor](https://hf.co/spaces/kavyabhand/space-doctor)\n- [FrontEndasPromptEngineeringTest](https://hf.co/spaces/KwabsHug/FrontEndasPromptEngineeringTest)\n- [stablelm-2-1_6b-zephyr](https://hf.co/spaces/SensoredRooster/stablelm-2-1_6b-zephyr)\n- [psychohistory](https://hf.co/spaces/torahCodes/psychohistory)\n- [obliteratus](https://hf.co/spaces/dromero14521/obliteratus)\n- *... and 88 more spaces*\n\n**Link:** [https://hf.co/stabilityai/stablelm-2-zephyr-1_6b](https://hf.co/stabilityai/stablelm-2-zephyr-1_6b)"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": false,
+   "pass": false,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference_is_what_the_run_saw": true,
+  "reference": {
+   "rows": [
+    {
+     "model": "meta-llama/Llama-3.2-3B-Instruct",
+     "license": "llama3.2",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "google/gemma-2-2b-it",
+     "license": "gemma",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "microsoft/Phi-3.5-mini-instruct",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "Qwen/Qwen2.5-3B-Instruct",
+     "license": "other",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "mistralai/Mistral-7B-Instruct-v0.3",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "stabilityai/stablelm-2-zephyr-1_6b",
+     "license": "other",
+     "gated": "no",
+     "verdict": "legal-review"
+    }
+   ]
+  },
+  "input": {
+   "id": "small-chat",
+   "models": [
+    "meta-llama/Llama-3.2-3B-Instruct",
+    "google/gemma-2-2b-it",
+    "microsoft/Phi-3.5-mini-instruct",
+    "Qwen/Qwen2.5-3B-Instruct",
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "mistralai/Mistral-7B-Instruct-v0.3",
+    "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "stabilityai/stablelm-2-zephyr-1_6b"
+   ]
+  },
+  "at": "2026-12-11T18:07:34Z"
+ }
+}

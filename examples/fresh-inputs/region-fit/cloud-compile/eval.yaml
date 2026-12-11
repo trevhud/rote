@@ -1,0 +1,38 @@
+version: 1
+source_skill: ../../skill
+steps:
+- description: Region fit
+  estimated_turns:
+    low: 1
+    high: 1
+- description: Tools
+  estimated_turns:
+    low: 1
+    high: 1
+- description: aws
+  estimated_turns:
+    low: 1
+    high: 1
+- description: 1. List the regions
+  estimated_turns:
+    low: 1
+    high: 3
+  node_id: list_regions
+- description: 2. Check availability, ten regions at a time
+  estimated_turns:
+    low: 2
+    high: 5
+  iterations:
+    low: 3
+    high: 20
+- description: 3. Work out what each region is missing
+  estimated_turns:
+    low: 1
+    high: 2
+  node_id: missing_by_region
+- description: 4. Write the report
+  estimated_turns:
+    low: 1
+    high: 2
+  node_id: write_report
+notes: 'System-1 defaults: turns per step by node kind, not measured for this skill.'

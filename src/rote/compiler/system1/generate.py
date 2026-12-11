@@ -40,6 +40,7 @@ import ast
 import asyncio
 import copy
 import json
+import random
 import re
 import sys
 import time
@@ -93,6 +94,16 @@ MAX_REPAIR_ROUNDS = 2
 #: ``structured_output_retry_exhausted``, a dropped connection) is asked
 #: once more before its piece is given up.
 CALL_ATTEMPTS = 2
+#: Seconds waited before each further try of a call the provider refused for
+#: a reason a wait can cure (``DriverError.transient``: a rate limit, an
+#: overloaded gateway). Such a failure does not spend ``CALL_ATTEMPTS``: asked
+#: again at once it fails again, and it did when two compiles shared one
+#: gateway (every interface call of one answered 429 twice within a second,
+#: and the compile died). Each wait is stretched by up to half at random, so
+#: the calls of one compile do not all come back in the same second.
+TRANSIENT_WAITS_S = (5.0, 15.0, 30.0)
+#: Waits between tries; tests replace it.
+_sleep = asyncio.sleep
 #: Times one piece is re-asked after its answer fails its own checks.
 MAX_CHECK_RETRIES = 2
 
@@ -1889,7 +1900,10 @@ class TextWriter:
 
     async def _call(self, request: GenerationRequest) -> dict[str, Any]:
         await self._wait_for_cache()
-        for attempt in range(1, CALL_ATTEMPTS + 1):
+        failures = 0
+        waits = iter(TRANSIENT_WAITS_S)
+        while True:
+            wait = 0.0
             async with self.limit:
                 try:
                     g = await self.driver.generate(request)
@@ -1899,12 +1913,23 @@ class TextWriter:
                     raise
                 except DriverError as e:
                     self.ledger.add_failure(request.label, e, request.model)
-                    if attempt == CALL_ATTEMPTS:
-                        raise
-                    self._emit("warning", f"generate: {request.label} failed ({e}); asking again")
+                    if e.transient:
+                        base = next(waits, None)
+                        if base is None:
+                            raise
+                        wait = base * (1 + random.random() / 2)
+                        again = f"asking again in {wait:.0f}s"
+                    else:
+                        failures += 1
+                        if failures == CALL_ATTEMPTS:
+                            raise
+                        again = "asking again"
+                    self._emit("warning", f"generate: {request.label} failed ({e}); {again}")
                 finally:
                     if self._primed is not None:
                         self._primed.set()
+            if wait:
+                await _sleep(wait)  # outside the limit: a waiting call holds no slot
         self.ledger.add(request.label, g)
         cost = f", ${g.cost_usd:.4f}" if g.cost_usd is not None else ""
         self._emit(

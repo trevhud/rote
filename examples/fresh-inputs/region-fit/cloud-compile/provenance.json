@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "skill_md_sha256": "8470b41d414a59676b1d8eed7dee2ca6f1e158079f0d54387a1f3223789bfed0",
+  "sections": {
+    "": "adba8e4ff26f86c16c06f86981c85eee98978f679369af4c728a5612d71a0bab",
+    "1. List the regions": "05d42aedba4cb4b5a6c53d30341842885fe66bada30bbfb82649366ad94d5299",
+    "2. Check availability, ten regions at a time": "b793d45366e34523af1e057ebd18734a264a27061ddcb3f301fb5c047183b5f2",
+    "3. Work out what each region is missing": "281970200f195c0d7153564c4dfce7b467d3b3d611dd07438366a771dfce2aa5",
+    "4. Write the report": "0f642977b0900e9ec6638c2f9127c4757dbbc7bb3dc416fe1558bb18fa55feb3",
+    "Region fit": "b9e10f7cc11adfcfad4efbbe2c6019c209f725a4e64f7ad03590d82b7c062ccc",
+    "Tools": "0b27734b46fbf7ef264d7dcff4505a08b8773717141fac872ecc4d1c686ca54c",
+    "aws": "c2637d2ba8bc997d4493d53d8fbe04474edb1999c1dea8242d0a546ef20f7a11"
+  },
+  "nodes": {
+    "check_availability": {
+      "section": "2. Check availability, ten regions at a time",
+      "content_hash": "b793d45366e34523af1e057ebd18734a264a27061ddcb3f301fb5c047183b5f2"
+    },
+    "group_regions": {
+      "section": "2. Check availability, ten regions at a time",
+      "content_hash": "b793d45366e34523af1e057ebd18734a264a27061ddcb3f301fb5c047183b5f2"
+    },
+    "list_regions": {
+      "section": "1. List the regions",
+      "content_hash": "05d42aedba4cb4b5a6c53d30341842885fe66bada30bbfb82649366ad94d5299"
+    },
+    "missing_by_region": {
+      "section": "3. Work out what each region is missing",
+      "content_hash": "281970200f195c0d7153564c4dfce7b467d3b3d611dd07438366a771dfce2aa5"
+    },
+    "write_report": {
+      "section": "4. Write the report",
+      "content_hash": "0f642977b0900e9ec6638c2f9127c4757dbbc7bb3dc416fe1558bb18fa55feb3"
+    }
+  }
+}

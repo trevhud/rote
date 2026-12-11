@@ -611,6 +611,70 @@ def test_render_measured_markdown_sections() -> None:
     assert "seconds_per_turn" in md  # suggested re-fit
 
 
+def _row(md: str, name: str) -> list[str]:
+    line = next(line for line in md.splitlines() if line.startswith(f"| {name} |"))
+    return [cell.strip() for cell in line.strip("|").split("|")][1:]
+
+
+def test_measured_tokens_count_every_bucket_on_both_sides() -> None:
+    """A prompt-cached agent run holds its input in the cache buckets, so a
+    row that read `input_tokens` alone would show a few tokens."""
+    result = EmpiricalResult(
+        trials=2,
+        skill_runs=(
+            MeasuredRun(
+                wall_seconds=9.0,
+                output={},
+                turns=3,
+                input_tokens=4,
+                cache_creation_tokens=16000,
+                cache_read_tokens=8000,
+                output_tokens=1996,
+            ),
+            MeasuredRun(
+                wall_seconds=9.0,
+                output={},
+                turns=3,
+                input_tokens=6,
+                cache_creation_tokens=17000,
+                cache_read_tokens=9000,
+                output_tokens=1994,
+            ),
+        ),
+        pipeline_runs=(
+            _pipeline_run(
+                [
+                    {"model": "claude-mid-9", "input_tokens": 500, "output_tokens": 50},
+                    {
+                        "model": "claude-mid-9",
+                        "input_tokens": 3,
+                        "cache_write_tokens": 100,
+                        "cache_read_tokens": 40,
+                        "output_tokens": 7,
+                    },
+                ]
+            ),
+            _pipeline_run([{"model": "claude-mid-9", "input_tokens": 500, "output_tokens": 100}]),
+        ),
+        skill_model="claude-mid-9",
+    )
+    assert _row(render_measured_markdown(result, CATALOG), "Model tokens per run") == [
+        "27,000 (min 26,000, max 28,000)",
+        "650 (min 600, max 700)",
+    ]
+
+
+def test_measured_tokens_of_a_pipeline_with_no_model_step_are_zero_and_an_unknown_is_not() -> None:
+    result = EmpiricalResult(
+        trials=1,
+        # An agent run that reported no usage: unknown, never zero.
+        skill_runs=(MeasuredRun(wall_seconds=9.0, output={}, turns=3),),
+        pipeline_runs=(_pipeline_run([]),),
+        skill_model="claude-mid-9",
+    )
+    assert _row(render_measured_markdown(result, CATALOG), "Model tokens per run") == ["—", "0"]
+
+
 def test_append_corpus_writes_jsonl(tmp_path: Path) -> None:
     corpus = tmp_path / "corpus.jsonl"
     path = append_corpus(_result(), generated_at="2026-07-03T00:00:00Z", path=corpus)

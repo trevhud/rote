@@ -1,0 +1,78 @@
+name: license-check
+version: 0.1.0
+description: Check a shortlist of Hugging Face models against the company's model
+  license policy. Looks up each model's license and whether it is gated, and returns
+  a verdict for each one.
+input:
+  type: LicenseCheckInput
+  input_schema:
+    type: object
+    properties:
+      models:
+        type: array
+        items:
+          type: string
+    required:
+    - models
+nodes:
+- id: lookup_models
+  kind: external_call
+  source:
+    section: 1. Look the models up
+  description: '1. Look the models up: Look up every shortlisted model''s card details
+    on the Hub in one call, so the verdicts can read license and gating.'
+  inputs:
+    request: pipeline.input
+    arg_repo_ids: pipeline.input.models
+  output: dict
+  mandatory: true
+  impl: extracted/lookup_models.py:lookup_models
+  retry:
+    max: 3
+    backoff: exponential
+  mcp:
+    server: huggingface
+    tool: hub_repo_details
+    args:
+      repo_ids: arg_repo_ids
+      repo_type:
+        literal: model
+- id: decide_verdicts
+  kind: pure_function
+  source:
+    section: 2. Decide each model's verdict
+  description: '2. Decide each model''s verdict: Parse each model section for its
+    error, license and gated status, then apply the fixed verdict rules in order.'
+  inputs:
+    request: pipeline.input
+    lookup_models: lookup_models.output
+  output:
+    verdicts: Any
+  mandatory: true
+  constants:
+    approved_licenses: apache-2.0`, `mit`, `bsd-2-clause`, `bsd-3-clause`, `cc0-1.0`,
+      `cc-by-4.0
+    nc_marker: -nc
+  impl: extracted/decide_verdicts.py:decide_verdicts
+- id: write_report
+  kind: pure_function
+  source:
+    section: 3. Write the report
+  description: '3. Write the report: Render the verdict table in input order and the
+    totals line as the final report.'
+  inputs:
+    request: pipeline.input
+    decide_verdicts: decide_verdicts.output
+  output:
+    report: Any
+  mandatory: true
+  impl: extracted/write_report.py:write_report
+edges:
+- from: lookup_models
+  to: decide_verdicts
+- from: decide_verdicts
+  to: write_report
+entry_nodes:
+- lookup_models
+exit_nodes:
+- write_report

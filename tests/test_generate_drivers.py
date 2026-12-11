@@ -527,3 +527,66 @@ async def test_api_generate_refuses_an_open_object_before_any_call(
     with pytest.raises(DriverError, match="cannot lock the answer"):
         await AnthropicApiDriver().generate(replace(REQUEST, schema=open_schema))
     assert client.calls == []
+
+
+class _FailingClient:
+    """An SDK client whose every request fails with ``error``."""
+
+    def __init__(self, error: BaseException) -> None:
+        outer_error = error
+
+        class _Messages:
+            def stream(self, **kwargs: Any) -> Any:
+                raise outer_error
+
+        self.messages = _Messages()
+
+    async def close(self) -> None:
+        return None
+
+
+def _status_error(status: int) -> BaseException:
+    import anthropic
+    import httpx
+
+    request = httpx.Request("POST", "https://api.example.test/v1/messages")
+    return anthropic.APIStatusError(
+        f"{status} refused", response=httpx.Response(status, request=request), body=None
+    )
+
+
+def _connection_error() -> BaseException:
+    import anthropic
+    import httpx
+
+    return anthropic.APIConnectionError(
+        request=httpx.Request("POST", "https://api.example.test/v1/messages")
+    )
+
+
+@pytest.mark.parametrize(
+    ("error", "transient"),
+    [
+        (_status_error(429), True),  # rate limited
+        (_status_error(529), True),  # overloaded
+        (_status_error(500), True),
+        (_status_error(408), True),
+        (_connection_error(), True),  # no answer at all
+        (_status_error(400), False),  # the request itself is wrong
+        (_status_error(401), False),
+        (_status_error(404), False),
+        # A message that quotes a status is not one.
+        (RuntimeError("upstream said 429"), False),
+    ],
+)
+@pytest.mark.asyncio
+async def test_api_generate_says_whether_a_wait_can_cure_the_failure(
+    monkeypatch: pytest.MonkeyPatch, error: BaseException, transient: bool
+) -> None:
+    """The generator waits before asking a transient failure again, and asks
+    any other again at once: the driver decides which from the SDK's status."""
+    monkeypatch.setattr("anthropic.AsyncAnthropic", lambda **k: _FailingClient(error))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    with pytest.raises(DriverError, match="Anthropic API call failed for n1") as err:
+        await AnthropicApiDriver().generate(REQUEST)
+    assert err.value.transient is transient

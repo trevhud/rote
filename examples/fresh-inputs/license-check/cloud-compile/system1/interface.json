@@ -1,0 +1,260 @@
+{
+ "decide_verdicts": {
+  "description": "Applies the first matching license rule to each parsed model section and returns a verdict row per model, in input order.",
+  "output_fields": [
+   {
+    "description": "One row per model, in the order the input gave",
+    "enum": [],
+    "items": "object",
+    "nullable": false,
+    "path": "verdict_rows",
+    "required": true,
+    "type": "array"
+   },
+   {
+    "description": "Model id as the input gave it",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "verdict_rows[].model_id",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "License id, or none when no license or not found",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "verdict_rows[].license",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "Whether the model is gated",
+    "enum": [
+     "yes",
+     "no"
+    ],
+    "items": "",
+    "nullable": false,
+    "path": "verdict_rows[].gated",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "License policy verdict for the model",
+    "enum": [
+     "approved",
+     "legal-review",
+     "blocked",
+     "not-found"
+    ],
+    "items": "",
+    "nullable": false,
+    "path": "verdict_rows[].verdict",
+    "required": true,
+    "type": "string"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "verdict_rows": {
+     "description": "One row per model, in the order the input gave",
+     "items": {
+      "properties": {
+       "gated": {
+        "description": "Whether the model is gated",
+        "enum": [
+         "yes",
+         "no"
+        ],
+        "type": "string"
+       },
+       "license": {
+        "description": "License id, or none when no license or not found",
+        "type": "string"
+       },
+       "model_id": {
+        "description": "Model id as the input gave it",
+        "type": "string"
+       },
+       "verdict": {
+        "description": "License policy verdict for the model",
+        "enum": [
+         "approved",
+         "legal-review",
+         "blocked",
+         "not-found"
+        ],
+        "type": "string"
+       }
+      },
+      "required": [
+       "model_id",
+       "license",
+       "gated",
+       "verdict"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdict_rows"
+   ],
+   "type": "object"
+  }
+ },
+ "lookup_models": {
+  "description": "Calls the Hugging Face hub_repo_details tool once for all model ids and returns its markdown text answer, with one section per model.",
+  "output_fields": [
+   {
+    "description": "Markdown text (inferred from the skill: the tool returns one markdown text, not JSON) with a '# owner/name' section per model, in the order of repo_ids",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "",
+    "required": true,
+    "type": "string"
+   }
+  ],
+  "output_schema": {
+   "description": "Markdown text (inferred from the skill: the tool returns one markdown text, not JSON) with a '# owner/name' section per model, in the order of repo_ids",
+   "type": "string"
+  }
+ },
+ "parse_sections": {
+  "description": "Splits the lookup text into one section per requested model, matched by position, and reads out each model's id, license, gated flag and error state.",
+  "output_fields": [
+   {
+    "description": "One entry per input model, in input order",
+    "enum": [],
+    "items": "object",
+    "nullable": false,
+    "path": "model_facts",
+    "required": true,
+    "type": "array"
+   },
+   {
+    "description": "The model id as the input gave it",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "model_facts[].model_id",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "License id from the License line, null when the section has none",
+    "enum": [],
+    "items": "",
+    "nullable": true,
+    "path": "model_facts[].license",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "True when the section has the Gated status line",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "model_facts[].gated",
+    "required": true,
+    "type": "boolean"
+   },
+   {
+    "description": "True when the section has a line starting with - Error:",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "model_facts[].has_error",
+    "required": true,
+    "type": "boolean"
+   },
+   {
+    "description": "The model's section record carried whole, as it arrived",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "model_facts[].row",
+    "required": true,
+    "type": "object"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "model_facts": {
+     "description": "One entry per input model, in input order",
+     "items": {
+      "properties": {
+       "gated": {
+        "description": "True when the section has the Gated status line",
+        "type": "boolean"
+       },
+       "has_error": {
+        "description": "True when the section has a line starting with - Error:",
+        "type": "boolean"
+       },
+       "license": {
+        "description": "License id from the License line, null when the section has none",
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "model_id": {
+        "description": "The model id as the input gave it",
+        "type": "string"
+       },
+       "row": {
+        "description": "The model's section record carried whole, as it arrived",
+        "properties": {},
+        "type": "object"
+       }
+      },
+      "required": [
+       "model_id",
+       "license",
+       "gated",
+       "has_error",
+       "row"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "model_facts"
+   ],
+   "type": "object"
+  }
+ },
+ "write_report": {
+  "description": "Builds the markdown report: a table with one row per model in input order (id, license, gated, verdict) followed by a line of verdict totals.",
+  "output_fields": [
+   {
+    "description": "Markdown table of models and verdicts plus a totals line",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "report",
+    "required": true,
+    "type": "string"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "report": {
+     "description": "Markdown table of models and verdicts plus a totals line",
+     "type": "string"
+    }
+   },
+   "required": [
+    "report"
+   ],
+   "type": "object"
+  }
+ }
+}

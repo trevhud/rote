@@ -31,6 +31,11 @@ class DriverError(RuntimeError):
     usage and cost the failed run reported via ``metadata`` (the same keys
     a :class:`DriverResult` carries): a failed run is still a paid one,
     and its cost must be reported, not dropped with the run.
+
+    ``transient`` says a wait can cure the failure (a rate limit, an
+    overloaded or unreachable provider), so the same call is worth making
+    again after one. A driver sets it from the provider's own status, never
+    from the message's words.
     """
 
     def __init__(
@@ -39,10 +44,12 @@ class DriverError(RuntimeError):
         *,
         details: str | None = None,
         metadata: dict[str, Any] | None = None,
+        transient: bool = False,
     ) -> None:
         super().__init__(message)
         self.details = details
         self.metadata = metadata
+        self.transient = transient
 
 
 @dataclass

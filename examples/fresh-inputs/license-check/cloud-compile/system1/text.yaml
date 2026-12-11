@@ -1,0 +1,147 @@
+lookup_models:
+  description: Calls the Hugging Face hub_repo_details tool once for all model ids
+    and returns its markdown text answer, with one section per model.
+  output_schema:
+    type: string
+    description: 'Markdown text (inferred from the skill: the tool returns one markdown
+      text, not JSON) with a ''# owner/name'' section per model, in the order of repo_ids'
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: &id002
+          models:
+            type: array
+            items: &id001
+              type: string
+        required: &id003
+        - models
+      arg_repo_ids:
+        type: array
+        items: *id001
+parse_sections:
+  description: Splits the lookup text into one section per requested model, matched
+    by position, and reads out each model's id, license, gated flag and error state.
+  output_schema:
+    type: object
+    properties: &id004
+      model_facts:
+        type: array
+        items:
+          type: object
+          properties:
+            model_id:
+              type: string
+              description: The model id as the input gave it
+            license:
+              type:
+              - string
+              - 'null'
+              description: License id from the License line, null when the section
+                has none
+            gated:
+              type: boolean
+              description: True when the section has the Gated status line
+            has_error:
+              type: boolean
+              description: 'True when the section has a line starting with - Error:'
+            row:
+              type: object
+              properties: {}
+              description: The model's section record carried whole, as it arrived
+          required:
+          - model_id
+          - license
+          - gated
+          - has_error
+          - row
+        description: One entry per input model, in input order
+    required: &id005
+    - model_facts
+  output:
+    model_facts: list
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id002
+        required: *id003
+      lookup_models: {}
+decide_verdicts:
+  description: Applies the first matching license rule to each parsed model section
+    and returns a verdict row per model, in input order.
+  output_schema:
+    type: object
+    properties: &id006
+      verdict_rows:
+        type: array
+        items:
+          type: object
+          properties:
+            model_id:
+              type: string
+              description: Model id as the input gave it
+            license:
+              type: string
+              description: License id, or none when no license or not found
+            gated:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+              description: Whether the model is gated
+            verdict:
+              type: string
+              enum:
+              - approved
+              - legal-review
+              - blocked
+              - not-found
+              description: License policy verdict for the model
+          required:
+          - model_id
+          - license
+          - gated
+          - verdict
+        description: One row per model, in the order the input gave
+    required: &id007
+    - verdict_rows
+  output:
+    verdict_rows: list
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id002
+        required: *id003
+      parse_sections:
+        type: object
+        properties: *id004
+        required: *id005
+write_report:
+  description: 'Builds the markdown report: a table with one row per model in input
+    order (id, license, gated, verdict) followed by a line of verdict totals.'
+  output_schema:
+    type: object
+    properties:
+      report:
+        type: string
+        description: Markdown table of models and verdicts plus a totals line
+    required:
+    - report
+  output:
+    report: str
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id002
+        required: *id003
+      decide_verdicts:
+        type: object
+        properties: *id006
+        required: *id007

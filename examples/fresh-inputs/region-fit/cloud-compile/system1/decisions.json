@@ -1,0 +1,304 @@
+{
+ "nodes": {
+  "list_regions": {
+   "unit": 3,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "external_call",
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to a declared tool with no arguments."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to a declared tool with no arguments."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to a declared tool with no arguments."
+    },
+    {
+     "field": "mcp",
+     "value": {
+      "server": "aws",
+      "tool": "aws___list_regions",
+      "args": {}
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to a declared tool with no arguments."
+    },
+    {
+     "field": "system",
+     "value": {
+      "io": "read",
+      "how": "declared_tool",
+      "name": "aws"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed call to a declared tool with no arguments."
+    }
+   ]
+  },
+  "group_regions": {
+   "unit": 4,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "pure_function",
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed chunking of a list."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input",
+      "list_regions": "list_regions.output"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed chunking of a list."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed chunking of a list."
+    },
+    {
+     "field": "constants",
+     "value": {
+      "group_size": 10
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed chunking of a list."
+    },
+    {
+     "field": "constant_units",
+     "value": {
+      "group_size": "count"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed chunking of a list."
+    }
+   ]
+  },
+  "check_availability": {
+   "unit": 4,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "external_call",
+     "confidence": 0.85,
+     "rule": "structure pass: One fixed availability call per region group, with the input's resource types as filters."
+    },
+    {
+     "field": "fan_out",
+     "value": true,
+     "confidence": 0.85,
+     "rule": "structure pass: One fixed availability call per region group, with the input's resource types as filters."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input",
+      "group_regions": "group_regions.output.items"
+     },
+     "confidence": 0.85,
+     "rule": "structure pass: One fixed availability call per region group, with the input's resource types as filters."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.85,
+     "rule": "structure pass: One fixed availability call per region group, with the input's resource types as filters."
+    },
+    {
+     "field": "mcp",
+     "value": {
+      "server": "aws",
+      "tool": "aws___get_regional_availability",
+      "args": {
+       "resource_type": {
+        "literal": "cfn"
+       },
+       "regions": "group_regions",
+       "filters": "arg_filters"
+      }
+     },
+     "confidence": 0.85,
+     "rule": "structure pass: One fixed availability call per region group, with the input's resource types as filters."
+    },
+    {
+     "field": "mcp.args.resource_type",
+     "value": {
+      "literal": "cfn"
+     },
+     "confidence": 0.69,
+     "rule": "the structure pass fixed `resource_type` to a literal"
+    },
+    {
+     "field": "system",
+     "value": {
+      "io": "read",
+      "how": "declared_tool",
+      "name": "aws"
+     },
+     "confidence": 0.85,
+     "rule": "structure pass: One fixed availability call per region group, with the input's resource types as filters."
+    }
+   ]
+  },
+  "missing_by_region": {
+   "unit": 5,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "pure_function",
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed status comparison over structured results."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input",
+      "check_availability": "check_availability.output"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed status comparison over structured results."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed status comparison over structured results."
+    }
+   ]
+  },
+  "write_report": {
+   "unit": 6,
+   "decisions": [
+    {
+     "field": "kind",
+     "value": "pure_function",
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed markdown template and sorting over structured data."
+    },
+    {
+     "field": "inputs",
+     "value": {
+      "request": "pipeline.input",
+      "missing_by_region": "missing_by_region.output",
+      "list_regions": "list_regions.output"
+     },
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed markdown template and sorting over structured data."
+    },
+    {
+     "field": "mandatory",
+     "value": true,
+     "confidence": 0.9,
+     "rule": "structure pass: Fixed markdown template and sorting over structured data."
+    }
+   ]
+  }
+ },
+ "review": [
+  "`check_availability` mcp.args.resource_type = {'literal': 'cfn'} (confidence 0.69): the structure pass fixed `resource_type` to a literal"
+ ],
+ "rule_tables": [],
+ "structure": {
+  "model": "anthropic/claude-haiku-5.5",
+  "lane": "Anthropic API",
+  "rounds": 1,
+  "contradictions": [
+   []
+  ],
+  "resolved": [],
+  "redecided": [],
+  "checked": [],
+  "changed": [],
+  "kept": [],
+  "cost_usd": 0.152475,
+  "usage": [
+   {
+    "model": "anthropic/claude-haiku-5.5",
+    "input_tokens": 12784,
+    "output_tokens": 3106,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   },
+   {
+    "model": "anthropic/claude-sonnet-5.5",
+    "input_tokens": 3187,
+    "output_tokens": 3029,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   },
+   {
+    "model": "anthropic/claude-sonnet-5.5",
+    "input_tokens": 2954,
+    "output_tokens": 4330,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   },
+   {
+    "model": "anthropic/claude-sonnet-5.5",
+    "input_tokens": 3566,
+    "output_tokens": 5664,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 0
+   }
+  ]
+ },
+ "decider": {
+  "name": "clef",
+  "model": "@cf/cloudflare/clef",
+  "cost_usd": 0.002595,
+  "units": {
+   "0": {
+    "kind": "pure_function",
+    "kind_confidence": 0.4144,
+    "human": 0.0251
+   },
+   "1": {
+    "kind": "external_call",
+    "kind_confidence": 0.3952,
+    "human": 0.0158
+   },
+   "2": {
+    "kind": "external_call",
+    "kind_confidence": 0.7638,
+    "human": 0.009
+   },
+   "3": {
+    "kind": "external_call",
+    "kind_confidence": 0.9669,
+    "human": 0.0072
+   },
+   "4": {
+    "kind": "external_call",
+    "kind_confidence": 0.7942,
+    "human": 0.0074
+   },
+   "5": {
+    "kind": "pure_function",
+    "kind_confidence": 0.9034,
+    "human": 0.0103
+   },
+   "6": {
+    "kind": "pure_function",
+    "kind_confidence": 0.8854,
+    "human": 0.0132
+   }
+  }
+ },
+ "checker": {
+  "decider": "clef",
+  "why": "the default: Clef, the best-measured decision model with credentials here (Workers AI)"
+ }
+}

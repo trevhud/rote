@@ -1,0 +1,303 @@
+{
+ "genai-app": {
+  "answer": "## Ready regions\n\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-northeast-3 (Asia Pacific (Osaka))\n- ap-south-1 (Asia Pacific (Mumbai))\n- ap-south-2 (Asia Pacific (Hyderabad))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- ca-central-1 (Canada (Central))\n- eu-central-1 (Europe (Frankfurt))\n- eu-central-2 (Europe (Zurich))\n- eu-north-1 (Europe (Stockholm))\n- eu-south-1 (Europe (Milan))\n- eu-south-2 (Europe (Spain))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- eu-west-3 (Europe (Paris))\n- sa-east-1 (South America (Sao Paulo))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-gov-east-1 (AWS GovCloud (US-East))\n- us-gov-west-1 (AWS GovCloud (US-West))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| us-west-1 | 2 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase |\n| af-south-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail |\n| ap-east-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail |\n| ap-east-2 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-3 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-4 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-5 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-7 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| eusc-de-east-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| il-central-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| me-central-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-6 | 4 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail, AWS::OpenSearchServerless::Collection |\n| ca-west-1 | 4 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail, AWS::OpenSearchServerless::Collection |\n| me-south-1 | 4 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail, AWS::OpenSearchServerless::Collection |\n| mx-central-1 | 4 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail, AWS::OpenSearchServerless::Collection |",
+  "is_error": false,
+  "wall_seconds": 25.4,
+  "turns": 6,
+  "cost_usd": 0.00691132,
+  "tokens": {
+   "input": 6,
+   "output": 6934,
+   "cache_read": 16492,
+   "cache_write": 16394
+  },
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "denied": 0,
+  "tool_calls": [
+   {
+    "tool": "mcp__aws__aws___list_regions",
+    "arguments": {},
+    "result": "{\"content\":{\"result\":[{\"region_id\":\"af-south-1\",\"region_long_name\":\"Africa (Cape Town)\"},{\"region_id\":\"ap-east-1\",\"region_long_name\":\"Asia Pacific (Hong Kong)\"},{\"region_id\":\"ap-east-2\",\"region_long_name\":\"Asia Pacific (Taipei)\"},{\"region_id\":\"ap-northeast-1\",\"region_long_name\":\"Asia Pacific (Tokyo)\"},{\"region_id\":\"ap-northeast-2\",\"region_long_name\":\"Asia Pacific (Seoul)\"},{\"region_id\":\"ap-northeast-3\",\"region_long_name\":\"Asia Pacific (Osaka)\"},{\"region_id\":\"ap-south-1\",\"region_long_name\":\"Asia Pacific (Mumbai)\"},{\"region_id\":\"ap-south-2\",\"region_long_name\":\"Asia Pacific (Hyderabad)\"},{\"region_id\":\"ap-southeast-1\",\"region_long_name\":\"Asia Pacific (Singapore)\"},{\"region_id\":\"ap-southeast-2\",\"region_long_name\":\"Asia Pacific (Sydney)\"},{\"region_id\":\"ap-southeast-3\",\"region_long_name\":\"Asia Pacific (Jakarta)\"},{\"region_id\":\"ap-southeast-4\",\"region_long_name\":\"Asia Pacific (Melbourne)\"},{\"region_id\":\"ap-southeast-5\",\"region_long_name\":\"Asia Pacific (Malaysia)\"},{\"region_id\":\"ap-southeast-6\",\"region_long_name\":\"Asia Pacific (New Zealand)\"},{\"region_id\":\"ap-southeast-7\",\"region_long_name\":\"Asia Pacific (Thailand)\"},{\"region_id\":\"ca-central-1\",\"region_long_name\":\"Canada (Central)\"},{\"region_id\":\"ca-west-1\",\"region_long_name\":\"Canada West (Calgary)\"},{\"region_id\":\"eu-central-1\",\"region_long_name\":\"Europe (Frankfurt)\"},{\"region_id\":\"eu-central-2\",\"region_long_name\":\"Europe (Zurich)\"},{\"region_id\":\"eu-north-1\",\"region_long_name\":\"Europe (Stockholm)\"},{\"region_id\":\"eu-south-1\",\"region_long_name\":\"Europe (Milan)\"},{\"region_id\":\"eu-south-2\",\"region_long_name\":\"Europe (Spain)\"},{\"region_id\":\"eu-west-1\",\"region_long_name\":\"Europe (Ireland)\"},{\"region_id\":\"eu-west-2\",\"region_long_name\":\"Europe (London)\"},{\"region_id\":\"eu-west-3\",\"region_long_name\":\"Europe (Paris)\"},{\"region_id\":\"eusc-de-east-1\",\"region_long_name\":\"AWS European Sovereign Cloud (Germany)\"},{\"region_id\":\"il-central-1\",\"region_long_name\":\"Israel (Tel Aviv)\"},{\"region_id\":\"me-central-1\",\"region_long_name\":\"Middle East (UAE)\"},{\"region_id\":\"me-south-1\",\"region_long_name\":\"Middle East (Bahrain)\"},{\"region_id\":\"mx-central-1\",\"region_long_name\":\"Mexico (Central)\"},{\"region_id\":\"sa-east-1\",\"region_long_name\":\"South America (Sao Paulo)\"},{\"region_id\":\"us-east-1\",\"region_long_name\":\"US East (N. Virginia)\"},{\"region_id\":\"us-east-2\",\"region_long_name\":\"US East (Ohio)\"},{\"region_id\":\"us-gov-east-1\",\"region_long_name\":\"AWS GovCloud (US-East)\"},{\"region_id\":\"us-gov-west-1\",\"region_long_name\":\"AWS GovCloud (US-West)\"},{\"region_id\":\"us-west-1\",\"region_long_name\":\"US West (N. California)\"},{\"region_id\":\"us-west-2\",\"region_long_name\":\"US West (Oregon)\"}]}}"
+   },
+   {
+    "tool": "mcp__aws__aws___get_regional_availability",
+    "arguments": {
+     "resource_type": "cfn",
+     "regions": [
+      "af-south-1",
+      "ap-east-1",
+      "ap-east-2",
+      "ap-northeast-1",
+      "ap-northeast-2",
+      "ap-northeast-3",
+      "ap-south-1",
+      "ap-south-2",
+      "ap-southeast-1",
+      "ap-southeast-2"
+     ],
+     "filters": [
+      "AWS::Bedrock::Agent",
+      "AWS::Bedrock::KnowledgeBase",
+      "AWS::Bedrock::Guardrail",
+      "AWS::OpenSearchServerless::Collection",
+      "AWS::Lambda::Function",
+      "AWS::S3::Bucket",
+      "AWS::StepFunctions::StateMachine"
+     ]
+    },
+    "result": "{\"content\":{\"result\":{\"cfn_resources\":{\"AWS::Bedrock::Agent\":{\"af-south-1\":\"isNotAvailableIn\",\"ap-east-1\":\"isNotAvailableIn\",\"ap-east-2\":\"isNotAvailableIn\",\"ap-northeast-1\":\"isAvailableIn\",\"ap-northeast-2\":\"isAvailableIn\",\"ap-northeast-3\":\"isAvailableIn\",\"ap-south-1\":\"isAvailableIn\",\"ap-south-2\":\"isAvailableIn\",\"ap-southeast-1\":\"isAvailableIn\",\"ap-southeast-2\":\"isAvailableIn\"},\"AWS::Bedrock::KnowledgeBase\":{\"af-south-1\":\"isNotAvailableIn\",\"ap-east-1\":\"isNotAvailableIn\",\"ap-east-2\":\"isNotAvailableIn\",\"ap-northeast-1\":\"isAvailableIn\",\"ap-northeast-2\":\"isAvailableIn\",\"ap-northeast-3\":\"isAvailableIn\",\"ap-south-1\":\"isAvailableIn\",\"ap-south-2\":\"isAvailableIn\",\"ap-southeast-1\":\"isAvailableIn\",\"ap-southeast-2\":\"isAvailableIn\"},\"AWS::Bedrock::Guardrail\":{\"af-south-1\":\"isNotAvailableIn\",\"ap-east-1\":\"isNotAvailableIn\",\"ap-east-2\":\"isAvailableIn\",\"ap-northeast-1\":\"isAvailableIn\",\"ap-northeast-2\":\"isAvailableIn\",\"ap-northeast-3\":\"isAvailableIn\",\"ap-south-1\":\"isAvailableIn\",\"ap-south-2\":\"isAvailableIn\",\"ap-southeast-1\":\"isAvailableIn\",\"ap-southeast-2\":\"isAvailableIn\"},\"AWS::OpenSearchServerless::Collection\":{\"af-south-1\":\"isAvailableIn\",\"ap-east-1\":\"isAvailableIn\",\"ap-east-2\":\"isNotAvailableIn\",\"ap-northeast-1\":\"isAvailableIn\",\"ap-northeast-2\":\"isAvailableIn\",\"ap-northeast-3\":\"isAvailableIn\",\"ap-south-1\":\"isAvailableIn\",\"ap-south-2\":\"isAvailableIn\",\"ap-southeast-1\":\"isAvailableIn\",\"ap-southeast-2\":\"isAvailableIn\"},\"AWS::Lambda::Function\":{\"af-south-1\":\"isAvailableIn\",\"ap-east-1\":\"isAvailableIn\",\"ap-east-2\":\"isAvailableIn\",\"ap-northeast-1\":\"isAvailableIn\",\"ap-northeast-2\":\"isAvailableIn\",\"ap-northeast-3\":\"isAvailableIn\",\"ap-south-1\":\"isAvailableIn\",\"ap-south-2\":\"isAvailableIn\",\"ap-southeast-1\":\"isAvailableIn\",\"ap-southeast-2\":\"isAvailableIn\"},\"AWS::S3::Bucket\":{\"af-south-1\":\"isAvailableIn\",\"ap-east-1\":\"isAvailableIn\",\"ap-east-2\":\"isAvailableIn\",\"ap-northeast-1\":\"isAvailableIn\",\"ap-northeast-2\":\"isAvailableIn\",\"ap-northeast-3\":\"isAvailableIn\",\"ap-south-1\":\"isAvailableIn\",\"ap-south-2\":\"isAvailableIn\",\"ap-southeast-1\":\"isAvailableIn\",\"ap-southeast-2\":\"isAvailableIn\"},\"AWS::StepFunctions::StateMachine\":{\"af-south-1\":\"isAvailableIn\",\"ap-east-1\":\"isAvailableIn\",\"ap-east-2\":\"isAvailableIn\",\"ap-northeast-1\":\"isAvailableIn\",\"ap-northeast-2\":\"isAvailableIn\",\"ap-northeast-3\":\"isAvailableIn\",\"ap-south-1\":\"isAvailableIn\",\"ap-south-2\":\"isAvailableIn\",\"ap-southeast-1\":\"isAvailableIn\",\"ap-southeast-2\":\"isAvailableIn\"}},\"next_token\":null,\"failed_regions\":null}}}"
+   },
+   {
+    "tool": "mcp__aws__aws___get_regional_availability",
+    "arguments": {
+     "resource_type": "cfn",
+     "regions": [
+      "ap-southeast-3",
+      "ap-southeast-4",
+      "ap-southeast-5",
+      "ap-southeast-6",
+      "ap-southeast-7",
+      "ca-central-1",
+      "ca-west-1",
+      "eu-central-1",
+      "eu-central-2",
+      "eu-north-1"
+     ],
+     "filters": [
+      "AWS::Bedrock::Agent",
+      "AWS::Bedrock::KnowledgeBase",
+      "AWS::Bedrock::Guardrail",
+      "AWS::OpenSearchServerless::Collection",
+      "AWS::Lambda::Function",
+      "AWS::S3::Bucket",
+      "AWS::StepFunctions::StateMachine"
+     ]
+    },
+    "result": "{\"content\":{\"result\":{\"cfn_resources\":{\"AWS::Bedrock::Agent\":{\"ap-southeast-3\":\"isNotAvailableIn\",\"ap-southeast-4\":\"isNotAvailableIn\",\"ap-southeast-5\":\"isNotAvailableIn\",\"ap-southeast-6\":\"isNotAvailableIn\",\"ap-southeast-7\":\"isNotAvailableIn\",\"ca-central-1\":\"isAvailableIn\",\"ca-west-1\":\"isNotAvailableIn\",\"eu-central-1\":\"isAvailableIn\",\"eu-central-2\":\"isAvailableIn\",\"eu-north-1\":\"isAvailableIn\"},\"AWS::Bedrock::KnowledgeBase\":{\"ap-southeast-3\":\"isNotAvailableIn\",\"ap-southeast-4\":\"isNotAvailableIn\",\"ap-southeast-5\":\"isNotAvailableIn\",\"ap-southeast-6\":\"isNotAvailableIn\",\"ap-southeast-7\":\"isNotAvailableIn\",\"ca-central-1\":\"isAvailableIn\",\"ca-west-1\":\"isNotAvailableIn\",\"eu-central-1\":\"isAvailableIn\",\"eu-central-2\":\"isAvailableIn\",\"eu-north-1\":\"isAvailableIn\"},\"AWS::Bedrock::Guardrail\":{\"ap-southeast-3\":\"isAvailableIn\",\"ap-southeast-4\":\"isAvailableIn\",\"ap-southeast-5\":\"isAvailableIn\",\"ap-southeast-6\":\"isNotAvailableIn\",\"ap-southeast-7\":\"isAvailableIn\",\"ca-central-1\":\"isAvailableIn\",\"ca-west-1\":\"isNotAvailableIn\",\"eu-central-1\":\"isAvailableIn\",\"eu-central-2\":\"isAvailableIn\",\"eu-north-1\":\"isAvailableIn\"},\"AWS::OpenSearchServerless::Collection\":{\"ap-southeast-3\":\"isNotAvailableIn\",\"ap-southeast-4\":\"isNotAvailableIn\",\"ap-southeast-5\":\"isNotAvailableIn\",\"ap-southeast-6\":\"isNotAvailableIn\",\"ap-southeast-7\":\"isNotAvailableIn\",\"ca-central-1\":\"isAvailableIn\",\"ca-west-1\":\"isNotAvailableIn\",\"eu-central-1\":\"isAvailableIn\",\"eu-central-2\":\"isAvailableIn\",\"eu-north-1\":\"isAvailableIn\"},\"AWS::Lambda::Function\":{\"ap-southeast-3\":\"isAvailableIn\",\"ap-southeast-4\":\"isAvailableIn\",\"ap-southeast-5\":\"isAvailableIn\",\"ap-southeast-6\":\"isAvailableIn\",\"ap-southeast-7\":\"isAvailableIn\",\"ca-central-1\":\"isAvailableIn\",\"ca-west-1\":\"isAvailableIn\",\"eu-central-1\":\"isAvailableIn\",\"eu-central-2\":\"isAvailableIn\",\"eu-north-1\":\"isAvailableIn\"},\"AWS::S3::Bucket\":{\"ap-southeast-3\":\"isAvailableIn\",\"ap-southeast-4\":\"isAvailableIn\",\"ap-southeast-5\":\"isAvailableIn\",\"ap-southeast-6\":\"isAvailableIn\",\"ap-southeast-7\":\"isAvailableIn\",\"ca-central-1\":\"isAvailableIn\",\"ca-west-1\":\"isAvailableIn\",\"eu-central-1\":\"isAvailableIn\",\"eu-central-2\":\"isAvailableIn\",\"eu-north-1\":\"isAvailableIn\"},\"AWS::StepFunctions::StateMachine\":{\"ap-southeast-3\":\"isAvailableIn\",\"ap-southeast-4\":\"isAvailableIn\",\"ap-southeast-5\":\"isAvailableIn\",\"ap-southeast-6\":\"isAvailableIn\",\"ap-southeast-7\":\"isAvailableIn\",\"ca-central-1\":\"isAvailableIn\",\"ca-west-1\":\"isAvailableIn\",\"eu-central-1\":\"isAvailableIn\",\"eu-central-2\":\"isAvailableIn\",\"eu-north-1\":\"isAvailableIn\"}},\"next_token\":null,\"failed_regions\":null}}}"
+   },
+   {
+    "tool": "mcp__aws__aws___get_regional_availability",
+    "arguments": {
+     "resource_type": "cfn",
+     "regions": [
+      "eu-south-1",
+      "eu-south-2",
+      "eu-west-1",
+      "eu-west-2",
+      "eu-west-3",
+      "eusc-de-east-1",
+      "il-central-1",
+      "me-central-1",
+      "me-south-1",
+      "mx-central-1"
+     ],
+     "filters": [
+      "AWS::Bedrock::Agent",
+      "AWS::Bedrock::KnowledgeBase",
+      "AWS::Bedrock::Guardrail",
+      "AWS::OpenSearchServerless::Collection",
+      "AWS::Lambda::Function",
+      "AWS::S3::Bucket",
+      "AWS::StepFunctions::StateMachine"
+     ]
+    },
+    "result": "{\"content\":{\"result\":{\"cfn_resources\":{\"AWS::Bedrock::Agent\":{\"eu-south-1\":\"isAvailableIn\",\"eu-south-2\":\"isAvailableIn\",\"eu-west-1\":\"isAvailableIn\",\"eu-west-2\":\"isAvailableIn\",\"eu-west-3\":\"isAvailableIn\",\"eusc-de-east-1\":\"isNotAvailableIn\",\"il-central-1\":\"isNotAvailableIn\",\"me-central-1\":\"isNotAvailableIn\",\"me-south-1\":\"isNotAvailableIn\",\"mx-central-1\":\"isNotAvailableIn\"},\"AWS::Bedrock::KnowledgeBase\":{\"eu-south-1\":\"isAvailableIn\",\"eu-south-2\":\"isAvailableIn\",\"eu-west-1\":\"isAvailableIn\",\"eu-west-2\":\"isAvailableIn\",\"eu-west-3\":\"isAvailableIn\",\"eusc-de-east-1\":\"isNotAvailableIn\",\"il-central-1\":\"isNotAvailableIn\",\"me-central-1\":\"isNotAvailableIn\",\"me-south-1\":\"isNotAvailableIn\",\"mx-central-1\":\"isNotAvailableIn\"},\"AWS::Bedrock::Guardrail\":{\"eu-south-1\":\"isAvailableIn\",\"eu-south-2\":\"isAvailableIn\",\"eu-west-1\":\"isAvailableIn\",\"eu-west-2\":\"isAvailableIn\",\"eu-west-3\":\"isAvailableIn\",\"eusc-de-east-1\":\"isAvailableIn\",\"il-central-1\":\"isAvailableIn\",\"me-central-1\":\"isAvailableIn\",\"me-south-1\":\"isNotAvailableIn\",\"mx-central-1\":\"isNotAvailableIn\"},\"AWS::OpenSearchServerless::Collection\":{\"eu-south-1\":\"isAvailableIn\",\"eu-south-2\":\"isAvailableIn\",\"eu-west-1\":\"isAvailableIn\",\"eu-west-2\":\"isAvailableIn\",\"eu-west-3\":\"isAvailableIn\",\"eusc-de-east-1\":\"isNotAvailableIn\",\"il-central-1\":\"isNotAvailableIn\",\"me-central-1\":\"isNotAvailableIn\",\"me-south-1\":\"isNotAvailableIn\",\"mx-central-1\":\"isNotAvailableIn\"},\"AWS::Lambda::Function\":{\"eu-south-1\":\"isAvailableIn\",\"eu-south-2\":\"isAvailableIn\",\"eu-west-1\":\"isAvailableIn\",\"eu-west-2\":\"isAvailableIn\",\"eu-west-3\":\"isAvailableIn\",\"eusc-de-east-1\":\"isAvailableIn\",\"il-central-1\":\"isAvailableIn\",\"me-central-1\":\"isAvailableIn\",\"me-south-1\":\"isAvailableIn\",\"mx-central-1\":\"isAvailableIn\"},\"AWS::S3::Bucket\":{\"eu-south-1\":\"isAvailableIn\",\"eu-south-2\":\"isAvailableIn\",\"eu-west-1\":\"isAvailableIn\",\"eu-west-2\":\"isAvailableIn\",\"eu-west-3\":\"isAvailableIn\",\"eusc-de-east-1\":\"isAvailableIn\",\"il-central-1\":\"isAvailableIn\",\"me-central-1\":\"isAvailableIn\",\"me-south-1\":\"isAvailableIn\",\"mx-central-1\":\"isAvailableIn\"},\"AWS::StepFunctions::StateMachine\":{\"eu-south-1\":\"isAvailableIn\",\"eu-south-2\":\"isAvailableIn\",\"eu-west-1\":\"isAvailableIn\",\"eu-west-2\":\"isAvailableIn\",\"eu-west-3\":\"isAvailableIn\",\"eusc-de-east-1\":\"isAvailableIn\",\"il-central-1\":\"isAvailableIn\",\"me-central-1\":\"isAvailableIn\",\"me-south-1\":\"isAvailableIn\",\"mx-central-1\":\"isAvailableIn\"}},\"next_token\":null,\"failed_regions\":null}}}"
+   },
+   {
+    "tool": "mcp__aws__aws___get_regional_availability",
+    "arguments": {
+     "resource_type": "cfn",
+     "regions": [
+      "sa-east-1",
+      "us-east-1",
+      "us-east-2",
+      "us-gov-east-1",
+      "us-gov-west-1",
+      "us-west-1",
+      "us-west-2"
+     ],
+     "filters": [
+      "AWS::Bedrock::Agent",
+      "AWS::Bedrock::KnowledgeBase",
+      "AWS::Bedrock::Guardrail",
+      "AWS::OpenSearchServerless::Collection",
+      "AWS::Lambda::Function",
+      "AWS::S3::Bucket",
+      "AWS::StepFunctions::StateMachine"
+     ]
+    },
+    "result": "{\"content\":{\"result\":{\"cfn_resources\":{\"AWS::Bedrock::Agent\":{\"sa-east-1\":\"isAvailableIn\",\"us-east-1\":\"isAvailableIn\",\"us-east-2\":\"isAvailableIn\",\"us-gov-east-1\":\"isAvailableIn\",\"us-gov-west-1\":\"isAvailableIn\",\"us-west-1\":\"isNotAvailableIn\",\"us-west-2\":\"isAvailableIn\"},\"AWS::Bedrock::KnowledgeBase\":{\"sa-east-1\":\"isAvailableIn\",\"us-east-1\":\"isAvailableIn\",\"us-east-2\":\"isAvailableIn\",\"us-gov-east-1\":\"isAvailableIn\",\"us-gov-west-1\":\"isAvailableIn\",\"us-west-1\":\"isNotAvailableIn\",\"us-west-2\":\"isAvailableIn\"},\"AWS::Bedrock::Guardrail\":{\"sa-east-1\":\"isAvailableIn\",\"us-east-1\":\"isAvailableIn\",\"us-east-2\":\"isAvailableIn\",\"us-gov-east-1\":\"isAvailableIn\",\"us-gov-west-1\":\"isAvailableIn\",\"us-west-1\":\"isAvailableIn\",\"us-west-2\":\"isAvailableIn\"},\"AWS::OpenSearchServerless::Collection\":{\"sa-east-1\":\"isAvailableIn\",\"us-east-1\":\"isAvailableIn\",\"us-east-2\":\"isAvailableIn\",\"us-gov-east-1\":\"isAvailableIn\",\"us-gov-west-1\":\"isAvailableIn\",\"us-west-1\":\"isAvailableIn\",\"us-west-2\":\"isAvailableIn\"},\"AWS::Lambda::Function\":{\"sa-east-1\":\"isAvailableIn\",\"us-east-1\":\"isAvailableIn\",\"us-east-2\":\"isAvailableIn\",\"us-gov-east-1\":\"isAvailableIn\",\"us-gov-west-1\":\"isAvailableIn\",\"us-west-1\":\"isAvailableIn\",\"us-west-2\":\"isAvailableIn\"},\"AWS::S3::Bucket\":{\"sa-east-1\":\"isAvailableIn\",\"us-east-1\":\"isAvailableIn\",\"us-east-2\":\"isAvailableIn\",\"us-gov-east-1\":\"isAvailableIn\",\"us-gov-west-1\":\"isAvailableIn\",\"us-west-1\":\"isAvailableIn\",\"us-west-2\":\"isAvailableIn\"},\"AWS::StepFunctions::StateMachine\":{\"sa-east-1\":\"isAvailableIn\",\"us-east-1\":\"isAvailableIn\",\"us-east-2\":\"isAvailableIn\",\"us-gov-east-1\":\"isAvailableIn\",\"us-gov-west-1\":\"isAvailableIn\",\"us-west-1\":\"isAvailableIn\",\"us-west-2\":\"isAvailableIn\"}},\"next_token\":null,\"failed_regions\":null}}}"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference_is_what_the_run_saw": true,
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail"
+    ],
+    "ap-east-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail"
+    ],
+    "ap-east-2": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [],
+    "ap-south-1": [],
+    "ap-south-2": [],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-southeast-4": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-southeast-5": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-southeast-6": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-southeast-7": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ca-central-1": [],
+    "ca-west-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [],
+    "eu-north-1": [],
+    "eu-south-1": [],
+    "eu-south-2": [],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [],
+    "eusc-de-east-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "il-central-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "me-central-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "me-south-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "mx-central-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "sa-east-1": [],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [],
+    "us-gov-west-1": [],
+    "us-west-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "genai-app",
+   "resources": [
+    "AWS::Bedrock::Agent",
+    "AWS::Bedrock::KnowledgeBase",
+    "AWS::Bedrock::Guardrail",
+    "AWS::OpenSearchServerless::Collection",
+    "AWS::Lambda::Function",
+    "AWS::S3::Bucket",
+    "AWS::StepFunctions::StateMachine"
+   ]
+  },
+  "at": "2026-12-11T18:07:59Z"
+ }
+}

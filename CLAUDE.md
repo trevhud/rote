@@ -1223,6 +1223,21 @@ second-opinion schema (7 and 3 fields today). A list of names belongs in
 `_WIRE_TEXT`. The same limit applies to any other schema sent on the api
 lane; this is the only one near it.
 
+### A rate-limited generation call waits; a bad answer is asked again at once
+
+The parallel path asked a failed call again immediately (`CALL_ATTEMPTS`).
+That is right for a dead CLI call or a bad answer and wrong for a 429: two
+cloud compiles started together shared one AI gateway, every interface call
+of one was refused twice within a second, and that compile died. A driver
+now marks a failure a wait can cure (`DriverError.transient`, set by the api
+driver from the SDK's status code or a dropped connection, never from the
+message's words), and `generate._call` waits `TRANSIENT_WAITS_S` (5, 15, 30
+seconds, each stretched by up to half at random) before the same call goes
+out again. A wait does not spend one of the call's two tries, and it is
+taken outside the parallel limit, so a waiting call holds no slot. It is
+still a retry on the same lane and model, never a switch. The claude driver
+does not set the flag: `claude -p` retries its own rate limits.
+
 ### A TypeScript runtime gets a port of each code step, held to the Python
 
 The compile writes and tests every `pure_function` in Python, and cloudflare,

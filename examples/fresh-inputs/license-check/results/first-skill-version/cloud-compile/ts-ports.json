@@ -1,0 +1,14 @@
+[
+  {
+    "node": "decide_verdicts",
+    "status": "checked",
+    "cases": 9,
+    "reason": ""
+  },
+  {
+    "node": "write_report",
+    "status": "checked",
+    "cases": 4,
+    "reason": ""
+  }
+]

@@ -1,0 +1,168 @@
+version: 0.1.0
+description: Check a shortlist of Hugging Face models against the company's model
+  license policy. Looks up each model's license and whether it is gated, and returns
+  a verdict for each one.
+name: license-check
+source_skill: ..
+input:
+  type: LicenseCheckInput
+  input_schema:
+    type: object
+    properties:
+      models:
+        type: array
+        items:
+          type: string
+    required:
+    - models
+edges:
+- from: lookup_models
+  to: decide_verdicts
+- from: decide_verdicts
+  to: write_report
+entry_nodes:
+- lookup_models
+exit_nodes:
+- write_report
+nodes:
+- description: Calls hub_repo_details on the huggingface MCP server once for all input
+    model ids and returns the markdown text with one section per model.
+  output: dict
+  output_schema:
+    type: string
+    description: 'Markdown text, inferred from the skill: one section per model, each
+      starting with a ''# owner/name'' heading, with License, Status and Error lines'
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: &id002
+          models:
+            type: array
+            items: &id001
+              type: string
+        required: &id003
+        - models
+      arg_repo_ids:
+        type: array
+        items: *id001
+  id: lookup_models
+  kind: external_call
+  inputs:
+    request: pipeline.input
+    arg_repo_ids: pipeline.input.models
+  mandatory: true
+  impl: extracted/lookup_models.py:lookup_models
+  mcp:
+    server: huggingface
+    tool: hub_repo_details
+    args:
+      repo_ids: arg_repo_ids
+      repo_type:
+        literal: model
+  retry:
+    max: 3
+    backoff: exponential
+  source:
+    section: 1. Look the models up
+- description: Parses the lookup text into one record per model and decides each model's
+    verdict (approved, legal-review, blocked or not-found) by the first matching rule.
+  output:
+    verdicts: list
+  output_schema:
+    type: object
+    properties: &id004
+      verdicts:
+        type: array
+        items:
+          type: object
+          properties:
+            model_id:
+              type: string
+              description: The model id in owner/name form
+            license:
+              type: string
+              description: License id read from the section, or none when it has no
+                license or was not found
+            gated:
+              type: string
+              enum:
+              - 'yes'
+              - 'no'
+              description: yes when the section has the Gated status line, else no
+            verdict:
+              type: string
+              enum:
+              - approved
+              - legal-review
+              - blocked
+              - not-found
+              description: Verdict from the first matching rule
+            row:
+              type: object
+              properties: {}
+              description: The model's record whole, as this step read it from the
+                lookup
+          required:
+          - model_id
+          - license
+          - gated
+          - verdict
+          - row
+        description: One entry per model, in the order the input gave them
+    required: &id005
+    - verdicts
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id002
+        required: *id003
+      lookup_models: {}
+  id: decide_verdicts
+  kind: pure_function
+  inputs:
+    request: pipeline.input
+    lookup_models: lookup_models.output
+  mandatory: true
+  constants:
+    approved_licenses: apache-2.0`, `mit`, `bsd-2-clause`, `bsd-3-clause`, `cc0-1.0`,
+      `cc-by-4.0
+    nc_marker: -nc
+  impl: extracted/decide_verdicts.py:decide_verdicts
+  source:
+    section: 2. Decide each model's verdict
+- description: 'Builds the markdown report: a table with one row per model in input
+    order (id, license, gated, verdict) followed by one line of verdict totals.'
+  output:
+    report: str
+  output_schema:
+    type: object
+    properties:
+      report:
+        type: string
+        description: Markdown document with the model table and the totals line
+    required:
+    - report
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id002
+        required: *id003
+      decide_verdicts:
+        type: object
+        properties: *id004
+        required: *id005
+  id: write_report
+  kind: pure_function
+  inputs:
+    request: pipeline.input
+    decide_verdicts: decide_verdicts.output
+  mandatory: true
+  impl: extracted/write_report.py:write_report
+  source:
+    section: 3. Write the report
