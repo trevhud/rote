@@ -163,13 +163,13 @@ class InngestAdapterConfig:
     anthropic_default_model: str = DEFAULT_ANTHROPIC_MODEL
     openai_default_model: str = DEFAULT_OPENAI_MODEL
     external_backend: Literal["mcp", "api"] = "mcp"
+    """"mcp" (default): external_call nodes with an ``mcp:`` binding emit a
+    working, authenticated MCP call through the emitted ``_roteMcp``
+    helper. "api": every external_call emits the direct-vendor-SDK stub."""
     extracted_source_dir: Path | None = None
     """Directory of the pipeline.yaml being emitted. A TypeScript
     implementation found there (``extracted/<node id>.ts``, a compile's
     port or a person's own) is emitted in place of the stub."""
-    """"mcp" (default): external_call nodes with an ``mcp:`` binding emit a
-    working, authenticated MCP call through the emitted ``_roteMcp``
-    helper. "api": every external_call emits the direct-vendor-SDK stub."""
     #: Default port for the emitted Node serve entrypoint (overridable
     #: at runtime via the PORT environment variable).
     serve_port: int = 3000

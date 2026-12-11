@@ -4660,8 +4660,9 @@ def ts_impl_source(source_dir: Path | None, node: Node) -> str | None:
     ``<source_dir>/extracted/<node id>.ts`` is emitted verbatim in place of a
     stub, as the Python runtimes emit ``extracted/<module>.py``. A port the
     compile wrote names the Python module it came from by hash and is used
-    only while that module still has it: a port of code that has since
-    changed would run the old rule under the new pipeline. A file with no
+    only while the node still points at that module and it still has that
+    hash: a port of code that has since changed would run the old rule under
+    the new pipeline. A file with no
     such line is a person's own and is used as it is.
     """
     if source_dir is None:
@@ -4669,11 +4670,20 @@ def ts_impl_source(source_dir: Path | None, node: Node) -> str | None:
     file = source_dir / "extracted" / f"{node.id}.ts"
     if not file.is_file():
         return None
-    text = file.read_text(encoding="utf-8")
+    try:
+        text = file.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None
     origin = ported_from(text)
     if origin is None:
         return text
-    python = source_dir / origin[0]
-    if not python.is_file():
+    # The module is the node's own, never a path the file's first line names.
+    impl = (node.impl or "").partition(":")[0]
+    python = source_dir / impl
+    if not impl or origin[0] != impl or not python.is_file():
         return None
-    return text if source_digest(python.read_text(encoding="utf-8")) == origin[1] else None
+    try:
+        current = python.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None
+    return text if source_digest(current) == origin[1] else None

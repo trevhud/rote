@@ -1213,17 +1213,28 @@ class Compiler:
         except tiebreak.TieBreakUnavailable as e:
             self._emit("warning", f"typescript: code steps not ported, they stay stubs: {e}")
             return []
-        run = ts_port.port_pure_functions(
-            pipeline,
-            root,
-            lane,
-            trust_skill=self.trust_skill,
-            run_tests=self.run_generated_tests,
-            sdk_client=structure._client(lane),
-            log=lambda line: self._emit("log", line),
-        )
+        try:
+            run = ts_port.port_pure_functions(
+                pipeline,
+                root,
+                lane,
+                trust_skill=self.trust_skill,
+                run_tests=self.run_generated_tests,
+                sdk_client=structure._client(lane),
+                log=lambda line: self._emit("log", line),
+            )
+        except Exception as e:  # noqa: BLE001 (the compile is paid for; ports are extra)
+            self._emit(
+                "warning",
+                f"typescript: porting stopped, code steps stay stubs: {type(e).__name__}: {e}",
+            )
+            return []
+        rows = [{"model": m, **u} for m, u in run.usage]
+        if rows:
+            spent = tiebreak.spent_summary(rows)
+            self._emit("log", f"typescript: {len(rows)} port call(s) on {lane.label} ({spent})")
         if s1_plan is not None and s1_plan.structure is not None:
-            s1_plan.structure.usage += [{"model": m, **u} for m, u in run.usage]
+            s1_plan.structure.usage += rows
             system1.record_structure(work_dir, s1_plan)
         return run.ports
 

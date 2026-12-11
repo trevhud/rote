@@ -81,7 +81,8 @@ The file must hold exactly this export, and may hold helper functions:
 
 `input` is one object. Its keys are the Python function's keyword arguments:
 {keys}
-A key the caller left out is absent, where the Python parameter has a default.
+
+A key the caller left out takes the Python parameter's own default.
 
 Rules:
 - No imports and no require: the file runs in a Cloudflare Worker and in
@@ -235,36 +236,37 @@ def record_calls(
     written = run.files.get("rote-calls.json")
     if not written:
         return {}, "the test run recorded nothing"
+    # The tests wrote this file, so its shape is checked, never assumed.
+    try:
+        records = json.loads(written)
+    except ValueError:
+        return {}, "the test run's record is not JSON"
     calls: dict[str, list[dict[str, Any]]] = {}
-    for record in json.loads(written):
-        calls.setdefault(record["target"], []).append(record)
+    for record in records if isinstance(records, list) else []:
+        if (
+            isinstance(record, dict)
+            and isinstance(record.get("target"), str)
+            and isinstance(record.get("input"), dict)
+            and (("output" in record) != isinstance(record.get("error"), str))
+        ):
+            calls.setdefault(record["target"], []).append(record)
     return calls, ""
 
 
 # ── running the port ──────────────────────────────────────────────────────
 
-#: Runs each case through the port and writes how it compared. Objects are
-#: compared with their keys sorted (key order carries no meaning in JSON),
-#: arrays in order. A port that fails to load fails every one of its cases.
+#: Runs each input through the port and writes what came back. It is never
+#: given the expected results: the port shares this process, so a comparison
+#: made here could be forged (a port that replaces ``JSON.stringify``, or
+#: writes the report itself). :func:`differences` compares, in rote's process.
 HARNESS = r"""
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const [, , planPath, outPath] = process.argv;
 const plan = JSON.parse(readFileSync(planPath, "utf8"));
-const canon = (v) =>
-  Array.isArray(v)
-    ? v.map(canon)
-    : v && typeof v === "object"
-      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])]))
-      : v;
-const show = (v) => {
-  const text = JSON.stringify(v);
-  return text === undefined ? "undefined" : text;
-};
 const report = {};
 for (const port of plan) {
-  const results = [];
   let fn;
   try {
     fn = (await import(pathToFileURL(port.file).href))[port.name];
@@ -273,20 +275,14 @@ for (const port of plan) {
     report[port.node] = { load_error: String(e && e.message ? e.message : e).slice(0, 2000) };
     continue;
   }
-  for (const c of port.cases) {
-    let got, threw = null;
+  const results = [];
+  for (const input of port.inputs) {
     try {
-      got = await fn(structuredClone(c.input));
+      const got = await fn(structuredClone(input));
+      const text = JSON.stringify(got);
+      results.push(text === undefined ? { undefined: true } : { got: text });
     } catch (e) {
-      threw = String(e && e.message ? e.message : e).slice(0, 500);
-    }
-    if ("error" in c) {
-      results.push(threw === null ? { ok: false, got: show(got) } : { ok: true });
-    } else if (threw !== null) {
-      results.push({ ok: false, threw });
-    } else {
-      const same = show(canon(got)) === show(canon(c.output));
-      results.push(same ? { ok: true } : { ok: false, got: show(got) });
+      results.push({ threw: String(e && e.message ? e.message : e).slice(0, 500) });
     }
   }
   report[port.node] = { results };
@@ -328,7 +324,8 @@ def run_ports(
         for node_id, (name, typescript, cases) in ports.items():
             file = scratch / f"{node_id}.ts"
             file.write_text(typescript, encoding="utf-8")
-            plan.append({"node": node_id, "name": name, "file": str(file), "cases": cases})
+            inputs = [c["input"] for c in cases]
+            plan.append({"node": node_id, "name": name, "file": str(file), "inputs": inputs})
         harness = scratch / "rote-ts-check.mjs"
         harness.write_text(HARNESS, encoding="utf-8")
         (scratch / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
@@ -351,28 +348,67 @@ def run_ports(
     if run.unconfined_reason is not None:
         return {}, f"no OS sandbox to run it in ({run.unconfined_reason})"
     if run.timed_out:
-        return {}, "running the port did not finish"
-    written = run.files.get("report.json")
-    if not written:
+        return {node_id: {"load_error": "it did not finish"} for node_id in ports}, ""
+    try:
+        report = json.loads(run.files.get("report.json") or "")
+    except ValueError:
+        report = None
+    if not isinstance(report, dict):
         detail = (run.stderr or run.stdout).strip()[-300:]
-        return {}, f"node exited {run.returncode} before reporting: {detail}"
-    report: dict[str, dict[str, Any]] = json.loads(written)
+        crashed = {"load_error": f"node exited {run.returncode} with no report: {detail}"}
+        return {node_id: dict(crashed) for node_id in ports}, ""
     return report, ""
 
 
-def differences(cases: list[dict[str, Any]], verdict: dict[str, Any]) -> list[str]:
-    """Each case the port got wrong, as text for a repair and the report."""
+def same_json(a: Any, b: Any) -> bool:
+    """Whether two JSON values are equal: 1 and 1.0 are, True and 1 are not."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same_json(x, y) for x, y in zip(a, b, strict=True))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same_json(v, b[k]) for k, v in a.items())
+    return type(a) is type(b) and a == b
+
+
+def differences(cases: list[dict[str, Any]], verdict: Any) -> list[str]:
+    """Each case the port got wrong, as text for a repair and the report.
+
+    ``verdict`` is what the port's process wrote, so nothing in it is trusted:
+    any shape but one result per case counts as every case wrong."""
+    if not isinstance(verdict, dict):
+        return ["it wrote no result"]
     if "load_error" in verdict:
-        return [f"the file does not load: {verdict['load_error']}"]
+        return [f"the file does not run: {str(verdict['load_error'])[:2000]}"]
+    results = verdict.get("results")
+    if not isinstance(results, list) or len(results) != len(cases):
+        return ["it did not report one result per call"]
     found = []
-    for case, result in zip(cases, verdict.get("results") or [], strict=False):
-        if result.get("ok"):
-            continue
+    for case, result in zip(cases, results, strict=True):
+        got = "nothing readable"
+        if isinstance(result, dict) and isinstance(result.get("threw"), str):
+            if "error" in case:
+                continue
+            got = f"threw {result['threw']}"
+        elif isinstance(result, dict) and result.get("undefined") is True:
+            got = "undefined"
+        elif isinstance(result, dict) and isinstance(result.get("got"), str):
+            got = _clip(result["got"])
+            try:
+                value = json.loads(result["got"])
+            except ValueError:
+                value = _MISSING
+            if "error" not in case and value is not _MISSING and same_json(value, case["output"]):
+                continue
         given = _clip(json.dumps(case["input"]))
         want = f"raises {case['error']}" if "error" in case else _clip(json.dumps(case["output"]))
-        got = f"threw {result['threw']}" if "threw" in result else _clip(str(result.get("got")))
         found.append(f"input {given}\n  Python: {want}\n  yours:  {got}")
     return found
+
+
+_MISSING = object()
 
 
 def _clip(text: str) -> str:
@@ -456,9 +492,29 @@ def port_pure_functions(
     if run_tests:
         program, unchecked = node_program()
         if program is not None:
+            # With nothing to run, a report says node itself starts in the
+            # sandbox. After that, a port that leaves no report is the port's
+            # own failure (it hung, or ended the process), not the machine's.
+            started, unchecked = run_ports(root, {}, program, trust_skill=trust_skill)
+            if not unchecked and started != {}:
+                unchecked = "node does not start inside the sandbox"
+            if unchecked:
+                program = None
+        if program is not None:
             calls, unchecked = record_calls(root, wanted, trust_skill=trust_skill)
 
     def one(target_: tuple[str, str, str, str]) -> tuple[Port, list[tuple[str, dict[str, Any]]]]:
+        try:
+            return attempt(target_)
+        except Exception as e:  # noqa: BLE001 (a port must never cost the compile)
+            (root / "extracted" / f"{target_[0]}.ts").unlink(missing_ok=True)
+            failed = Port(target_[0], "failed", reason=f"{type(e).__name__}: {str(e)[:200]}")
+            log("typescript: " + failed.line())
+            return failed, []
+
+    def attempt(
+        target_: tuple[str, str, str, str],
+    ) -> tuple[Port, list[tuple[str, dict[str, Any]]]]:
         node_id, path, symbol, source = target_
         usage: list[tuple[str, dict[str, Any]]] = []
         name = _to_camel_case(node_id)
@@ -502,7 +558,7 @@ def port_pure_functions(
             if why:
                 outcome = Port(node_id, "unchecked", reason=why)
                 break
-            wrong = differences(cases, report.get(node_id) or {"load_error": "it never ran"})
+            wrong = differences(cases, report.get(node_id))
             if not wrong:
                 outcome = Port(node_id, "checked", cases=len(cases))
                 break
@@ -517,6 +573,7 @@ def port_pure_functions(
         if outcome.status == "failed":
             file.unlink(missing_ok=True)
         else:
+            file.parent.mkdir(parents=True, exist_ok=True)
             header = PORT_HEADER.format(impl=path, digest=source_digest(source))
             file.write_text(f"{header}\n{typescript.rstrip()}\n", encoding="utf-8")
         log("typescript: " + outcome.line())

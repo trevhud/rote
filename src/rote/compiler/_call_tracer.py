@@ -9,8 +9,10 @@ symbol], ...]``). Each is wrapped before the tests import it, and every call
 whose arguments and result are plain JSON is written to ``rote-calls.json``
 as ``{"target": "module:symbol", "input": {...}, "output": ...}``, or
 ``"error": <exception type>`` when the call raised. The input is the keyword
-form of the call with the function's defaults applied, copied before the
-call, so a function that changes its argument is still recorded as called.
+form of the call as it was made, copied before the call, so a function that
+changes its argument is still recorded as called. A default is not filled in:
+a pipeline leaves an optional input out, and a port must apply the default
+itself to match.
 """
 
 from __future__ import annotations
@@ -34,7 +36,7 @@ COUNTS: dict[str, int] = {}
 
 
 def _json(value: Any) -> Any:
-    """``value`` as a JSON round trip, or raise: no NaN, no non-string keys."""
+    """``value`` as a JSON round trip, or raise (NaN, or a value JSON cannot hold)."""
     text = json.dumps(value, allow_nan=False)
     if len(text) > MAX_CASE_BYTES:
         raise ValueError("too large to record")
@@ -43,7 +45,6 @@ def _json(value: Any) -> Any:
 
 def _keywords(signature: inspect.Signature, args: tuple[Any, ...], kwargs: dict[str, Any]) -> Any:
     bound = signature.bind(*args, **kwargs)
-    bound.apply_defaults()
     payload: dict[str, Any] = {}
     for name, value in bound.arguments.items():
         kind = signature.parameters[name].kind

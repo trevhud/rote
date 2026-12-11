@@ -1220,6 +1220,18 @@ after the final verification when `emit_target.runtime` is a TypeScript one:
   the same arguments under node (`HARNESS`, a string so no packaging rule
   can drop it) and must match: objects with keys sorted, arrays in order, a
   throw where the Python raised.
+- **The comparison is made in rote's process, never node's.** The harness is
+  given the inputs only and writes back what the port returned. The port
+  shares that process, so a harness that compared could be forged (a port
+  that replaces `JSON.stringify`, or writes the report itself). Both files
+  untrusted code writes (`rote-calls.json`, `report.json`) are read by shape:
+  anything but one right result per call is a difference, and junk never
+  raises. The whole step is wrapped, because it runs before the paid work
+  leaves its temp dir.
+- **A port that hangs or ends the process is a failed port.** An empty run
+  first proves node starts in the sandbox; after that a missing report is
+  the port's doing. Recorded calls carry no filled-in defaults, because a
+  pipeline leaves an optional input out and the port must default it too.
 - **Node runs confined, as one allowed file** (`run_confined(program=)`,
   `sandbox.with_programs`): generated TypeScript is untrusted like the
   generated tests. Never allow node's directory: under nvm that is in the home.
@@ -1229,8 +1241,8 @@ after the final verification when `emit_target.runtime` is a TypeScript one:
   test run is.
 - **The file is `extracted/<node id>.ts` beside pipeline.yaml**, and the three
   adapters emit it through one reader (`_ts_common.ts_impl_source`). Its first
-  line names the Python module by sha256, and a port whose module has since
-  changed is ignored, so an edited rule never runs as its old port. A file
+  line names the Python module by sha256. A port is ignored once that module
+  changes or the node points at another module, so an edited rule never runs as its old port. A file
   with no such line is a person's own and is used as it is.
 - **The port's signature is `(input: Record<string, any>): Promise<any>`** on
   purpose. Every call site asserts each value to the impl's declared type for

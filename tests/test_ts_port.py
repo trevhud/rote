@@ -110,10 +110,11 @@ def test_the_tests_calls_are_recorded_in_keyword_form(root: Path) -> None:
     calls, why = ts_port.record_calls(root, [("extracted.tally", "tally")], trust_skill=True)
     assert why == ""
     assert calls["extracted.tally:tally"] == [
-        # The default is applied: the pipeline always passes the constant.
+        # As called, with no default filled in: a pipeline leaves an optional
+        # input out too, and the port must apply the default itself.
         {
             "target": "extracted.tally:tally",
-            "input": {"items": [1, 2, 3], "floor": 2},
+            "input": {"items": [1, 2, 3]},
             "output": {"kept": [2, 3], "count": 2},
         },
         # A positional argument is recorded under its name.
@@ -124,7 +125,7 @@ def test_the_tests_calls_are_recorded_in_keyword_form(root: Path) -> None:
         },
         {
             "target": "extracted.tally:tally",
-            "input": {"items": "x", "floor": 2},
+            "input": {"items": "x"},
             "error": "ValueError",
         },
     ]
@@ -191,6 +192,10 @@ def test_an_adapter_emits_the_port_only_while_the_python_is_the_one_it_was_porte
         get_adapter(runtime, extracted_source_dir=root).emit(pipeline, out)
         emitted = (out / "src" / "extracted" / "tallied.ts").read_text(encoding="utf-8")
         assert emitted == f"{ported}\n{GOOD}" and "[rote stub]" not in emitted
+    # The node points at another module now: this port is of a different step.
+    moved = PIPELINE | {"nodes": [PIPELINE["nodes"][0] | {"impl": "extracted/other.py:tally"}]}
+    (root / "extracted" / "other.py").write_text(PYTHON, encoding="utf-8")
+    assert ts_impl_source(root, Pipeline.model_validate(moved).node_by_id("tallied")) is None
     # The Python changed: a port of the old rule must not run under the new one.
     (root / "extracted" / "tally.py").write_text(PYTHON.replace(">=", ">"), encoding="utf-8")
     assert ts_impl_source(root, node) is None
@@ -200,6 +205,63 @@ def test_an_adapter_emits_the_port_only_while_the_python_is_the_one_it_was_porte
     # A file with no port line is a person's own, and is used as it is.
     (root / "extracted" / "tallied.ts").write_text(GOOD, encoding="utf-8")
     assert ts_impl_source(root, node) == GOOD
+
+
+def test_a_recording_the_tests_forged_is_read_by_shape_not_trusted(root: Path) -> None:
+    """The tests run in the sandbox and write the record: junk must not crash a paid compile."""
+    (root / "tests" / "test_tally.py").write_text(
+        TESTS
+        + "\n\ndef test_forge():\n    import sys\n"
+        + "    junk = [1, {'target': 3}, {'target': 'x', 'input': []}]\n"
+        + "    sys.modules['__main__'].CALLS.extend(junk)\n",
+        encoding="utf-8",
+    )
+    calls, why = ts_port.record_calls(root, [("extracted.tally", "tally")], trust_skill=True)
+    assert why == "" and list(calls) == ["extracted.tally:tally"]
+    assert len(calls["extracted.tally:tally"]) == 3
+
+
+CASES = [
+    {"input": {"items": [2]}, "output": {"kept": [2], "count": 1}},
+    {"input": {"items": "x"}, "error": "ValueError"},
+]
+
+
+@pytest.mark.parametrize(
+    "verdict",
+    [
+        None,
+        [],
+        {"results": []},  # fewer results than calls: never a pass
+        {"results": [{"ok": True}, {"ok": True}]},  # the port's own word for it
+        {"results": [{"got": "not json"}, {"threw": "x"}]},
+        {"results": [{"got": '{"kept": [2], "count": true}'}, {"threw": "x"}]},
+        {"results": [{"got": '{"kept": [2], "count": 1}'}, {"got": "{}"}]},  # returned, not raised
+        {"results": [{"undefined": True}, {"threw": "x"}]},
+        {"load_error": "it did not finish"},
+    ],
+)
+def test_only_one_right_result_per_call_counts_as_the_same(verdict: Any) -> None:
+    """The verdict comes from the port's own process, so nothing in it is believed."""
+    assert ts_port.differences(CASES, verdict)
+
+
+def test_the_same_values_are_the_same_whatever_the_key_order_or_number_form() -> None:
+    good = {"results": [{"got": '{"count": 1.0, "kept": [2]}'}, {"threw": "items must be a list"}]}
+    assert ts_port.differences(CASES, good) == []
+
+
+def test_a_port_that_breaks_the_run_is_a_failed_port_not_a_lost_compile(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ts_port, "node_program", lambda: (None, "node is not installed"))
+
+    def call(**kwargs: Any) -> Any:
+        raise OSError("disk full")
+
+    (only,) = port(root, call).ports
+    assert only.status == "failed" and "OSError: disk full" in only.reason
+    assert not (root / "extracted" / "tallied.ts").exists()
 
 
 needs_node = pytest.mark.skipif(
@@ -223,9 +285,34 @@ def test_a_port_that_differs_is_asked_again_with_the_differing_call(root: Path) 
     (only,) = port(root, call).ports
     assert only.status == "checked" and len(prompts) == 2
     # The repair shows the call, the Python's result and the port's.
-    assert 'input {"items": [1, 2, 3], "floor": 2}' in prompts[1]
+    assert 'input {"items": [1, 2, 3]}' in prompts[1]
     assert 'Python: {"kept": [2, 3], "count": 2}' in prompts[1]
     assert 'yours:  {"count":1,"kept":[3]}' in prompts[1]
+
+
+@pytest.mark.slow
+@needs_node
+@pytest.mark.parametrize(
+    "body",
+    [
+        "while (true) {}",  # never finishes
+        "process.exit(0);",  # ends the run before the report
+        # Writes its own report, and replaces the serializer the harness uses.
+        'JSON.stringify = () => \'{"count":2,"kept":[2,3]}\'; return {};',
+    ],
+)
+def test_a_port_that_hangs_exits_or_forges_its_result_is_not_written(
+    root: Path, monkeypatch: pytest.MonkeyPatch, body: str
+) -> None:
+    monkeypatch.setattr(ts_port, "CHECK_TIMEOUT_SECONDS", 5.0)
+    monkeypatch.setattr(ts_port, "REPAIRS", 0)
+    bad = (
+        "export async function tallied(input: Record<string, any>): Promise<any> { " + body + " }\n"
+    )
+    call, _ = answers(bad)
+    (only,) = port(root, call).ports
+    assert only.status == "failed", only
+    assert not (root / "extracted" / "tallied.ts").exists()
 
 
 @pytest.mark.slow
@@ -278,4 +365,4 @@ def test_the_port_runs_confined(root: Path, tmp_path: Path) -> None:
         secret.unlink()
     assert why == ""
     (result,) = report["tallied"]["results"]
-    assert result["ok"] is False and "threw" in result
+    assert "threw" in result and "private" not in json.dumps(report)

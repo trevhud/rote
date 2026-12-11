@@ -107,13 +107,13 @@ class CloudflareAdapterConfig:
     anthropic_default_model: str = DEFAULT_ANTHROPIC_MODEL
     openai_default_model: str = DEFAULT_OPENAI_MODEL
     external_backend: Literal["mcp", "api"] = "mcp"
+    """"mcp" (default): external_call nodes with an ``mcp:`` binding emit a
+    working call authenticated from provisioned Worker secrets
+    (`rote mcp export`) with KV-cached tokens. "api": direct-SDK stubs."""
     extracted_source_dir: Path | None = None
     """Directory of the pipeline.yaml being emitted. A TypeScript
     implementation found there (``extracted/<node id>.ts``, a compile's
     port or a person's own) is emitted in place of the stub."""
-    """"mcp" (default): external_call nodes with an ``mcp:`` binding emit a
-    working call authenticated from provisioned Worker secrets
-    (`rote mcp export`) with KV-cached tokens. "api": direct-SDK stubs."""
     mcp_client: Literal["direct", "binding"] = "direct"
     """"direct" (default): emitted MCP code carries its own OAuth refresh —
     per-server Worker secrets plus the ROTE_MCP_TOKENS KV cache. "binding":
