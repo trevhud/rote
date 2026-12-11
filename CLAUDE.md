@@ -1202,6 +1202,45 @@ Not built yet: `status` / `resume` on an agent-led run, and trimming a part
 whose printed result is larger than its reader needs (payroll-prep's second
 part printed 48 KB).
 
+### A TypeScript runtime gets a port of each code step, held to the Python
+
+The compile writes and tests every `pure_function` in Python, and cloudflare,
+inngest and dbos-ts emitted a stub for each. A skill compiled for rote cloud
+therefore deployed and raised on its first run (found when a prospect asked
+for a production example and none could exist). `rote.compiler.ts_port` runs
+after the final verification when `emit_target.runtime` is a TypeScript one:
+
+- **One schema-locked call per node, on the compile's own lane** (Sonnet,
+  `MODEL_CHOICE`), all in parallel. No fallback lane: a driver with none
+  leaves the stubs and says so.
+- **The check is the Python tests' own calls.** `_call_tracer.py` (copied
+  into the sandbox scratch dir, stdlib and pytest only) wraps each function
+  before the tests import it and records every call in keyword form with
+  defaults applied, plus its result or the exception type. The port runs on
+  the same arguments under node (`HARNESS`, a string so no packaging rule
+  can drop it) and must match: objects with keys sorted, arrays in order, a
+  throw where the Python raised.
+- **Node runs confined, as one allowed file** (`run_confined(program=)`,
+  `sandbox.with_programs`): generated TypeScript is untrusted like the
+  generated tests. Never allow node's directory: under nvm that is in the home.
+- **A port that differs is never written.** Two repairs, each shown the
+  differing calls, then the step stays a stub and is an Open question. A port
+  nothing could run is written and reported "NOT checked", as an unverified
+  test run is.
+- **The file is `extracted/<node id>.ts` beside pipeline.yaml**, and the three
+  adapters emit it through one reader (`_ts_common.ts_impl_source`). Its first
+  line names the Python module by sha256, and a port whose module has since
+  changed is ignored, so an edited rule never runs as its old port. A file
+  with no such line is a person's own and is used as it is.
+- **The port's signature is `(input: Record<string, any>): Promise<any>`** on
+  purpose. Every call site asserts each value to the impl's declared type for
+  that key, so a precise type the model got wrong would fail tsc for a user
+  while esbuild (rote cloud) bundled it happily. The body is checked by
+  running it.
+
+Not covered: a function no test calls, an external_call's code (a Worker has
+no file system), and differences only an input outside the tests shows.
+
 ### First-run output: three contracts that live in one place each
 
 Found by a fresh-install run of the published wheel, where every one of
@@ -3533,8 +3572,8 @@ Don't waste time debugging stubs. These are intentional.
   coroutine functions, since agent-written modules are plain. Only the
   BDR snapshot points temporal at a user-maintained package, through an
   explicit `TemporalAdapterConfig(extracted_module="expected.extracted")`.
-  Known gap: TS runtimes can't consume Python modules at all (the
-  compiler would have to emit TS implementations).
+  TS runtimes take `extracted/<node id>.ts` the same way: the compile
+  ports each pure function for them (see the TypeScript port gotcha).
 - `rote compile` (SKILL.md → IR → Temporal code), stamping a
   `provenance.json` sidecar (section hashes; see `rote.skill_source`).
   Every run streams NDJSON progress to `<out>/progress.jsonl`

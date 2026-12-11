@@ -11,6 +11,25 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
 
 ### Added
 
+- A compile for a TypeScript runtime (cloudflare, inngest, dbos-ts, and so
+  every rote cloud compile) writes each code step in TypeScript too. Until
+  now those runtimes got a stub for every `pure_function`, so a skill
+  compiled for rote cloud deployed and raised on its first run. The compile
+  still writes and tests each step in Python. It then ports each one with a
+  model call on the compile's own lane and checks the port by running it: the
+  generated tests run once more with every call to the function recorded, the
+  TypeScript runs on the same arguments under node inside the same OS
+  sandbox, and it must return the same JSON or throw where the Python raised.
+  A port that differs is asked again with the differing calls, twice, and one
+  that still differs is not written (the step stays a stub and the report
+  says so). A port nothing could run (no node 22.6+, no sandbox, no test
+  calling the function) is written and reported as not checked. The port is
+  `extracted/<node id>.ts` beside `pipeline.yaml`; `rote emit` uses it, or a
+  TypeScript file of your own at that path, in place of the stub. A port
+  names the Python module it came from by hash and is ignored once that
+  module changes. Measured: ops-report's six steps ported in 85 s for about
+  $0.50 and matched the Python on all 62 recorded calls.
+
 - A compiled skill has two forms, and rote picks one from the plan and says
   why. Fully compiled is the form so far: one command runs the plan and stops
   for the agent or a person. Agent-led is new: SKILL.md is the source skill's
