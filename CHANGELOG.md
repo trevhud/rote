@@ -65,6 +65,24 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
   SQL could not be evaluated before: a canned response per query only
   answers the wordings someone thought of.
 
+### Fixed
+
+- A compile on the `api` driver (and so every rote cloud compile) failed in
+  the structure pass with "The compiled grammar is too large": the Messages
+  API compiles an answer schema into a grammar and refuses one past a size,
+  and the skeleton's schema had grown past it. `claude -p` sends a schema as
+  a tool, which has no such limit, and no test calls a model, so nothing
+  showed it. Five lists of names in the answer (the run's outputs, a gate's
+  payload keys, a record's fields, what a gate shows, a loop's tools) now
+  travel as one line of text each and are read back into lists at the call.
+  The schema fits with room for 7 more plain fields, and
+  `scripts/structure-grammar-probe.py` measures that room against the API.
+  The pass decided the same gates on three example skills before and after.
+
+- A TypeScript port's check recorded no test calls when the compile's work
+  dir sat under a symlinked temp root (every macOS compile), so ports shipped
+  as "not checked".
+
 ### Changed
 
 - A `--runtime skill` compile with a measured baseline also stops when the

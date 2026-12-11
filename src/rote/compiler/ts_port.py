@@ -196,6 +196,7 @@ def record_calls(
     ``(module, symbol)`` in ``wanted``."""
     from rote.compiler.verify import run_confined
 
+    root = root.resolve()
     tests = root / "tests"
     if not tests.is_dir() or not any(tests.glob("test_*.py")):
         return {}, "the compile wrote no tests"
@@ -480,6 +481,10 @@ def port_pure_functions(
         from rote.compiler.system1.lane_call import structured_call
 
         call = structured_call
+    # The real path, as the generated tests' own run uses: a compile's work
+    # dir sits under a symlinked temp root on macOS, and through the symlink
+    # the tests import a second copy of each module, which no call reaches.
+    root = root.resolve()
     todo = targets(pipeline, root)
     done = PortRun()
     if not todo:

@@ -144,14 +144,18 @@ class FakeCall:
     def __call__(self, **kw: Any) -> tuple[dict[str, Any], list[tuple[str, dict[str, Any]]]]:
         self.prompts.append(kw["prompt"])
         assert kw["output_schema"] in (
-            structure.SCHEMA,
+            structure.WIRE_SCHEMA,
             structure.REDECIDE_SCHEMA,
-            structure.SECOND_OPINION_SCHEMA,
+            structure.SECOND_OPINION_WIRE_SCHEMA,
         )
         assert kw["max_tokens"] == structure.MAX_TOKENS
         usage = {"input_tokens": 1000, "output_tokens": 100}
         usage |= {"cache_write_tokens": 0, "cache_read_tokens": 0, "cost_usd": 0.01}
-        return copy.deepcopy(self.answers.pop(0)), [(kw["model"], usage)]
+        answer = copy.deepcopy(self.answers.pop(0))
+        if kw["output_schema"] is not structure.REDECIDE_SCHEMA:
+            # As a model answers that schema: its lists of names are text.
+            answer = structure.to_wire(answer)
+        return answer, [(kw["model"], usage)]
 
 
 def run(skill: Any, *answers: dict[str, Any]) -> tuple[Any, Any, FakeCall]:
@@ -206,7 +210,8 @@ def test_an_undeclared_tool_goes_back_for_repair(skill: Any) -> None:
     ]
     assert rec.contradictions[1] == []
     assert "tool 'gmail_search' is not a declared tool" in fake.prompts[1]
-    assert json.dumps(bad, indent=1) in fake.prompts[1]
+    # Shown back as the model writes it: its lists of names are text on the wire.
+    assert json.dumps(structure.to_wire(bad), indent=1) in fake.prompts[1]
     assert plan.nodes[0].mcp is not None and plan.nodes[0].mcp["tool"] == "search_messages"
     assert rec.first_answer == bad and rec.answer == good_answer()
 
@@ -1504,7 +1509,7 @@ def test_a_codex_structure_pass_runs_on_codex_exec(
     work.mkdir()
     plan = system1.prepare(d, work, tools=TOOLS, structure_lane=lane, rubric=rubric)
     [run] = fake_codex_runs(script)
-    assert run["schema"] == structure.SCHEMA
+    assert run["schema"] == structure.WIRE_SCHEMA
     assert plan.structure is not None and plan.structure.lane == "codex exec"
     assert [n.id for n in plan.nodes] == ["fetch_emails", "summarize_email", "render_digest"]
 
@@ -2690,3 +2695,44 @@ def test_the_tool_hint_names_only_a_tool_call_that_named_the_key(skill: Any) -> 
     )
     found = [f for f in _step_findings(answer, skill) if "run output" in f]
     assert len(found) == 1 and "tool call" not in found[0], found
+
+
+def test_the_wire_form_of_an_answer_reads_back_as_the_same_answer() -> None:
+    """Five lists of names travel as text, so the schema fits the API's grammar limit."""
+    answer = good_answer()
+    answer["run_outputs"] = ["digest", "sent_count"]
+    gate = answer["nodes"][0]["gate"]
+    gate["payload"] = ["decisions", "reviewer"]
+    gate["answers"] = [
+        {"key": "decisions", "shape": "record_list", "fields": ["item_id", "decision"], "about": ""}
+    ]
+    gate["shows"] = [{"name": "queue", "from": "fetch_emails.threads"}]
+    answer["nodes"][0]["loop"]["tools"] = ["search", "send"]
+    wire = structure.to_wire(answer)
+    assert wire["run_outputs"] == "digest, sent_count"
+    assert wire["nodes"][0]["gate"]["payload"] == "decisions, reviewer"
+    assert wire["nodes"][0]["gate"]["answers"][0]["fields"] == "item_id, decision"
+    assert wire["nodes"][0]["gate"]["shows"] == "queue=fetch_emails.threads"
+    assert wire["nodes"][0]["loop"]["tools"] == "search, send"
+    assert structure.from_wire(wire) == answer
+    # Loose spacing and an empty text are read the same way.
+    loose = structure.to_wire(answer)
+    loose["nodes"][0]["gate"]["shows"] = " queue = fetch_emails.threads ,"
+    loose["nodes"][0]["loop"]["tools"] = ""
+    back = structure.from_wire(loose)
+    assert back["nodes"][0]["gate"]["shows"] == [{"name": "queue", "from": "fetch_emails.threads"}]
+    assert back["nodes"][0]["loop"]["tools"] == []
+
+
+def test_every_text_list_is_a_string_in_the_schema_sent_and_a_list_in_the_one_used() -> None:
+    def at(schema: dict[str, Any], path: tuple[str, ...]) -> dict[str, Any]:
+        for key in path:
+            schema = schema["properties"][key]
+            if schema.get("type") == "array" and key != path[-1]:
+                schema = schema["items"]
+        return schema
+
+    for path in structure._WIRE_TEXT:
+        assert at(structure.SCHEMA, path)["type"] == "array"
+        for sent in (structure.WIRE_SCHEMA, structure.SECOND_OPINION_WIRE_SCHEMA):
+            assert at(sent, path)["type"] == "string"

@@ -1202,6 +1202,27 @@ Not built yet: `status` / `resume` on an agent-led run, and trimming a part
 whose printed result is larger than its reader needs (payroll-prep's second
 part printed 48 KB).
 
+### The structure pass's schema has a size limit only the api lane enforces
+
+The Messages API compiles `output_config.format`'s schema into a grammar and
+answers 400 "The compiled grammar is too large" past a size it does not
+state. `claude -p --json-schema` sends the schema as a tool and has no such
+limit, so the skeleton's schema grew past it unnoticed (a gate answer's
+`fields`, then `run_outputs`), and every `--agent api` compile, which is
+every rote cloud compile, died in the structure pass. Measured 2026-12-10 on
+claude-haiku-5-5: a plain field costs one unit, a list of strings about
+three, a list of objects about six, and the schema was a few units over.
+
+So five lists of names travel as text (`structure._WIRE_TEXT`): the model
+fills `WIRE_SCHEMA`, `from_wire` reads the answer back into `SCHEMA`'s
+shapes at the call, and `to_wire` renders a previous answer shown back in a
+repair. Everything past the call still works on lists. Before adding a field
+to `SCHEMA`, run `scripts/structure-grammar-probe.py` (an eval: it calls the
+API) and keep the room above zero for both the skeleton and the
+second-opinion schema (7 and 3 fields today). A list of names belongs in
+`_WIRE_TEXT`. The same limit applies to any other schema sent on the api
+lane; this is the only one near it.
+
 ### A TypeScript runtime gets a port of each code step, held to the Python
 
 The compile writes and tests every `pure_function` in Python, and cloudflare,
