@@ -1,0 +1,1048 @@
+{
+ "embeddings": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| BAAI/bge-m3 | mit | no | approved |\n| sentence-transformers/all-MiniLM-L6-v2 | apache-2.0 | no | approved |\n| intfloat/multilingual-e5-large | mit | no | approved |\n| nomic-ai/nomic-embed-text-v1.5 | apache-2.0 | no | approved |\n| jinaai/jina-embeddings-v3 | cc-by-nc-4.0 | no | blocked |\n| Alibaba-NLP/gte-large-en-v1.5 | apache-2.0 | no | approved |\n| mixedbread-ai/mxbai-embed-large-v1 | apache-2.0 | no | approved |\n| Snowflake/snowflake-arctic-embed-l | apache-2.0 | no | approved |\n\napproved: 7, legal-review: 0, blocked: 1, not-found: 0\n",
+  "wall_seconds": 3.0,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "BAAI/bge-m3",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "sentence-transformers/all-MiniLM-L6-v2",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "intfloat/multilingual-e5-large",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "nomic-ai/nomic-embed-text-v1.5",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "jinaai/jina-embeddings-v3",
+     "license": "cc-by-nc-4.0",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "Alibaba-NLP/gte-large-en-v1.5",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "mixedbread-ai/mxbai-embed-large-v1",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "Snowflake/snowflake-arctic-embed-l",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    }
+   ]
+  },
+  "input": {
+   "id": "embeddings",
+   "models": [
+    "BAAI/bge-m3",
+    "sentence-transformers/all-MiniLM-L6-v2",
+    "intfloat/multilingual-e5-large",
+    "nomic-ai/nomic-embed-text-v1.5",
+    "jinaai/jina-embeddings-v3",
+    "Alibaba-NLP/gte-large-en-v1.5",
+    "mixedbread-ai/mxbai-embed-large-v1",
+    "Snowflake/snowflake-arctic-embed-l"
+   ]
+  },
+  "at": "2026-12-11T18:31:09Z"
+ },
+ "small-chat": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| meta-llama/Llama-3.2-3B-Instruct | llama3.2 | yes | legal-review |\n| google/gemma-2-2b-it | gemma | yes | legal-review |\n| microsoft/Phi-3.5-mini-instruct | mit | no | approved |\n| Qwen/Qwen2.5-3B-Instruct | other | no | legal-review |\n| HuggingFaceTB/SmolLM2-1.7B-Instruct | apache-2.0 | no | approved |\n| mistralai/Mistral-7B-Instruct-v0.3 | apache-2.0 | no | approved |\n| TinyLlama/TinyLlama-1.1B-Chat-v1.0 | apache-2.0 | no | approved |\n| stabilityai/stablelm-2-zephyr-1_6b | other | no | legal-review |\n\napproved: 4, legal-review: 4, blocked: 0, not-found: 0\n",
+  "wall_seconds": 1.9,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "meta-llama/Llama-3.2-3B-Instruct",
+     "license": "llama3.2",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "google/gemma-2-2b-it",
+     "license": "gemma",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "microsoft/Phi-3.5-mini-instruct",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "Qwen/Qwen2.5-3B-Instruct",
+     "license": "other",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "mistralai/Mistral-7B-Instruct-v0.3",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "stabilityai/stablelm-2-zephyr-1_6b",
+     "license": "other",
+     "gated": "no",
+     "verdict": "legal-review"
+    }
+   ]
+  },
+  "input": {
+   "id": "small-chat",
+   "models": [
+    "meta-llama/Llama-3.2-3B-Instruct",
+    "google/gemma-2-2b-it",
+    "microsoft/Phi-3.5-mini-instruct",
+    "Qwen/Qwen2.5-3B-Instruct",
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "mistralai/Mistral-7B-Instruct-v0.3",
+    "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "stabilityai/stablelm-2-zephyr-1_6b"
+   ]
+  },
+  "at": "2026-12-11T18:31:13Z"
+ },
+ "speech": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| openai/whisper-large-v3-turbo | mit | no | approved |\n| facebook/wav2vec2-base-960h | apache-2.0 | no | approved |\n| nvidia/parakeet-tdt-0.6b-v2 | cc-by-4.0 | no | approved |\n| pyannote/speaker-diarization-3.1 | mit | yes | approved |\n| coqui/XTTS-v2 | other | no | legal-review |\n| suno/bark | mit | no | approved |\n| facebook/mms-tts-eng | cc-by-nc-4.0 | no | blocked |\n| hexgrad/Kokoro-82M | apache-2.0 | no | approved |\n\napproved: 6, legal-review: 1, blocked: 1, not-found: 0\n",
+  "wall_seconds": 1.9,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "openai/whisper-large-v3-turbo",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/wav2vec2-base-960h",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "nvidia/parakeet-tdt-0.6b-v2",
+     "license": "cc-by-4.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "pyannote/speaker-diarization-3.1",
+     "license": "mit",
+     "gated": "yes",
+     "verdict": "approved"
+    },
+    {
+     "model": "coqui/XTTS-v2",
+     "license": "other",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "suno/bark",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/mms-tts-eng",
+     "license": "cc-by-nc-4.0",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "hexgrad/Kokoro-82M",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    }
+   ]
+  },
+  "input": {
+   "id": "speech",
+   "models": [
+    "openai/whisper-large-v3-turbo",
+    "facebook/wav2vec2-base-960h",
+    "nvidia/parakeet-tdt-0.6b-v2",
+    "pyannote/speaker-diarization-3.1",
+    "coqui/XTTS-v2",
+    "suno/bark",
+    "facebook/mms-tts-eng",
+    "hexgrad/Kokoro-82M"
+   ]
+  },
+  "at": "2026-12-11T18:31:17Z"
+ },
+ "image-generation": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| black-forest-labs/FLUX.1-dev | other | yes | legal-review |\n| black-forest-labs/FLUX.1-schnell | apache-2.0 | yes | approved |\n| stabilityai/stable-diffusion-xl-base-1.0 | openrail++ | no | legal-review |\n| stabilityai/stable-diffusion-3.5-large | other | yes | legal-review |\n| runwayml/stable-diffusion-v1-5 | creativeml-openrail-m | no | legal-review |\n| stable-diffusion-v1-5/stable-diffusion-v1-5 | creativeml-openrail-m | no | legal-review |\n| ByteDance/SDXL-Lightning | openrail++ | no | legal-review |\n| playgroundai/playground-v2.5-1024px-aesthetic | other | no | legal-review |\n\napproved: 1, legal-review: 7, blocked: 0, not-found: 0\n",
+  "wall_seconds": 2.0,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "black-forest-labs/FLUX.1-dev",
+     "license": "other",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "black-forest-labs/FLUX.1-schnell",
+     "license": "apache-2.0",
+     "gated": "yes",
+     "verdict": "approved"
+    },
+    {
+     "model": "stabilityai/stable-diffusion-xl-base-1.0",
+     "license": "openrail++",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "stabilityai/stable-diffusion-3.5-large",
+     "license": "other",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "runwayml/stable-diffusion-v1-5",
+     "license": "creativeml-openrail-m",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+     "license": "creativeml-openrail-m",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "ByteDance/SDXL-Lightning",
+     "license": "openrail++",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "playgroundai/playground-v2.5-1024px-aesthetic",
+     "license": "other",
+     "gated": "no",
+     "verdict": "legal-review"
+    }
+   ]
+  },
+  "input": {
+   "id": "image-generation",
+   "models": [
+    "black-forest-labs/FLUX.1-dev",
+    "black-forest-labs/FLUX.1-schnell",
+    "stabilityai/stable-diffusion-xl-base-1.0",
+    "stabilityai/stable-diffusion-3.5-large",
+    "runwayml/stable-diffusion-v1-5",
+    "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "ByteDance/SDXL-Lightning",
+    "playgroundai/playground-v2.5-1024px-aesthetic"
+   ]
+  },
+  "at": "2026-12-11T18:31:20Z"
+ },
+ "vision": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| google/vit-base-patch16-224 | apache-2.0 | no | approved |\n| openai/clip-vit-large-patch14 | none | no | blocked |\n| facebook/detr-resnet-50 | apache-2.0 | no | approved |\n| facebook/sam-vit-huge | apache-2.0 | no | approved |\n| microsoft/resnet-50 | apache-2.0 | no | approved |\n| timm/resnet50.a1_in1k | apache-2.0 | no | approved |\n| Salesforce/blip-image-captioning-large | bsd-3-clause | no | approved |\n| facebook/dinov2-base | apache-2.0 | no | approved |\n| IDEA-Research/grounding-dino-base | apache-2.0 | no | approved |\n\napproved: 8, legal-review: 0, blocked: 1, not-found: 0\n",
+  "wall_seconds": 2.9,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "google/vit-base-patch16-224",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "openai/clip-vit-large-patch14",
+     "license": "none",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "facebook/detr-resnet-50",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/sam-vit-huge",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "microsoft/resnet-50",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "timm/resnet50.a1_in1k",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "Salesforce/blip-image-captioning-large",
+     "license": "bsd-3-clause",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/dinov2-base",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "IDEA-Research/grounding-dino-base",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    }
+   ]
+  },
+  "input": {
+   "id": "vision",
+   "models": [
+    "google/vit-base-patch16-224",
+    "openai/clip-vit-large-patch14",
+    "facebook/detr-resnet-50",
+    "facebook/sam-vit-huge",
+    "microsoft/resnet-50",
+    "timm/resnet50.a1_in1k",
+    "Salesforce/blip-image-captioning-large",
+    "facebook/dinov2-base",
+    "IDEA-Research/grounding-dino-base"
+   ]
+  },
+  "at": "2026-12-11T18:31:26Z"
+ },
+ "code": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| Qwen/Qwen2.5-Coder-7B-Instruct | apache-2.0 | no | approved |\n| bigcode/starcoder2-15b | bigcode-openrail-m | no | legal-review |\n| codellama/CodeLlama-7b-Instruct-hf | llama2 | no | legal-review |\n| deepseek-ai/deepseek-coder-6.7b-instruct | other | no | legal-review |\n| microsoft/codebert-base | none | no | blocked |\n| Salesforce/codet5p-220m | bsd-3-clause | no | approved |\n| WizardLMTeam/WizardCoder-Python-34B-V1.0 | llama2 | no | legal-review |\n| ibm-granite/granite-8b-code-instruct-4k | apache-2.0 | no | approved |\n\napproved: 3, legal-review: 4, blocked: 1, not-found: 0\n",
+  "wall_seconds": 1.9,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "bigcode/starcoder2-15b",
+     "license": "bigcode-openrail-m",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "codellama/CodeLlama-7b-Instruct-hf",
+     "license": "llama2",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "deepseek-ai/deepseek-coder-6.7b-instruct",
+     "license": "other",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "microsoft/codebert-base",
+     "license": "none",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "Salesforce/codet5p-220m",
+     "license": "bsd-3-clause",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "WizardLMTeam/WizardCoder-Python-34B-V1.0",
+     "license": "llama2",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "ibm-granite/granite-8b-code-instruct-4k",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    }
+   ]
+  },
+  "input": {
+   "id": "code",
+   "models": [
+    "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "bigcode/starcoder2-15b",
+    "codellama/CodeLlama-7b-Instruct-hf",
+    "deepseek-ai/deepseek-coder-6.7b-instruct",
+    "microsoft/codebert-base",
+    "Salesforce/codet5p-220m",
+    "WizardLMTeam/WizardCoder-Python-34B-V1.0",
+    "ibm-granite/granite-8b-code-instruct-4k"
+   ]
+  },
+  "at": "2026-12-11T18:31:30Z"
+ },
+ "classic-nlp": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| cross-encoder/ms-marco-MiniLM-L-6-v2 | apache-2.0 | no | approved |\n| BAAI/bge-reranker-v2-m3 | apache-2.0 | no | approved |\n| google-bert/bert-base-uncased | apache-2.0 | no | approved |\n| FacebookAI/roberta-base | mit | no | approved |\n| distilbert/distilbert-base-uncased | apache-2.0 | no | approved |\n| facebook/bart-large-cnn | mit | no | approved |\n| google-t5/t5-base | apache-2.0 | no | approved |\n| dslim/bert-base-NER | mit | no | approved |\n| ProsusAI/finbert | cc-by-nc-sa-4.0 | no | blocked |\n\napproved: 8, legal-review: 0, blocked: 1, not-found: 0\n",
+  "wall_seconds": 2.9,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "BAAI/bge-reranker-v2-m3",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "google-bert/bert-base-uncased",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "FacebookAI/roberta-base",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "distilbert/distilbert-base-uncased",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/bart-large-cnn",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "google-t5/t5-base",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "dslim/bert-base-NER",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "ProsusAI/finbert",
+     "license": "cc-by-nc-sa-4.0",
+     "gated": "no",
+     "verdict": "blocked"
+    }
+   ]
+  },
+  "input": {
+   "id": "classic-nlp",
+   "models": [
+    "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "BAAI/bge-reranker-v2-m3",
+    "google-bert/bert-base-uncased",
+    "FacebookAI/roberta-base",
+    "distilbert/distilbert-base-uncased",
+    "facebook/bart-large-cnn",
+    "google-t5/t5-base",
+    "dslim/bert-base-NER",
+    "ProsusAI/finbert"
+   ]
+  },
+  "at": "2026-12-11T18:31:35Z"
+ },
+ "large-chat": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| meta-llama/Llama-3.3-70B-Instruct | llama3.3 | yes | legal-review |\n| deepseek-ai/DeepSeek-R1 | mit | no | approved |\n| Qwen/Qwen2.5-72B-Instruct | other | no | legal-review |\n| mistralai/Mistral-Large-Instruct-2411 | other | no | legal-review |\n| google/gemma-3-27b-it | gemma | yes | legal-review |\n| microsoft/phi-4 | mit | no | approved |\n| CohereForAI/c4ai-command-r-plus | cc-by-nc-4.0 | yes | blocked |\n| nvidia/Llama-3.1-Nemotron-70B-Instruct-HF | llama3.1 | no | legal-review |\n\napproved: 2, legal-review: 5, blocked: 1, not-found: 0\n",
+  "wall_seconds": 3.0,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "meta-llama/Llama-3.3-70B-Instruct",
+     "license": "llama3.3",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "deepseek-ai/DeepSeek-R1",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "Qwen/Qwen2.5-72B-Instruct",
+     "license": "other",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "mistralai/Mistral-Large-Instruct-2411",
+     "license": "other",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "google/gemma-3-27b-it",
+     "license": "gemma",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "microsoft/phi-4",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "CohereForAI/c4ai-command-r-plus",
+     "license": "cc-by-nc-4.0",
+     "gated": "yes",
+     "verdict": "blocked"
+    },
+    {
+     "model": "nvidia/Llama-3.1-Nemotron-70B-Instruct-HF",
+     "license": "llama3.1",
+     "gated": "no",
+     "verdict": "legal-review"
+    }
+   ]
+  },
+  "input": {
+   "id": "large-chat",
+   "models": [
+    "meta-llama/Llama-3.3-70B-Instruct",
+    "deepseek-ai/DeepSeek-R1",
+    "Qwen/Qwen2.5-72B-Instruct",
+    "mistralai/Mistral-Large-Instruct-2411",
+    "google/gemma-3-27b-it",
+    "microsoft/phi-4",
+    "CohereForAI/c4ai-command-r-plus",
+    "nvidia/Llama-3.1-Nemotron-70B-Instruct-HF"
+   ]
+  },
+  "at": "2026-12-11T18:31:41Z"
+ },
+ "translation": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| facebook/nllb-200-distilled-600M | cc-by-nc-4.0 | no | blocked |\n| Helsinki-NLP/opus-mt-en-de | cc-by-4.0 | no | approved |\n| facebook/m2m100_418M | mit | no | approved |\n| google/madlad400-3b-mt | apache-2.0 | no | approved |\n| facebook/mbart-large-50-many-to-many-mmt | none | no | blocked |\n| Unbabel/wmt22-comet-da | apache-2.0 | no | approved |\n| facebook/seamless-m4t-v2-large | cc-by-nc-4.0 | no | blocked |\n| ai4bharat/indictrans2-en-indic-1B | mit | yes | approved |\n\napproved: 5, legal-review: 0, blocked: 3, not-found: 0\n",
+  "wall_seconds": 1.9,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "facebook/nllb-200-distilled-600M",
+     "license": "cc-by-nc-4.0",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "Helsinki-NLP/opus-mt-en-de",
+     "license": "cc-by-4.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/m2m100_418M",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "google/madlad400-3b-mt",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/mbart-large-50-many-to-many-mmt",
+     "license": "none",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "Unbabel/wmt22-comet-da",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/seamless-m4t-v2-large",
+     "license": "cc-by-nc-4.0",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "ai4bharat/indictrans2-en-indic-1B",
+     "license": "mit",
+     "gated": "yes",
+     "verdict": "approved"
+    }
+   ]
+  },
+  "input": {
+   "id": "translation",
+   "models": [
+    "facebook/nllb-200-distilled-600M",
+    "Helsinki-NLP/opus-mt-en-de",
+    "facebook/m2m100_418M",
+    "google/madlad400-3b-mt",
+    "facebook/mbart-large-50-many-to-many-mmt",
+    "Unbabel/wmt22-comet-da",
+    "facebook/seamless-m4t-v2-large",
+    "ai4bharat/indictrans2-en-indic-1B"
+   ]
+  },
+  "at": "2026-12-11T18:31:45Z"
+ },
+ "documents": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| microsoft/trocr-base-printed | none | no | blocked |\n| microsoft/layoutlmv3-base | cc-by-nc-sa-4.0 | no | blocked |\n| naver-clova-ix/donut-base | mit | no | approved |\n| microsoft/table-transformer-detection | mit | no | approved |\n| stepfun-ai/GOT-OCR2_0 | apache-2.0 | no | approved |\n| vikhyatk/moondream2 | apache-2.0 | no | approved |\n| microsoft/Florence-2-large | mit | no | approved |\n| Qwen/Qwen2-VL-7B-Instruct | apache-2.0 | no | approved |\n\napproved: 6, legal-review: 0, blocked: 2, not-found: 0\n",
+  "wall_seconds": 1.9,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "microsoft/trocr-base-printed",
+     "license": "none",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "microsoft/layoutlmv3-base",
+     "license": "cc-by-nc-sa-4.0",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "naver-clova-ix/donut-base",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "microsoft/table-transformer-detection",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "stepfun-ai/GOT-OCR2_0",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "vikhyatk/moondream2",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "microsoft/Florence-2-large",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "Qwen/Qwen2-VL-7B-Instruct",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    }
+   ]
+  },
+  "input": {
+   "id": "documents",
+   "models": [
+    "microsoft/trocr-base-printed",
+    "microsoft/layoutlmv3-base",
+    "naver-clova-ix/donut-base",
+    "microsoft/table-transformer-detection",
+    "stepfun-ai/GOT-OCR2_0",
+    "vikhyatk/moondream2",
+    "microsoft/Florence-2-large",
+    "Qwen/Qwen2-VL-7B-Instruct"
+   ]
+  },
+  "at": "2026-12-11T18:31:50Z"
+ },
+ "moderation": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| meta-llama/Llama-Guard-3-8B | llama3.1 | yes | legal-review |\n| unitary/toxic-bert | apache-2.0 | no | approved |\n| facebook/roberta-hate-speech-dynabench-r4-target | none | no | blocked |\n| protectai/deberta-v3-base-prompt-injection-v2 | apache-2.0 | no | approved |\n| cardiffnlp/twitter-roberta-base-sentiment-latest | cc-by-4.0 | no | approved |\n| KoalaAI/Text-Moderation | openrail | no | legal-review |\n| google/shieldgemma-2b | gemma | yes | legal-review |\n| Falconsai/nsfw_image_detection | apache-2.0 | no | approved |\n\napproved: 4, legal-review: 3, blocked: 1, not-found: 0\n",
+  "wall_seconds": 2.9,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "meta-llama/Llama-Guard-3-8B",
+     "license": "llama3.1",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "unitary/toxic-bert",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/roberta-hate-speech-dynabench-r4-target",
+     "license": "none",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "protectai/deberta-v3-base-prompt-injection-v2",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "cardiffnlp/twitter-roberta-base-sentiment-latest",
+     "license": "cc-by-4.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "KoalaAI/Text-Moderation",
+     "license": "openrail",
+     "gated": "no",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "google/shieldgemma-2b",
+     "license": "gemma",
+     "gated": "yes",
+     "verdict": "legal-review"
+    },
+    {
+     "model": "Falconsai/nsfw_image_detection",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    }
+   ]
+  },
+  "input": {
+   "id": "moderation",
+   "models": [
+    "meta-llama/Llama-Guard-3-8B",
+    "unitary/toxic-bert",
+    "facebook/roberta-hate-speech-dynabench-r4-target",
+    "protectai/deberta-v3-base-prompt-injection-v2",
+    "cardiffnlp/twitter-roberta-base-sentiment-latest",
+    "KoalaAI/Text-Moderation",
+    "google/shieldgemma-2b",
+    "Falconsai/nsfw_image_detection"
+   ]
+  },
+  "at": "2026-12-11T18:31:55Z"
+ },
+ "science-and-forecasting": {
+  "status": "complete",
+  "answer": "| Model | License | Gated | Verdict |\n| --- | --- | --- | --- |\n| amazon/chronos-t5-small | apache-2.0 | no | approved |\n| google/timesfm-1.0-200m | apache-2.0 | no | approved |\n| Salesforce/moirai-1.0-R-large | cc-by-nc-4.0 | no | blocked |\n| ibm-granite/granite-timeseries-ttm-r1 | apache-2.0 | no | approved |\n| AutonLab/MOMENT-1-large | mit | no | approved |\n| facebook/esm2_t33_650M_UR50D | mit | no | approved |\n| microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext | mit | no | approved |\n| allenai/scibert_scivocab_uncased | none | no | blocked |\n\napproved: 6, legal-review: 0, blocked: 2, not-found: 0\n",
+  "wall_seconds": 3.1,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "rows": true,
+   "totals": true,
+   "pass": true,
+   "order": true,
+   "wrong_models": []
+  },
+  "reference": {
+   "rows": [
+    {
+     "model": "amazon/chronos-t5-small",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "google/timesfm-1.0-200m",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "Salesforce/moirai-1.0-R-large",
+     "license": "cc-by-nc-4.0",
+     "gated": "no",
+     "verdict": "blocked"
+    },
+    {
+     "model": "ibm-granite/granite-timeseries-ttm-r1",
+     "license": "apache-2.0",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "AutonLab/MOMENT-1-large",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "facebook/esm2_t33_650M_UR50D",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+     "license": "mit",
+     "gated": "no",
+     "verdict": "approved"
+    },
+    {
+     "model": "allenai/scibert_scivocab_uncased",
+     "license": "none",
+     "gated": "no",
+     "verdict": "blocked"
+    }
+   ]
+  },
+  "input": {
+   "id": "science-and-forecasting",
+   "models": [
+    "amazon/chronos-t5-small",
+    "google/timesfm-1.0-200m",
+    "Salesforce/moirai-1.0-R-large",
+    "ibm-granite/granite-timeseries-ttm-r1",
+    "AutonLab/MOMENT-1-large",
+    "facebook/esm2_t33_650M_UR50D",
+    "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+    "allenai/scibert_scivocab_uncased"
+   ]
+  },
+  "at": "2026-12-11T18:32:01Z"
+ }
+}

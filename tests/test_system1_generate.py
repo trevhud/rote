@@ -130,6 +130,8 @@ class FakeGenerator:
         self.fail: set[str] = set()
         #: labels that fail on their first call only (a transient error).
         self.fail_once: set[str] = set()
+        #: label -> how many more of its calls the provider rate-limits.
+        self.rate_limited: dict[str, int] = {}
         #: labels whose first module ignores its parameters (dead constants).
         self.dead_once: set[str] = set()
         #: seconds a label's call takes (default 0.01).
@@ -148,6 +150,12 @@ class FakeGenerator:
         self.max_in_flight = max(self.max_in_flight, self.in_flight)
         try:
             await asyncio.sleep(self.delay.get(request.label, 0.01))
+            if self.rate_limited.get(request.label):
+                self.rate_limited[request.label] -= 1
+                raise DriverError(
+                    f"Anthropic API call failed for {request.label}: 429 Rate limited",
+                    transient=True,
+                )
             if request.label in self.fail_once:
                 self.fail_once.discard(request.label)
                 raise DriverError(f"claude -p failed for {request.label}: overloaded")
@@ -584,6 +592,65 @@ async def test_a_call_that_fails_once_is_asked_again(tmp_path: Path) -> None:
     assert [r.label for r in fake.requests].count(node.id) == 2
     assert (ctx.work_dir / "extracted" / f"{node.id}.py").is_file()
     assert result.metadata["repair_rounds"] == 0
+
+
+@pytest.fixture
+def waits(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """The waits a generation asked for, none of them slept."""
+    asked: list[float] = []
+
+    async def record(seconds: float) -> None:
+        asked.append(seconds)
+
+    monkeypatch.setattr(generate, "_sleep", record)
+    return asked
+
+
+@pytest.mark.asyncio
+async def test_a_rate_limited_call_waits_before_it_is_asked_again(
+    tmp_path: Path, waits: list[float]
+) -> None:
+    """Asked again at once, a rate-limited call fails again: two compiles on
+    one gateway each answered 429 twice within a second, and one died."""
+    ctx, plan = _context(tmp_path)
+    fake = FakeGenerator({n.id: n for n in ctx.pipeline.nodes})
+    label = f"interface:{generate.interface_targets(ctx)[0].id}"
+    # More refusals than CALL_ATTEMPTS: a wait is not one of those tries.
+    fake.rate_limited[label] = len(generate.TRANSIENT_WAITS_S)
+    result = await _write(ctx, plan, fake)
+    assert [r.label for r in fake.requests].count(label) == len(generate.TRANSIENT_WAITS_S) + 1
+    assert result.metadata["repair_rounds"] == 0
+    # One wait per refusal, each the listed one stretched by at most half.
+    assert len(waits) == len(generate.TRANSIENT_WAITS_S)
+    for asked, base in zip(waits, generate.TRANSIENT_WAITS_S, strict=True):
+        assert base <= asked <= base * 1.5
+
+
+@pytest.mark.asyncio
+async def test_a_call_still_rate_limited_after_every_wait_fails(
+    tmp_path: Path, waits: list[float]
+) -> None:
+    ctx, plan = _context(tmp_path)
+    fake = FakeGenerator({n.id: n for n in ctx.pipeline.nodes})
+    label = f"interface:{generate.interface_targets(ctx)[0].id}"
+    fake.rate_limited[label] = 99
+    with pytest.raises(DriverError, match="429"):
+        await _write(ctx, plan, fake)
+    assert [r.label for r in fake.requests].count(label) == len(generate.TRANSIENT_WAITS_S) + 1
+    assert len(waits) == len(generate.TRANSIENT_WAITS_S)
+
+
+@pytest.mark.asyncio
+async def test_a_failure_no_wait_can_cure_is_asked_again_at_once(
+    tmp_path: Path, waits: list[float]
+) -> None:
+    ctx, plan = _context(tmp_path)
+    fake = FakeGenerator({n.id: n for n in ctx.pipeline.nodes})
+    node = _node(ctx, NodeKind.PURE_FUNCTION)
+    fake.fail_once.add(node.id)
+    await _write(ctx, plan, fake)
+    assert [r.label for r in fake.requests].count(node.id) == 2
+    assert waits == []
 
 
 @pytest.mark.asyncio

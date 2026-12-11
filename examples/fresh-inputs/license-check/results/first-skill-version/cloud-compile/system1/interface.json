@@ -1,0 +1,168 @@
+{
+ "decide_verdicts": {
+  "description": "Parses the lookup text into one record per model and decides each model's verdict (approved, legal-review, blocked or not-found) by the first matching rule.",
+  "output_fields": [
+   {
+    "description": "One entry per model, in the order the input gave them",
+    "enum": [],
+    "items": "object",
+    "nullable": false,
+    "path": "verdicts",
+    "required": true,
+    "type": "array"
+   },
+   {
+    "description": "The model id in owner/name form",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "verdicts[].model_id",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "License id read from the section, or none when it has no license or was not found",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "verdicts[].license",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "yes when the section has the Gated status line, else no",
+    "enum": [
+     "yes",
+     "no"
+    ],
+    "items": "",
+    "nullable": false,
+    "path": "verdicts[].gated",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "Verdict from the first matching rule",
+    "enum": [
+     "approved",
+     "legal-review",
+     "blocked",
+     "not-found"
+    ],
+    "items": "",
+    "nullable": false,
+    "path": "verdicts[].verdict",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "The model's record whole, as this step read it from the lookup",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "verdicts[].row",
+    "required": true,
+    "type": "object"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "verdicts": {
+     "description": "One entry per model, in the order the input gave them",
+     "items": {
+      "properties": {
+       "gated": {
+        "description": "yes when the section has the Gated status line, else no",
+        "enum": [
+         "yes",
+         "no"
+        ],
+        "type": "string"
+       },
+       "license": {
+        "description": "License id read from the section, or none when it has no license or was not found",
+        "type": "string"
+       },
+       "model_id": {
+        "description": "The model id in owner/name form",
+        "type": "string"
+       },
+       "row": {
+        "description": "The model's record whole, as this step read it from the lookup",
+        "properties": {},
+        "type": "object"
+       },
+       "verdict": {
+        "description": "Verdict from the first matching rule",
+        "enum": [
+         "approved",
+         "legal-review",
+         "blocked",
+         "not-found"
+        ],
+        "type": "string"
+       }
+      },
+      "required": [
+       "model_id",
+       "license",
+       "gated",
+       "verdict",
+       "row"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "verdicts"
+   ],
+   "type": "object"
+  }
+ },
+ "lookup_models": {
+  "description": "Calls hub_repo_details on the huggingface MCP server once for all input model ids and returns the markdown text with one section per model.",
+  "output_fields": [
+   {
+    "description": "Markdown text, inferred from the skill: one section per model, each starting with a '# owner/name' heading, with License, Status and Error lines",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "",
+    "required": true,
+    "type": "string"
+   }
+  ],
+  "output_schema": {
+   "description": "Markdown text, inferred from the skill: one section per model, each starting with a '# owner/name' heading, with License, Status and Error lines",
+   "type": "string"
+  }
+ },
+ "write_report": {
+  "description": "Builds the markdown report: a table with one row per model in input order (id, license, gated, verdict) followed by one line of verdict totals.",
+  "output_fields": [
+   {
+    "description": "Markdown document with the model table and the totals line",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "report",
+    "required": true,
+    "type": "string"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "report": {
+     "description": "Markdown document with the model table and the totals line",
+     "type": "string"
+    }
+   },
+   "required": [
+    "report"
+   ],
+   "type": "object"
+  }
+ }
+}

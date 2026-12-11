@@ -1,0 +1,2112 @@
+{
+ "serverless-api": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- af-south-1 (Africa (Cape Town))\n- ap-east-1 (Asia Pacific (Hong Kong))\n- ap-east-2 (Asia Pacific (Taipei))\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-northeast-3 (Asia Pacific (Osaka))\n- ap-south-1 (Asia Pacific (Mumbai))\n- ap-south-2 (Asia Pacific (Hyderabad))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- ap-southeast-3 (Asia Pacific (Jakarta))\n- ap-southeast-4 (Asia Pacific (Melbourne))\n- ap-southeast-5 (Asia Pacific (Malaysia))\n- ap-southeast-6 (Asia Pacific (New Zealand))\n- ap-southeast-7 (Asia Pacific (Thailand))\n- ca-central-1 (Canada (Central))\n- ca-west-1 (Canada West (Calgary))\n- eu-central-1 (Europe (Frankfurt))\n- eu-central-2 (Europe (Zurich))\n- eu-north-1 (Europe (Stockholm))\n- eu-south-1 (Europe (Milan))\n- eu-south-2 (Europe (Spain))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- eu-west-3 (Europe (Paris))\n- eusc-de-east-1 (AWS European Sovereign Cloud (Germany))\n- il-central-1 (Israel (Tel Aviv))\n- me-central-1 (Middle East (UAE))\n- me-south-1 (Middle East (Bahrain))\n- mx-central-1 (Mexico (Central))\n- sa-east-1 (South America (Sao Paulo))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-west-1 (US West (N. California))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| us-gov-east-1 | 1 | AWS::CloudFront::Distribution |\n| us-gov-west-1 | 1 | AWS::CloudFront::Distribution |\n",
+  "wall_seconds": 4.9,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [],
+    "ap-east-1": [],
+    "ap-east-2": [],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [],
+    "ap-south-1": [],
+    "ap-south-2": [],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [],
+    "ap-southeast-4": [],
+    "ap-southeast-5": [],
+    "ap-southeast-6": [],
+    "ap-southeast-7": [],
+    "ca-central-1": [],
+    "ca-west-1": [],
+    "eu-central-1": [],
+    "eu-central-2": [],
+    "eu-north-1": [],
+    "eu-south-1": [],
+    "eu-south-2": [],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [],
+    "eusc-de-east-1": [],
+    "il-central-1": [],
+    "me-central-1": [],
+    "me-south-1": [],
+    "mx-central-1": [],
+    "sa-east-1": [],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [
+     "AWS::CloudFront::Distribution"
+    ],
+    "us-gov-west-1": [
+     "AWS::CloudFront::Distribution"
+    ],
+    "us-west-1": [],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "serverless-api",
+   "resources": [
+    "AWS::Lambda::Function",
+    "AWS::ApiGatewayV2::Api",
+    "AWS::DynamoDB::Table",
+    "AWS::SQS::Queue",
+    "AWS::Cognito::UserPool",
+    "AWS::CloudFront::Distribution",
+    "AWS::WAFv2::WebACL"
+   ]
+  },
+  "at": "2026-12-11T18:28:48Z"
+ },
+ "container-web": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-south-1 (Asia Pacific (Mumbai))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- eu-central-1 (Europe (Frankfurt))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- eu-west-3 (Europe (Paris))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| af-south-1 | 1 | AWS::AppRunner::Service |\n| ap-east-1 | 1 | AWS::AppRunner::Service |\n| ap-east-2 | 1 | AWS::AppRunner::Service |\n| ap-northeast-2 | 1 | AWS::AppRunner::Service |\n| ap-northeast-3 | 1 | AWS::AppRunner::Service |\n| ap-south-2 | 1 | AWS::AppRunner::Service |\n| ap-southeast-3 | 1 | AWS::AppRunner::Service |\n| ap-southeast-4 | 1 | AWS::AppRunner::Service |\n| ap-southeast-5 | 1 | AWS::AppRunner::Service |\n| ap-southeast-6 | 1 | AWS::AppRunner::Service |\n| ap-southeast-7 | 1 | AWS::AppRunner::Service |\n| ca-central-1 | 1 | AWS::AppRunner::Service |\n| ca-west-1 | 1 | AWS::AppRunner::Service |\n| eu-central-2 | 1 | AWS::AppRunner::Service |\n| eu-north-1 | 1 | AWS::AppRunner::Service |\n| eu-south-1 | 1 | AWS::AppRunner::Service |\n| eu-south-2 | 1 | AWS::AppRunner::Service |\n| eusc-de-east-1 | 1 | AWS::AppRunner::Service |\n| il-central-1 | 1 | AWS::AppRunner::Service |\n| me-central-1 | 1 | AWS::AppRunner::Service |\n| me-south-1 | 1 | AWS::AppRunner::Service |\n| mx-central-1 | 1 | AWS::AppRunner::Service |\n| sa-east-1 | 1 | AWS::AppRunner::Service |\n| us-gov-east-1 | 1 | AWS::AppRunner::Service |\n| us-gov-west-1 | 1 | AWS::AppRunner::Service |\n| us-west-1 | 1 | AWS::AppRunner::Service |\n",
+  "wall_seconds": 5.0,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-east-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-east-2": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-northeast-3": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-south-1": [],
+    "ap-south-2": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-southeast-4": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-southeast-5": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-southeast-6": [
+     "AWS::AppRunner::Service"
+    ],
+    "ap-southeast-7": [
+     "AWS::AppRunner::Service"
+    ],
+    "ca-central-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "ca-west-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [
+     "AWS::AppRunner::Service"
+    ],
+    "eu-north-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "eu-south-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "eu-south-2": [
+     "AWS::AppRunner::Service"
+    ],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [],
+    "eusc-de-east-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "il-central-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "me-central-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "me-south-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "mx-central-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "sa-east-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "us-gov-west-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "us-west-1": [
+     "AWS::AppRunner::Service"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "container-web",
+   "resources": [
+    "AWS::ECS::Service",
+    "AWS::ECS::TaskDefinition",
+    "AWS::ElasticLoadBalancingV2::LoadBalancer",
+    "AWS::ECR::Repository",
+    "AWS::RDS::DBCluster",
+    "AWS::ElastiCache::ReplicationGroup",
+    "AWS::AppRunner::Service",
+    "AWS::ServiceDiscovery::Service"
+   ]
+  },
+  "at": "2026-12-11T18:29:00Z"
+ },
+ "data-lake": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- af-south-1 (Africa (Cape Town))\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-south-1 (Asia Pacific (Mumbai))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- ap-southeast-3 (Asia Pacific (Jakarta))\n- ap-southeast-5 (Asia Pacific (Malaysia))\n- ca-central-1 (Canada (Central))\n- eu-central-1 (Europe (Frankfurt))\n- eu-central-2 (Europe (Zurich))\n- eu-north-1 (Europe (Stockholm))\n- eu-south-1 (Europe (Milan))\n- eu-south-2 (Europe (Spain))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- eu-west-3 (Europe (Paris))\n- il-central-1 (Israel (Tel Aviv))\n- sa-east-1 (South America (Sao Paulo))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-gov-east-1 (AWS GovCloud (US-East))\n- us-gov-west-1 (AWS GovCloud (US-West))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| ap-east-1 | 1 | AWS::QuickSight::Dashboard |\n| ap-east-2 | 1 | AWS::QuickSight::Dashboard |\n| ap-northeast-3 | 1 | AWS::QuickSight::Dashboard |\n| ap-south-2 | 1 | AWS::QuickSight::Dashboard |\n| ap-southeast-4 | 1 | AWS::QuickSight::Dashboard |\n| ap-southeast-6 | 1 | AWS::QuickSight::Dashboard |\n| ap-southeast-7 | 1 | AWS::QuickSight::Dashboard |\n| ca-west-1 | 1 | AWS::QuickSight::Dashboard |\n| eusc-de-east-1 | 1 | AWS::QuickSight::Dashboard |\n| me-central-1 | 1 | AWS::QuickSight::Dashboard |\n| me-south-1 | 1 | AWS::QuickSight::Dashboard |\n| mx-central-1 | 1 | AWS::QuickSight::Dashboard |\n| us-west-1 | 1 | AWS::QuickSight::Dashboard |\n",
+  "wall_seconds": 6.0,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [],
+    "ap-east-1": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "ap-east-2": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "ap-south-1": [],
+    "ap-south-2": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [],
+    "ap-southeast-4": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "ap-southeast-5": [],
+    "ap-southeast-6": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "ap-southeast-7": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "ca-central-1": [],
+    "ca-west-1": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [],
+    "eu-north-1": [],
+    "eu-south-1": [],
+    "eu-south-2": [],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [],
+    "eusc-de-east-1": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "il-central-1": [],
+    "me-central-1": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "me-south-1": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "mx-central-1": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "sa-east-1": [],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [],
+    "us-gov-west-1": [],
+    "us-west-1": [
+     "AWS::QuickSight::Dashboard"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "data-lake",
+   "resources": [
+    "AWS::S3::Bucket",
+    "AWS::Glue::Job",
+    "AWS::Glue::Crawler",
+    "AWS::Athena::WorkGroup",
+    "AWS::LakeFormation::Permissions",
+    "AWS::KinesisFirehose::DeliveryStream",
+    "AWS::Redshift::Cluster",
+    "AWS::QuickSight::Dashboard"
+   ]
+  },
+  "at": "2026-12-11T18:29:13Z"
+ },
+ "genai-app": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-northeast-3 (Asia Pacific (Osaka))\n- ap-south-1 (Asia Pacific (Mumbai))\n- ap-south-2 (Asia Pacific (Hyderabad))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- ca-central-1 (Canada (Central))\n- eu-central-1 (Europe (Frankfurt))\n- eu-central-2 (Europe (Zurich))\n- eu-north-1 (Europe (Stockholm))\n- eu-south-1 (Europe (Milan))\n- eu-south-2 (Europe (Spain))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- eu-west-3 (Europe (Paris))\n- sa-east-1 (South America (Sao Paulo))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-gov-east-1 (AWS GovCloud (US-East))\n- us-gov-west-1 (AWS GovCloud (US-West))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| us-west-1 | 2 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase |\n| af-south-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail |\n| ap-east-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail |\n| ap-east-2 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-3 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-4 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-5 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-7 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| eusc-de-east-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| il-central-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| me-central-1 | 3 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::OpenSearchServerless::Collection |\n| ap-southeast-6 | 4 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail, AWS::OpenSearchServerless::Collection |\n| ca-west-1 | 4 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail, AWS::OpenSearchServerless::Collection |\n| me-south-1 | 4 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail, AWS::OpenSearchServerless::Collection |\n| mx-central-1 | 4 | AWS::Bedrock::Agent, AWS::Bedrock::KnowledgeBase, AWS::Bedrock::Guardrail, AWS::OpenSearchServerless::Collection |\n",
+  "wall_seconds": 5.1,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail"
+    ],
+    "ap-east-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail"
+    ],
+    "ap-east-2": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [],
+    "ap-south-1": [],
+    "ap-south-2": [],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-southeast-4": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-southeast-5": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-southeast-6": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ap-southeast-7": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "ca-central-1": [],
+    "ca-west-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [],
+    "eu-north-1": [],
+    "eu-south-1": [],
+    "eu-south-2": [],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [],
+    "eusc-de-east-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "il-central-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "me-central-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "me-south-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "mx-central-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase",
+     "AWS::Bedrock::Guardrail",
+     "AWS::OpenSearchServerless::Collection"
+    ],
+    "sa-east-1": [],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [],
+    "us-gov-west-1": [],
+    "us-west-1": [
+     "AWS::Bedrock::Agent",
+     "AWS::Bedrock::KnowledgeBase"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "genai-app",
+   "resources": [
+    "AWS::Bedrock::Agent",
+    "AWS::Bedrock::KnowledgeBase",
+    "AWS::Bedrock::Guardrail",
+    "AWS::OpenSearchServerless::Collection",
+    "AWS::Lambda::Function",
+    "AWS::S3::Bucket",
+    "AWS::StepFunctions::StateMachine"
+   ]
+  },
+  "at": "2026-12-11T18:29:25Z"
+ },
+ "ml-platform": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- af-south-1 (Africa (Cape Town))\n- ap-east-1 (Asia Pacific (Hong Kong))\n- ap-east-2 (Asia Pacific (Taipei))\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-northeast-3 (Asia Pacific (Osaka))\n- ap-south-1 (Asia Pacific (Mumbai))\n- ap-south-2 (Asia Pacific (Hyderabad))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- ap-southeast-3 (Asia Pacific (Jakarta))\n- ap-southeast-4 (Asia Pacific (Melbourne))\n- ap-southeast-5 (Asia Pacific (Malaysia))\n- ap-southeast-6 (Asia Pacific (New Zealand))\n- ap-southeast-7 (Asia Pacific (Thailand))\n- ca-central-1 (Canada (Central))\n- eu-central-1 (Europe (Frankfurt))\n- eu-central-2 (Europe (Zurich))\n- eu-north-1 (Europe (Stockholm))\n- eu-south-1 (Europe (Milan))\n- eu-south-2 (Europe (Spain))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- eu-west-3 (Europe (Paris))\n- il-central-1 (Israel (Tel Aviv))\n- me-south-1 (Middle East (Bahrain))\n- sa-east-1 (South America (Sao Paulo))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-gov-west-1 (AWS GovCloud (US-West))\n- us-west-1 (US West (N. California))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| ca-west-1 | 1 | AWS::SageMaker::Domain |\n| eusc-de-east-1 | 1 | AWS::SageMaker::Domain |\n| mx-central-1 | 1 | AWS::SageMaker::Domain |\n| me-central-1 | 2 | AWS::SageMaker::Endpoint, AWS::SageMaker::Model |\n| us-gov-east-1 | 2 | AWS::SageMaker::Endpoint, AWS::SageMaker::Model |\n",
+  "wall_seconds": 5.0,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [],
+    "ap-east-1": [],
+    "ap-east-2": [],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [],
+    "ap-south-1": [],
+    "ap-south-2": [],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [],
+    "ap-southeast-4": [],
+    "ap-southeast-5": [],
+    "ap-southeast-6": [],
+    "ap-southeast-7": [],
+    "ca-central-1": [],
+    "ca-west-1": [
+     "AWS::SageMaker::Domain"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [],
+    "eu-north-1": [],
+    "eu-south-1": [],
+    "eu-south-2": [],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [],
+    "eusc-de-east-1": [
+     "AWS::SageMaker::Domain"
+    ],
+    "il-central-1": [],
+    "me-central-1": [
+     "AWS::SageMaker::Endpoint",
+     "AWS::SageMaker::Model"
+    ],
+    "me-south-1": [],
+    "mx-central-1": [
+     "AWS::SageMaker::Domain"
+    ],
+    "sa-east-1": [],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [
+     "AWS::SageMaker::Endpoint",
+     "AWS::SageMaker::Model"
+    ],
+    "us-gov-west-1": [],
+    "us-west-1": [],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "ml-platform",
+   "resources": [
+    "AWS::SageMaker::Endpoint",
+    "AWS::SageMaker::Model",
+    "AWS::SageMaker::Pipeline",
+    "AWS::SageMaker::Domain",
+    "AWS::ECR::Repository",
+    "AWS::EFS::FileSystem",
+    "AWS::Batch::JobQueue"
+   ]
+  },
+  "at": "2026-12-11T18:29:36Z"
+ },
+ "event-streaming": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- af-south-1 (Africa (Cape Town))\n- ap-east-1 (Asia Pacific (Hong Kong))\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-northeast-3 (Asia Pacific (Osaka))\n- ap-south-1 (Asia Pacific (Mumbai))\n- ap-south-2 (Asia Pacific (Hyderabad))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- ap-southeast-3 (Asia Pacific (Jakarta))\n- ca-central-1 (Canada (Central))\n- eu-central-1 (Europe (Frankfurt))\n- eu-central-2 (Europe (Zurich))\n- eu-north-1 (Europe (Stockholm))\n- eu-south-1 (Europe (Milan))\n- eu-south-2 (Europe (Spain))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- eu-west-3 (Europe (Paris))\n- sa-east-1 (South America (Sao Paulo))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| ap-east-2 | 1 | AWS::Pipes::Pipe |\n| ap-southeast-4 | 1 | AWS::Pipes::Pipe |\n| ap-southeast-5 | 1 | AWS::Pipes::Pipe |\n| ap-southeast-6 | 1 | AWS::Pipes::Pipe |\n| ap-southeast-7 | 1 | AWS::Pipes::Pipe |\n| ca-west-1 | 1 | AWS::Pipes::Pipe |\n| il-central-1 | 1 | AWS::Pipes::Pipe |\n| me-central-1 | 1 | AWS::MSK::ServerlessCluster |\n| me-south-1 | 1 | AWS::MSK::ServerlessCluster |\n| mx-central-1 | 1 | AWS::Pipes::Pipe |\n| us-west-1 | 1 | AWS::MSK::ServerlessCluster |\n| eusc-de-east-1 | 2 | AWS::MSK::ServerlessCluster, AWS::Pipes::Pipe |\n| us-gov-east-1 | 2 | AWS::MSK::ServerlessCluster, AWS::Pipes::Pipe |\n| us-gov-west-1 | 2 | AWS::MSK::ServerlessCluster, AWS::Pipes::Pipe |\n",
+  "wall_seconds": 5.3,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [],
+    "ap-east-1": [],
+    "ap-east-2": [
+     "AWS::Pipes::Pipe"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [],
+    "ap-south-1": [],
+    "ap-south-2": [],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [],
+    "ap-southeast-4": [
+     "AWS::Pipes::Pipe"
+    ],
+    "ap-southeast-5": [
+     "AWS::Pipes::Pipe"
+    ],
+    "ap-southeast-6": [
+     "AWS::Pipes::Pipe"
+    ],
+    "ap-southeast-7": [
+     "AWS::Pipes::Pipe"
+    ],
+    "ca-central-1": [],
+    "ca-west-1": [
+     "AWS::Pipes::Pipe"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [],
+    "eu-north-1": [],
+    "eu-south-1": [],
+    "eu-south-2": [],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [],
+    "eusc-de-east-1": [
+     "AWS::MSK::ServerlessCluster",
+     "AWS::Pipes::Pipe"
+    ],
+    "il-central-1": [
+     "AWS::Pipes::Pipe"
+    ],
+    "me-central-1": [
+     "AWS::MSK::ServerlessCluster"
+    ],
+    "me-south-1": [
+     "AWS::MSK::ServerlessCluster"
+    ],
+    "mx-central-1": [
+     "AWS::Pipes::Pipe"
+    ],
+    "sa-east-1": [],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [
+     "AWS::MSK::ServerlessCluster",
+     "AWS::Pipes::Pipe"
+    ],
+    "us-gov-west-1": [
+     "AWS::MSK::ServerlessCluster",
+     "AWS::Pipes::Pipe"
+    ],
+    "us-west-1": [
+     "AWS::MSK::ServerlessCluster"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "event-streaming",
+   "resources": [
+    "AWS::MSK::Cluster",
+    "AWS::MSK::ServerlessCluster",
+    "AWS::Kinesis::Stream",
+    "AWS::KinesisAnalyticsV2::Application",
+    "AWS::Events::EventBus",
+    "AWS::Pipes::Pipe",
+    "AWS::Scheduler::Schedule",
+    "AWS::Lambda::EventSourceMapping"
+   ]
+  },
+  "at": "2026-12-11T18:29:48Z"
+ },
+ "iot-telemetry": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- eu-central-1 (Europe (Frankfurt))\n- eu-west-1 (Europe (Ireland))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| ap-northeast-2 | 1 | AWS::Timestream::Table |\n| ap-south-1 | 1 | AWS::Grafana::Workspace |\n| ap-southeast-1 | 1 | AWS::Timestream::Table |\n| us-gov-west-1 | 1 | AWS::Grafana::Workspace |\n| ca-central-1 | 2 | AWS::Timestream::Table, AWS::Grafana::Workspace |\n| eu-west-2 | 2 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset |\n| af-south-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ap-east-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ap-east-2 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ap-northeast-3 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ap-south-2 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ap-southeast-3 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ap-southeast-4 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ap-southeast-5 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ap-southeast-6 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ap-southeast-7 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| ca-west-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| eu-central-2 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| eu-north-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| eu-south-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| eu-south-2 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| eu-west-3 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| eusc-de-east-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| il-central-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| me-central-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| me-south-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| mx-central-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| sa-east-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| us-gov-east-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n| us-west-1 | 3 | AWS::Timestream::Table, AWS::IoTSiteWise::Asset, AWS::Grafana::Workspace |\n",
+  "wall_seconds": 5.2,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-east-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-east-2": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [
+     "AWS::Timestream::Table"
+    ],
+    "ap-northeast-3": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-south-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-south-2": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-1": [
+     "AWS::Timestream::Table"
+    ],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-4": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-5": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-6": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-7": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "ca-central-1": [
+     "AWS::Timestream::Table",
+     "AWS::Grafana::Workspace"
+    ],
+    "ca-west-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-north-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-south-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-south-2": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-west-1": [],
+    "eu-west-2": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset"
+    ],
+    "eu-west-3": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "eusc-de-east-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "il-central-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "me-central-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "me-south-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "mx-central-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "sa-east-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "us-gov-west-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "us-west-1": [
+     "AWS::Timestream::Table",
+     "AWS::IoTSiteWise::Asset",
+     "AWS::Grafana::Workspace"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "iot-telemetry",
+   "resources": [
+    "AWS::IoT::TopicRule",
+    "AWS::IoT::Thing",
+    "AWS::Timestream::Table",
+    "AWS::IoTSiteWise::Asset",
+    "AWS::Kinesis::Stream",
+    "AWS::Grafana::Workspace",
+    "AWS::Lambda::Function"
+   ]
+  },
+  "at": "2026-12-11T18:30:00Z"
+ },
+ "kubernetes-platform": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- eu-central-1 (Europe (Frankfurt))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| af-south-1 | 1 | AWS::Grafana::Workspace |\n| ap-east-1 | 1 | AWS::Grafana::Workspace |\n| ap-east-2 | 1 | AWS::Grafana::Workspace |\n| ap-northeast-3 | 1 | AWS::Grafana::Workspace |\n| ap-south-1 | 1 | AWS::Grafana::Workspace |\n| ap-south-2 | 1 | AWS::Grafana::Workspace |\n| ap-southeast-3 | 1 | AWS::Grafana::Workspace |\n| ap-southeast-4 | 1 | AWS::Grafana::Workspace |\n| ap-southeast-5 | 1 | AWS::Grafana::Workspace |\n| ap-southeast-6 | 1 | AWS::Grafana::Workspace |\n| ap-southeast-7 | 1 | AWS::Grafana::Workspace |\n| ca-central-1 | 1 | AWS::Grafana::Workspace |\n| ca-west-1 | 1 | AWS::Grafana::Workspace |\n| eu-central-2 | 1 | AWS::Grafana::Workspace |\n| eu-north-1 | 1 | AWS::Grafana::Workspace |\n| eu-south-1 | 1 | AWS::Grafana::Workspace |\n| eu-south-2 | 1 | AWS::Grafana::Workspace |\n| eu-west-3 | 1 | AWS::Grafana::Workspace |\n| il-central-1 | 1 | AWS::Grafana::Workspace |\n| me-central-1 | 1 | AWS::Grafana::Workspace |\n| me-south-1 | 1 | AWS::Grafana::Workspace |\n| mx-central-1 | 1 | AWS::Grafana::Workspace |\n| sa-east-1 | 1 | AWS::Grafana::Workspace |\n| us-west-1 | 1 | AWS::Grafana::Workspace |\n| eusc-de-east-1 | 2 | AWS::EKS::FargateProfile, AWS::Grafana::Workspace |\n| us-gov-east-1 | 2 | AWS::EKS::FargateProfile, AWS::Grafana::Workspace |\n| us-gov-west-1 | 2 | AWS::EKS::FargateProfile, AWS::Grafana::Workspace |\n",
+  "wall_seconds": 5.1,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-east-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-east-2": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-south-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-south-2": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-4": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-5": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-6": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ap-southeast-7": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ca-central-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "ca-west-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-north-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-south-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-south-2": [
+     "AWS::Grafana::Workspace"
+    ],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [
+     "AWS::Grafana::Workspace"
+    ],
+    "eusc-de-east-1": [
+     "AWS::EKS::FargateProfile",
+     "AWS::Grafana::Workspace"
+    ],
+    "il-central-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "me-central-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "me-south-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "mx-central-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "sa-east-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [
+     "AWS::EKS::FargateProfile",
+     "AWS::Grafana::Workspace"
+    ],
+    "us-gov-west-1": [
+     "AWS::EKS::FargateProfile",
+     "AWS::Grafana::Workspace"
+    ],
+    "us-west-1": [
+     "AWS::Grafana::Workspace"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "kubernetes-platform",
+   "resources": [
+    "AWS::EKS::Cluster",
+    "AWS::EKS::Nodegroup",
+    "AWS::EKS::FargateProfile",
+    "AWS::ECR::Repository",
+    "AWS::APS::Workspace",
+    "AWS::Grafana::Workspace",
+    "AWS::FSx::FileSystem",
+    "AWS::ElasticLoadBalancingV2::LoadBalancer"
+   ]
+  },
+  "at": "2026-12-11T18:30:13Z"
+ },
+ "contact-center": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- ca-central-1 (Canada (Central))\n- eu-central-1 (Europe (Frankfurt))\n- eu-west-2 (Europe (London))\n- us-east-1 (US East (N. Virginia))\n- us-gov-west-1 (AWS GovCloud (US-West))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| ap-south-1 | 1 | AWS::Lex::Bot |\n| eu-west-1 | 1 | AWS::Connect::Instance |\n| af-south-1 | 2 | AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| ap-northeast-3 | 3 | AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| ap-southeast-5 | 3 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App |\n| eu-south-2 | 3 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App |\n| eu-west-3 | 3 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App |\n| il-central-1 | 3 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App |\n| me-south-1 | 3 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App |\n| sa-east-1 | 3 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App |\n| us-east-2 | 3 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App |\n| us-gov-east-1 | 3 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App |\n| ap-east-1 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::SES::ConfigurationSet |\n| ap-east-2 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| ap-south-2 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| ap-southeast-3 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| ap-southeast-4 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| ap-southeast-6 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| ap-southeast-7 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| ca-west-1 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| eu-central-2 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| eu-north-1 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| eu-south-1 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| eusc-de-east-1 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| me-central-1 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| mx-central-1 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n| us-west-1 | 4 | AWS::Connect::Instance, AWS::Lex::Bot, AWS::Pinpoint::App, AWS::KinesisVideo::Stream |\n",
+  "wall_seconds": 5.0,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "ap-east-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::SES::ConfigurationSet"
+    ],
+    "ap-east-2": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "ap-south-1": [
+     "AWS::Lex::Bot"
+    ],
+    "ap-south-2": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "ap-southeast-4": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "ap-southeast-5": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App"
+    ],
+    "ap-southeast-6": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "ap-southeast-7": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "ca-central-1": [],
+    "ca-west-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "eu-north-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "eu-south-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "eu-south-2": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App"
+    ],
+    "eu-west-1": [
+     "AWS::Connect::Instance"
+    ],
+    "eu-west-2": [],
+    "eu-west-3": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App"
+    ],
+    "eusc-de-east-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "il-central-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App"
+    ],
+    "me-central-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "me-south-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App"
+    ],
+    "mx-central-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "sa-east-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App"
+    ],
+    "us-east-1": [],
+    "us-east-2": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App"
+    ],
+    "us-gov-east-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App"
+    ],
+    "us-gov-west-1": [],
+    "us-west-1": [
+     "AWS::Connect::Instance",
+     "AWS::Lex::Bot",
+     "AWS::Pinpoint::App",
+     "AWS::KinesisVideo::Stream"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "contact-center",
+   "resources": [
+    "AWS::Connect::Instance",
+    "AWS::Lex::Bot",
+    "AWS::Pinpoint::App",
+    "AWS::SES::ConfigurationSet",
+    "AWS::Lambda::Function",
+    "AWS::DynamoDB::Table",
+    "AWS::KinesisVideo::Stream"
+   ]
+  },
+  "at": "2026-12-11T18:30:25Z"
+ },
+ "media-pipeline": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-south-1 (Asia Pacific (Mumbai))\n- eu-central-1 (Europe (Frankfurt))\n- eu-west-1 (Europe (Ireland))\n- us-east-1 (US East (N. Virginia))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| ap-southeast-1 | 1 | AWS::IVS::Channel |\n| ap-southeast-2 | 1 | AWS::IVS::Channel |\n| eu-north-1 | 1 | AWS::IVS::Channel |\n| eu-west-2 | 1 | AWS::IVS::Channel |\n| eu-west-3 | 1 | AWS::IVS::Channel |\n| sa-east-1 | 1 | AWS::IVS::Channel |\n| us-east-2 | 1 | AWS::IVS::Channel |\n| ca-central-1 | 2 | AWS::MediaLive::Channel, AWS::IVS::Channel |\n| us-west-1 | 2 | AWS::MediaLive::Channel, AWS::IVS::Channel |\n| ap-northeast-3 | 3 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::IVS::Channel |\n| ap-southeast-4 | 3 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::IVS::Channel |\n| af-south-1 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| ap-east-1 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| ap-east-2 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| ap-south-2 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| ap-southeast-3 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| ap-southeast-5 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| ap-southeast-6 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| ap-southeast-7 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| ca-west-1 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| eu-central-2 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| eu-south-1 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| eu-south-2 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| eusc-de-east-1 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| il-central-1 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| me-central-1 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| me-south-1 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| mx-central-1 | 4 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::IVS::Channel |\n| us-gov-east-1 | 5 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::CloudFront::Distribution, AWS::IVS::Channel |\n| us-gov-west-1 | 5 | AWS::MediaConvert::Queue, AWS::MediaLive::Channel, AWS::MediaPackage::Channel, AWS::CloudFront::Distribution, AWS::IVS::Channel |\n",
+  "wall_seconds": 5.1,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ap-east-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ap-east-2": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ap-south-1": [],
+    "ap-south-2": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ap-southeast-1": [
+     "AWS::IVS::Channel"
+    ],
+    "ap-southeast-2": [
+     "AWS::IVS::Channel"
+    ],
+    "ap-southeast-3": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ap-southeast-4": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ap-southeast-5": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ap-southeast-6": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ap-southeast-7": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ca-central-1": [
+     "AWS::MediaLive::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "ca-west-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "eu-north-1": [
+     "AWS::IVS::Channel"
+    ],
+    "eu-south-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "eu-south-2": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "eu-west-1": [],
+    "eu-west-2": [
+     "AWS::IVS::Channel"
+    ],
+    "eu-west-3": [
+     "AWS::IVS::Channel"
+    ],
+    "eusc-de-east-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "il-central-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "me-central-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "me-south-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "mx-central-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "sa-east-1": [
+     "AWS::IVS::Channel"
+    ],
+    "us-east-1": [],
+    "us-east-2": [
+     "AWS::IVS::Channel"
+    ],
+    "us-gov-east-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::CloudFront::Distribution",
+     "AWS::IVS::Channel"
+    ],
+    "us-gov-west-1": [
+     "AWS::MediaConvert::Queue",
+     "AWS::MediaLive::Channel",
+     "AWS::MediaPackage::Channel",
+     "AWS::CloudFront::Distribution",
+     "AWS::IVS::Channel"
+    ],
+    "us-west-1": [
+     "AWS::MediaLive::Channel",
+     "AWS::IVS::Channel"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "media-pipeline",
+   "resources": [
+    "AWS::MediaConvert::Queue",
+    "AWS::MediaLive::Channel",
+    "AWS::MediaPackage::Channel",
+    "AWS::CloudFront::Distribution",
+    "AWS::S3::Bucket",
+    "AWS::IVS::Channel",
+    "AWS::Lambda::Function"
+   ]
+  },
+  "at": "2026-12-11T18:30:37Z"
+ },
+ "security-baseline": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- af-south-1 (Africa (Cape Town))\n- ap-east-1 (Asia Pacific (Hong Kong))\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-northeast-2 (Asia Pacific (Seoul))\n- ap-south-1 (Asia Pacific (Mumbai))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- ca-central-1 (Canada (Central))\n- eu-central-1 (Europe (Frankfurt))\n- eu-north-1 (Europe (Stockholm))\n- eu-south-1 (Europe (Milan))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- eu-west-3 (Europe (Paris))\n- il-central-1 (Israel (Tel Aviv))\n- me-south-1 (Middle East (Bahrain))\n- sa-east-1 (South America (Sao Paulo))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-west-1 (US West (N. California))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| ap-northeast-3 | 1 | AWS::Detective::Graph |\n| us-gov-east-1 | 1 | AWS::Macie::Session |\n| us-gov-west-1 | 1 | AWS::Macie::Session |\n| ap-east-2 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| ap-south-2 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| ap-southeast-3 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| ap-southeast-4 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| ap-southeast-5 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| ap-southeast-7 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| ca-west-1 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| eu-central-2 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| eu-south-2 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| me-central-1 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| mx-central-1 | 2 | AWS::Macie::Session, AWS::Detective::Graph |\n| ap-southeast-6 | 3 | AWS::Macie::Session, AWS::Detective::Graph, AWS::InspectorV2::Filter |\n| eusc-de-east-1 | 3 | AWS::Macie::Session, AWS::Detective::Graph, AWS::InspectorV2::Filter |\n",
+  "wall_seconds": 5.0,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [],
+    "ap-east-1": [],
+    "ap-east-2": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [],
+    "ap-northeast-3": [
+     "AWS::Detective::Graph"
+    ],
+    "ap-south-1": [],
+    "ap-south-2": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "ap-southeast-4": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "ap-southeast-5": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "ap-southeast-6": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph",
+     "AWS::InspectorV2::Filter"
+    ],
+    "ap-southeast-7": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "ca-central-1": [],
+    "ca-west-1": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "eu-north-1": [],
+    "eu-south-1": [],
+    "eu-south-2": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [],
+    "eusc-de-east-1": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph",
+     "AWS::InspectorV2::Filter"
+    ],
+    "il-central-1": [],
+    "me-central-1": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "me-south-1": [],
+    "mx-central-1": [
+     "AWS::Macie::Session",
+     "AWS::Detective::Graph"
+    ],
+    "sa-east-1": [],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [
+     "AWS::Macie::Session"
+    ],
+    "us-gov-west-1": [
+     "AWS::Macie::Session"
+    ],
+    "us-west-1": [],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "security-baseline",
+   "resources": [
+    "AWS::GuardDuty::Detector",
+    "AWS::SecurityHub::Hub",
+    "AWS::Macie::Session",
+    "AWS::Config::ConfigRule",
+    "AWS::CloudTrail::Trail",
+    "AWS::KMS::Key",
+    "AWS::NetworkFirewall::Firewall",
+    "AWS::Detective::Graph",
+    "AWS::InspectorV2::Filter"
+   ]
+  },
+  "at": "2026-12-11T18:30:49Z"
+ },
+ "graph-and-search": {
+  "status": "complete",
+  "answer": "## Ready regions\n\n- ap-northeast-1 (Asia Pacific (Tokyo))\n- ap-south-1 (Asia Pacific (Mumbai))\n- ap-southeast-1 (Asia Pacific (Singapore))\n- ap-southeast-2 (Asia Pacific (Sydney))\n- ca-central-1 (Canada (Central))\n- eu-central-1 (Europe (Frankfurt))\n- eu-north-1 (Europe (Stockholm))\n- eu-west-1 (Europe (Ireland))\n- eu-west-2 (Europe (London))\n- sa-east-1 (South America (Sao Paulo))\n- us-east-1 (US East (N. Virginia))\n- us-east-2 (US East (Ohio))\n- us-west-2 (US West (Oregon))\n\n## Blocked regions\n\n| Region | Missing count | Missing resource types |\n| --- | --- | --- |\n| ap-east-1 | 1 | AWS::Location::PlaceIndex |\n| ap-northeast-2 | 1 | AWS::Location::PlaceIndex |\n| eu-south-2 | 1 | AWS::Amplify::App |\n| eu-west-3 | 1 | AWS::Location::PlaceIndex |\n| ap-northeast-3 | 2 | AWS::MemoryDB::Cluster, AWS::Location::PlaceIndex |\n| ap-southeast-5 | 2 | AWS::MemoryDB::Cluster, AWS::Amplify::App |\n| eu-south-1 | 2 | AWS::Neptune::DBCluster, AWS::Location::PlaceIndex |\n| us-gov-west-1 | 2 | AWS::AppSync::GraphQLApi, AWS::Amplify::App |\n| us-west-1 | 2 | AWS::DocDB::DBCluster, AWS::Location::PlaceIndex |\n| af-south-1 | 3 | AWS::MemoryDB::Cluster, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| ap-south-2 | 3 | AWS::MemoryDB::Cluster, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| ap-southeast-3 | 3 | AWS::MemoryDB::Cluster, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| ap-southeast-4 | 3 | AWS::MemoryDB::Cluster, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| ca-west-1 | 3 | AWS::MemoryDB::Cluster, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| eu-central-2 | 3 | AWS::MemoryDB::Cluster, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| il-central-1 | 3 | AWS::MemoryDB::Cluster, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| me-central-1 | 3 | AWS::MemoryDB::Cluster, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| me-south-1 | 3 | AWS::MemoryDB::Cluster, AWS::DocDB::DBCluster, AWS::Location::PlaceIndex |\n| us-gov-east-1 | 3 | AWS::AppSync::GraphQLApi, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| ap-southeast-7 | 4 | AWS::Neptune::DBCluster, AWS::MemoryDB::Cluster, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| eusc-de-east-1 | 4 | AWS::MemoryDB::Cluster, AWS::AppSync::GraphQLApi, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| ap-east-2 | 5 | AWS::Neptune::DBCluster, AWS::MemoryDB::Cluster, AWS::AppSync::GraphQLApi, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| ap-southeast-6 | 5 | AWS::Neptune::DBCluster, AWS::MemoryDB::Cluster, AWS::AppSync::GraphQLApi, AWS::Amplify::App, AWS::Location::PlaceIndex |\n| mx-central-1 | 5 | AWS::Neptune::DBCluster, AWS::MemoryDB::Cluster, AWS::AppSync::GraphQLApi, AWS::Amplify::App, AWS::Location::PlaceIndex |\n",
+  "wall_seconds": 5.0,
+  "cost_usd": 0,
+  "model_tokens": {
+   "input": 0,
+   "output": 0
+  },
+  "model_steps_in_pipeline": 0,
+  "reference_changed": false,
+  "attempt": 1,
+  "check": {
+   "ready": true,
+   "blocked": true,
+   "counts": true,
+   "pass": true,
+   "order": true,
+   "wrong_regions": []
+  },
+  "reference": {
+   "regions": {
+    "af-south-1": "Africa (Cape Town)",
+    "ap-east-1": "Asia Pacific (Hong Kong)",
+    "ap-east-2": "Asia Pacific (Taipei)",
+    "ap-northeast-1": "Asia Pacific (Tokyo)",
+    "ap-northeast-2": "Asia Pacific (Seoul)",
+    "ap-northeast-3": "Asia Pacific (Osaka)",
+    "ap-south-1": "Asia Pacific (Mumbai)",
+    "ap-south-2": "Asia Pacific (Hyderabad)",
+    "ap-southeast-1": "Asia Pacific (Singapore)",
+    "ap-southeast-2": "Asia Pacific (Sydney)",
+    "ap-southeast-3": "Asia Pacific (Jakarta)",
+    "ap-southeast-4": "Asia Pacific (Melbourne)",
+    "ap-southeast-5": "Asia Pacific (Malaysia)",
+    "ap-southeast-6": "Asia Pacific (New Zealand)",
+    "ap-southeast-7": "Asia Pacific (Thailand)",
+    "ca-central-1": "Canada (Central)",
+    "ca-west-1": "Canada West (Calgary)",
+    "eu-central-1": "Europe (Frankfurt)",
+    "eu-central-2": "Europe (Zurich)",
+    "eu-north-1": "Europe (Stockholm)",
+    "eu-south-1": "Europe (Milan)",
+    "eu-south-2": "Europe (Spain)",
+    "eu-west-1": "Europe (Ireland)",
+    "eu-west-2": "Europe (London)",
+    "eu-west-3": "Europe (Paris)",
+    "eusc-de-east-1": "AWS European Sovereign Cloud (Germany)",
+    "il-central-1": "Israel (Tel Aviv)",
+    "me-central-1": "Middle East (UAE)",
+    "me-south-1": "Middle East (Bahrain)",
+    "mx-central-1": "Mexico (Central)",
+    "sa-east-1": "South America (Sao Paulo)",
+    "us-east-1": "US East (N. Virginia)",
+    "us-east-2": "US East (Ohio)",
+    "us-gov-east-1": "AWS GovCloud (US-East)",
+    "us-gov-west-1": "AWS GovCloud (US-West)",
+    "us-west-1": "US West (N. California)",
+    "us-west-2": "US West (Oregon)"
+   },
+   "missing": {
+    "af-south-1": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "ap-east-1": [
+     "AWS::Location::PlaceIndex"
+    ],
+    "ap-east-2": [
+     "AWS::Neptune::DBCluster",
+     "AWS::MemoryDB::Cluster",
+     "AWS::AppSync::GraphQLApi",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "ap-northeast-1": [],
+    "ap-northeast-2": [
+     "AWS::Location::PlaceIndex"
+    ],
+    "ap-northeast-3": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Location::PlaceIndex"
+    ],
+    "ap-south-1": [],
+    "ap-south-2": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "ap-southeast-1": [],
+    "ap-southeast-2": [],
+    "ap-southeast-3": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "ap-southeast-4": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "ap-southeast-5": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App"
+    ],
+    "ap-southeast-6": [
+     "AWS::Neptune::DBCluster",
+     "AWS::MemoryDB::Cluster",
+     "AWS::AppSync::GraphQLApi",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "ap-southeast-7": [
+     "AWS::Neptune::DBCluster",
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "ca-central-1": [],
+    "ca-west-1": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "eu-central-1": [],
+    "eu-central-2": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "eu-north-1": [],
+    "eu-south-1": [
+     "AWS::Neptune::DBCluster",
+     "AWS::Location::PlaceIndex"
+    ],
+    "eu-south-2": [
+     "AWS::Amplify::App"
+    ],
+    "eu-west-1": [],
+    "eu-west-2": [],
+    "eu-west-3": [
+     "AWS::Location::PlaceIndex"
+    ],
+    "eusc-de-east-1": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::AppSync::GraphQLApi",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "il-central-1": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "me-central-1": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "me-south-1": [
+     "AWS::MemoryDB::Cluster",
+     "AWS::DocDB::DBCluster",
+     "AWS::Location::PlaceIndex"
+    ],
+    "mx-central-1": [
+     "AWS::Neptune::DBCluster",
+     "AWS::MemoryDB::Cluster",
+     "AWS::AppSync::GraphQLApi",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "sa-east-1": [],
+    "us-east-1": [],
+    "us-east-2": [],
+    "us-gov-east-1": [
+     "AWS::AppSync::GraphQLApi",
+     "AWS::Amplify::App",
+     "AWS::Location::PlaceIndex"
+    ],
+    "us-gov-west-1": [
+     "AWS::AppSync::GraphQLApi",
+     "AWS::Amplify::App"
+    ],
+    "us-west-1": [
+     "AWS::DocDB::DBCluster",
+     "AWS::Location::PlaceIndex"
+    ],
+    "us-west-2": []
+   }
+  },
+  "input": {
+   "id": "graph-and-search",
+   "resources": [
+    "AWS::Neptune::DBCluster",
+    "AWS::OpenSearchService::Domain",
+    "AWS::MemoryDB::Cluster",
+    "AWS::DocDB::DBCluster",
+    "AWS::AppSync::GraphQLApi",
+    "AWS::Amplify::App",
+    "AWS::Location::PlaceIndex"
+   ]
+  },
+  "at": "2026-12-11T18:31:02Z"
+ }
+}

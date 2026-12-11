@@ -1,0 +1,133 @@
+name: region-fit
+version: 0.1.0
+description: Find which AWS regions can host a stack. Takes the stack's CloudFormation
+  resource types, checks each one's availability in every AWS region, and reports
+  the regions that have them all and what each other region is missing.
+input:
+  type: RegionFitInput
+  input_schema:
+    type: object
+    properties:
+      resources:
+        type: array
+        items:
+          type: string
+    required:
+    - resources
+nodes:
+- id: list_regions
+  kind: external_call
+  source:
+    section: 1. List the regions
+  description: '1. List the regions: Fetch every AWS region so each can be checked
+    for the stack''s resource types.'
+  inputs:
+    request: pipeline.input
+  output: dict
+  mandatory: true
+  impl: extracted/list_regions.py:list_regions
+  retry:
+    max: 3
+    backoff: exponential
+  mcp:
+    server: aws
+    tool: aws___list_regions
+    args: {}
+- id: group_regions
+  kind: pure_function
+  source:
+    section: 2. Check availability, ten regions at a time
+  description: '2. Check availability, ten regions at a time: Split the region ids,
+    in the order returned, into groups of at most 10 so each availability call stays
+    within the tool''s limit. Its `items` are the `regions` values aws___get_regional_availability
+    is called with, one array per element.'
+  inputs:
+    request: pipeline.input
+    list_regions: list_regions.output
+  output:
+    items: list
+  output_schema:
+    type: object
+    properties:
+      items:
+        type: array
+        items:
+          type: array
+    required:
+    - items
+  mandatory: true
+  constants:
+    group_size: 10
+  constant_units:
+    group_size: count
+  impl: extracted/group_regions.py:group_regions
+- id: check_availability
+  kind: external_call
+  source:
+    section: 2. Check availability, ten regions at a time
+  description: '2. Check availability, ten regions at a time: Check which of the input''s
+    resource types are available in each group of regions.'
+  inputs:
+    request: pipeline.input
+    group_regions: group_regions.output.items
+    arg_filters: pipeline.input.resources
+  output: dict
+  mandatory: true
+  fan_out: true
+  impl: extracted/check_availability.py:check_availability
+  retry:
+    max: 3
+    backoff: exponential
+  mcp:
+    server: aws
+    tool: aws___get_regional_availability
+    args:
+      resource_type:
+        literal: cfn
+      regions: group_regions
+      filters: arg_filters
+- id: missing_by_region
+  kind: pure_function
+  source:
+    section: 3. Work out what each region is missing
+  description: '3. Work out what each region is missing: Mark each resource type missing
+    in each region when its status is anything other than isAvailableIn, keeping the
+    input''s order. `check_availability` is a list with one result per element of
+    `group_regions`, in the same order; a result does not carry its element.'
+  inputs:
+    request: pipeline.input
+    check_availability: check_availability.output
+  output:
+    missing_by_region: Any
+  mandatory: true
+  impl: extracted/missing_by_region.py:missing_by_region
+- id: write_report
+  kind: pure_function
+  source:
+    section: 4. Write the report
+  description: '4. Write the report: Render the ready regions with long names and
+    the blocked regions table sorted by missing count, then region id.'
+  inputs:
+    request: pipeline.input
+    missing_by_region: missing_by_region.output
+    list_regions: list_regions.output
+  output:
+    report: Any
+  mandatory: true
+  impl: extracted/write_report.py:write_report
+edges:
+- from: list_regions
+  to: group_regions
+- from: group_regions
+  to: check_availability
+  fan_out: true
+- from: check_availability
+  to: missing_by_region
+- from: missing_by_region
+  to: write_report
+- from: list_regions
+  to: write_report
+entry_nodes:
+- list_regions
+exit_nodes:
+- write_report

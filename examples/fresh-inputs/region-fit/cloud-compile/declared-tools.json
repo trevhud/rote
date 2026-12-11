@@ -1,0 +1,12 @@
+[
+ {
+  "server": "aws",
+  "tool": "aws___get_regional_availability",
+  "output_schema": null
+ },
+ {
+  "server": "aws",
+  "tool": "aws___list_regions",
+  "output_schema": null
+ }
+]

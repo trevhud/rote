@@ -1,0 +1,58 @@
+{
+  "driver": "api",
+  "metadata": {
+    "cache_read_tokens": 73992,
+    "cache_write_tokens": 9249,
+    "duration_ms": 57310,
+    "input_tokens": 13480,
+    "num_turns": 11,
+    "output_tokens": 11840,
+    "repair_rounds": 1,
+    "usage_complete": false,
+    "usage_source": "generations"
+  },
+  "schema_version": 1,
+  "usage": {
+    "complete": false,
+    "missing": [
+      "decider: the clef model records its cost, not its tokens",
+      "agent: the api driver's usage is incomplete"
+    ],
+    "stages": [
+      {
+        "reason": "the clef model records its cost, not its tokens",
+        "stage": "decider",
+        "status": "unavailable",
+        "tokens": null
+      },
+      {
+        "stage": "structure",
+        "status": "measured",
+        "tokens": {
+          "cache_read": 0,
+          "cache_write": 0,
+          "input": 22491,
+          "output": 16129
+        }
+      },
+      {
+        "reason": "the api driver's usage is incomplete",
+        "stage": "agent",
+        "status": "partial",
+        "tokens": {
+          "cache_read": 73992,
+          "cache_write": 9249,
+          "input": 13480,
+          "output": 11840
+        }
+      }
+    ],
+    "status": "partial",
+    "tokens": {
+      "cache_read": 73992,
+      "cache_write": 9249,
+      "input": 35971,
+      "output": 27969
+    }
+  }
+}

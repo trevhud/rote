@@ -1,0 +1,20 @@
+[
+  {
+    "node": "group_regions",
+    "status": "checked",
+    "cases": 10,
+    "reason": ""
+  },
+  {
+    "node": "missing_by_region",
+    "status": "checked",
+    "cases": 10,
+    "reason": ""
+  },
+  {
+    "node": "write_report",
+    "status": "checked",
+    "cases": 7,
+    "reason": ""
+  }
+]

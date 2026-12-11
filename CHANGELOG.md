@@ -11,6 +11,22 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
 
 ### Added
 
+- `rote eval --run` reports model tokens for both sides. Its Measured table
+  has a "Model tokens per run" row: every token an agent run used (input,
+  cache writes, cache reads and output, since a prompt-cached run holds
+  almost all of its input in the cache buckets) beside the tokens the
+  compiled pipeline's judges and agent loops used, which is 0 for a pipeline
+  with no model step. An agent run that reported no usage shows a dash,
+  never a zero.
+- `examples/fresh-inputs/` measures three skills before and after compiling,
+  on twelve inputs each that the compile never saw, with one acceptance check
+  for both sides. Two of the skills are new examples on public MCP servers
+  that need no login: `region-fit` (which AWS regions can host a stack) and
+  `license-check` (a license policy over a shortlist of Hugging Face models).
+  As agents the three cost 22,000 to 38,000 model tokens a run and pass 9 to
+  12 of 12. Compiled on rote cloud they make no model call and pass 12 of 12.
+  `python run.py local <skill>` runs a compiled pipeline on your own machine
+  with no model, no key and no account.
 - A compile for a TypeScript runtime (cloudflare, inngest, dbos-ts, and so
   every rote cloud compile) writes each code step in TypeScript too. Until
   now those runtimes got a stub for every `pure_function`, so a skill
@@ -66,6 +82,16 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
   answers the wordings someone thought of.
 
 ### Fixed
+
+- A compile waits before it asks a rate-limited call again. On the parallel
+  path a call that failed was asked again at once, which is right for a bad
+  answer and wrong for a 429: two compiles that shared one model gateway
+  each had every call refused twice within a second, and one compile died.
+  The api driver now says when a failure is one a wait can cure (a rate
+  limit, an overloaded or unreachable provider, from the SDK's own status),
+  and the generator waits 5, 15 and then 30 seconds, each stretched by up to
+  half at random, before the same call goes out again on the same lane and
+  model. Such a wait does not spend one of the call's two tries.
 
 - A compile on the `api` driver (and so every rote cloud compile) failed in
   the structure pass with "The compiled grammar is too large": the Messages

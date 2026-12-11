@@ -1,0 +1,95 @@
+name: license-check
+version: 0.1.0
+description: Check a shortlist of Hugging Face models against the company's model
+  license policy. Looks up each model's license and whether it is gated, and returns
+  a verdict for each one.
+input:
+  type: LicenseCheckInput
+  input_schema:
+    type: object
+    properties:
+      models:
+        type: array
+        items:
+          type: string
+    required:
+    - models
+nodes:
+- id: lookup_models
+  kind: external_call
+  source:
+    section: 1. Look the models up
+  description: '1. Look the models up: Fetch the card details of every shortlisted
+    model from the Hub in one call, so each model''s license and gating status can
+    be read.'
+  inputs:
+    request: pipeline.input
+    arg_repo_ids: pipeline.input.models
+  output: dict
+  mandatory: true
+  impl: extracted/lookup_models.py:lookup_models
+  retry:
+    max: 3
+    backoff: exponential
+  mcp:
+    server: huggingface
+    tool: hub_repo_details
+    args:
+      repo_ids: arg_repo_ids
+      repo_type:
+        literal: model
+- id: parse_sections
+  kind: pure_function
+  source:
+    section: 1. Look the models up
+  description: '1. Look the models up: Pair each markdown section with the input model
+    id at the same position and extract its license id, gated flag, and whether an
+    Error line is present.'
+  inputs:
+    request: pipeline.input
+    lookup_models: lookup_models.output
+  output:
+    model_facts: Any
+  mandatory: true
+  impl: extracted/parse_sections.py:parse_sections
+- id: decide_verdicts
+  kind: pure_function
+  source:
+    section: 2. Decide each model's verdict
+  description: '2. Decide each model''s verdict: Apply the ordered verdict rules to
+    each model''s extracted facts to produce its verdict, using the approved license
+    list and the non-commercial marker.'
+  inputs:
+    request: pipeline.input
+    parse_sections: parse_sections.output
+  output:
+    verdict_rows: Any
+  mandatory: true
+  constants:
+    approved_license_ids: apache-2.0, mit, bsd-2-clause, bsd-3-clause, cc0-1.0, cc-by-4.0
+    non_commercial_marker: -nc
+  impl: extracted/decide_verdicts.py:decide_verdicts
+- id: write_report
+  kind: pure_function
+  source:
+    section: 3. Write the report
+  description: '3. Write the report: Render the verdict rows as the markdown table
+    with one row per model and the one-line totals.'
+  inputs:
+    request: pipeline.input
+    decide_verdicts: decide_verdicts.output
+  output:
+    report: Any
+  mandatory: true
+  impl: extracted/write_report.py:write_report
+edges:
+- from: lookup_models
+  to: parse_sections
+- from: parse_sections
+  to: decide_verdicts
+- from: decide_verdicts
+  to: write_report
+entry_nodes:
+- lookup_models
+exit_nodes:
+- write_report

@@ -1,0 +1,165 @@
+list_regions:
+  description: Calls the aws___list_regions tool and returns its decoded result, a
+    list of AWS regions each with a region id and a long name.
+  output_schema:
+    type: array
+    items:
+      type: object
+      properties:
+        region_id:
+          type: string
+          description: Region id such as us-east-1
+        region_long_name:
+          type: string
+          description: Human-readable region name
+      required:
+      - region_id
+      - region_long_name
+    description: 'Decoded tool result: list of regions, inferred from the skill''s
+      content.result list'
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: &id001
+          resources:
+            type: array
+            items: &id003
+              type: string
+        required: &id002
+        - resources
+group_regions:
+  description: Splits the region ids from the region list into groups of at most 10,
+    in the order the list gave them, returned as an object whose items array holds
+    one group per entry.
+  output_schema:
+    type: object
+    properties:
+      items:
+        type: array
+        items:
+          type: array
+    required:
+    - items
+  output:
+    items: list
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      list_regions: {}
+check_availability:
+  description: Calls the AWS regional availability tool once per group of up to 10
+    regions for the input's CloudFormation resource types and returns the decoded
+    result.
+  output_schema:
+    type: object
+    properties:
+      content:
+        type: object
+        properties:
+          result:
+            type: object
+            properties:
+              cfn_resources:
+                type: object
+                properties: {}
+                description: Maps each resource type to an object of region id to
+                  status; a single-region group gives the status string itself in
+                  place of that object
+            description: Result of the availability lookup
+            required:
+            - cfn_resources
+        description: Decoded tool answer, parsed from the JSON text
+        required:
+        - result
+    required:
+    - content
+  output:
+    content: dict
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      group_regions:
+        type: array
+      arg_filters:
+        type: array
+        items: *id003
+missing_by_region:
+  description: For each region, lists the resource types that are missing there, in
+    the order the input gave them, counting any status other than isAvailableIn as
+    missing.
+  output_schema:
+    type: object
+    properties: &id004
+      missing_by_region:
+        type: array
+        items:
+          type: object
+          properties:
+            region_id:
+              type: string
+              description: AWS region id
+            missing:
+              type: array
+              items:
+                type: string
+              description: Missing resource types, in input order
+            missing_count:
+              type: integer
+              description: Number of missing resource types
+            row:
+              type: object
+              properties: {}
+              description: The region's availability record, carried whole
+          required:
+          - region_id
+          - missing
+          - missing_count
+          - row
+        description: One entry per region with its missing resource types
+    required: &id005
+    - missing_by_region
+  output:
+    missing_by_region: list
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      check_availability: {}
+write_report:
+  description: Builds the markdown report listing ready regions as bullets and blocked
+    regions as a table sorted by missing count then region id.
+  output_schema:
+    type: object
+    properties:
+      report:
+        type: string
+        description: Markdown with Ready regions bullets and Blocked regions table
+    required:
+    - report
+  output:
+    report: str
+  input_schema:
+    type: object
+    properties:
+      request:
+        type: object
+        properties: *id001
+        required: *id002
+      missing_by_region:
+        type: object
+        properties: *id004
+        required: *id005
+      list_regions: {}

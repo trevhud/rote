@@ -1,0 +1,240 @@
+{
+ "check_availability": {
+  "description": "Calls the AWS regional availability tool once per group of up to 10 regions for the input's CloudFormation resource types and returns the decoded result.",
+  "output_fields": [
+   {
+    "description": "Decoded tool answer, parsed from the JSON text",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "content",
+    "required": true,
+    "type": "object"
+   },
+   {
+    "description": "Result of the availability lookup",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "content.result",
+    "required": true,
+    "type": "object"
+   },
+   {
+    "description": "Maps each resource type to an object of region id to status; a single-region group gives the status string itself in place of that object",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "content.result.cfn_resources",
+    "required": true,
+    "type": "object"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "content": {
+     "description": "Decoded tool answer, parsed from the JSON text",
+     "properties": {
+      "result": {
+       "description": "Result of the availability lookup",
+       "properties": {
+        "cfn_resources": {
+         "description": "Maps each resource type to an object of region id to status; a single-region group gives the status string itself in place of that object",
+         "properties": {},
+         "type": "object"
+        }
+       },
+       "required": [
+        "cfn_resources"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "content"
+   ],
+   "type": "object"
+  }
+ },
+ "group_regions": {
+  "description": "Splits the region ids from the region list into groups of at most 10, in the order the list gave them, returned as an object whose items array holds one group per entry."
+ },
+ "list_regions": {
+  "description": "Calls the aws___list_regions tool and returns its decoded result, a list of AWS regions each with a region id and a long name.",
+  "output_fields": [
+   {
+    "description": "Decoded tool result: list of regions, inferred from the skill's content.result list",
+    "enum": [],
+    "items": "object",
+    "nullable": false,
+    "path": "",
+    "required": true,
+    "type": "array"
+   },
+   {
+    "description": "Region id such as us-east-1",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "[].region_id",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "Human-readable region name",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "[].region_long_name",
+    "required": true,
+    "type": "string"
+   }
+  ],
+  "output_schema": {
+   "description": "Decoded tool result: list of regions, inferred from the skill's content.result list",
+   "items": {
+    "properties": {
+     "region_id": {
+      "description": "Region id such as us-east-1",
+      "type": "string"
+     },
+     "region_long_name": {
+      "description": "Human-readable region name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "region_id",
+     "region_long_name"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  }
+ },
+ "missing_by_region": {
+  "description": "For each region, lists the resource types that are missing there, in the order the input gave them, counting any status other than isAvailableIn as missing.",
+  "output_fields": [
+   {
+    "description": "One entry per region with its missing resource types",
+    "enum": [],
+    "items": "object",
+    "nullable": false,
+    "path": "missing_by_region",
+    "required": true,
+    "type": "array"
+   },
+   {
+    "description": "AWS region id",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "missing_by_region[].region_id",
+    "required": true,
+    "type": "string"
+   },
+   {
+    "description": "Missing resource types, in input order",
+    "enum": [],
+    "items": "string",
+    "nullable": false,
+    "path": "missing_by_region[].missing",
+    "required": true,
+    "type": "array"
+   },
+   {
+    "description": "Number of missing resource types",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "missing_by_region[].missing_count",
+    "required": true,
+    "type": "integer"
+   },
+   {
+    "description": "The region's availability record, carried whole",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "missing_by_region[].row",
+    "required": true,
+    "type": "object"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "missing_by_region": {
+     "description": "One entry per region with its missing resource types",
+     "items": {
+      "properties": {
+       "missing": {
+        "description": "Missing resource types, in input order",
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "missing_count": {
+        "description": "Number of missing resource types",
+        "type": "integer"
+       },
+       "region_id": {
+        "description": "AWS region id",
+        "type": "string"
+       },
+       "row": {
+        "description": "The region's availability record, carried whole",
+        "properties": {},
+        "type": "object"
+       }
+      },
+      "required": [
+       "region_id",
+       "missing",
+       "missing_count",
+       "row"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "missing_by_region"
+   ],
+   "type": "object"
+  }
+ },
+ "write_report": {
+  "description": "Builds the markdown report listing ready regions as bullets and blocked regions as a table sorted by missing count then region id.",
+  "output_fields": [
+   {
+    "description": "Markdown with Ready regions bullets and Blocked regions table",
+    "enum": [],
+    "items": "",
+    "nullable": false,
+    "path": "report",
+    "required": true,
+    "type": "string"
+   }
+  ],
+  "output_schema": {
+   "properties": {
+    "report": {
+     "description": "Markdown with Ready regions bullets and Blocked regions table",
+     "type": "string"
+    }
+   },
+   "required": [
+    "report"
+   ],
+   "type": "object"
+  }
+ }
+}

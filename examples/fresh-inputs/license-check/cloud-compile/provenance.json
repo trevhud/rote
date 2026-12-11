@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "skill_md_sha256": "a3b6c349d2e1d7eb617b105a967874acd326b602539f2362404f9493d3e0d0fc",
+  "sections": {
+    "": "44278ed3059936d0721a20df43f3b694003516fd100499f42f5ec42015d32ffe",
+    "1. Look the models up": "9b82650fee8c6735d6e4803a59020b5d9ba3b06613e8e384441941949743b4ff",
+    "2. Decide each model's verdict": "f84e4d04d075463d06d07832bd103c3aa234680411b3bfadb6a81c42a85c0fa2",
+    "3. Write the report": "b760e66076cb88d790c86387d8fda7641a074ca2c973cc382bd849b8853e19cd",
+    "License check": "8a428dc1be5cd268e3cba7a3f1aa6a6903328fd9ffe20f088971ab3599994910",
+    "Tools": "0b27734b46fbf7ef264d7dcff4505a08b8773717141fac872ecc4d1c686ca54c",
+    "huggingface": "2db4bb6dec599faa74f36568f6613e328cf54b6dfe771fdb756cba6fc723c08d"
+  },
+  "nodes": {
+    "decide_verdicts": {
+      "section": "2. Decide each model's verdict",
+      "content_hash": "f84e4d04d075463d06d07832bd103c3aa234680411b3bfadb6a81c42a85c0fa2"
+    },
+    "lookup_models": {
+      "section": "1. Look the models up",
+      "content_hash": "9b82650fee8c6735d6e4803a59020b5d9ba3b06613e8e384441941949743b4ff"
+    },
+    "parse_sections": {
+      "section": "1. Look the models up",
+      "content_hash": "9b82650fee8c6735d6e4803a59020b5d9ba3b06613e8e384441941949743b4ff"
+    },
+    "write_report": {
+      "section": "3. Write the report",
+      "content_hash": "b760e66076cb88d790c86387d8fda7641a074ca2c973cc382bd849b8853e19cd"
+    }
+  }
+}

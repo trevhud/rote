@@ -99,8 +99,9 @@ examples/docs-digest/
 
 ## On fresh inputs, compiled on rote cloud
 
-[`fresh-inputs/`](fresh-inputs/) is a before-and-after record on twelve
-inputs the compile never saw, with one acceptance check for both sides: the
-skill as an agent on Haiku 5.5 and Sonnet 5.5, and the pipeline rote cloud
-compiled from it. It holds the inputs, the check, the scripts and every
-answer.
+[`../fresh-inputs/`](../fresh-inputs/) is a before-and-after record of this
+skill and two others on twelve inputs the compile never saw, with one
+acceptance check for both sides: the skill as an agent on Haiku 5.5 and
+Sonnet 5.5, and the pipeline rote cloud compiled from it. It holds the
+inputs, the check, the script and every answer, and one command runs the
+compiled side on your machine.

@@ -1042,6 +1042,36 @@ def _mean_range(values: list[float]) -> str:
     return f"{mean(values):.1f} (min {min(values):.1f}, max {max(values):.1f})"
 
 
+def run_tokens(run: MeasuredRun, *, pipeline: bool) -> int | None:
+    """Every model token one run used: input, cache writes, cache reads, output.
+
+    An agent run reports its own four buckets (a prompt-cached run holds
+    almost all of its input in the two cache buckets), and ``None`` when it
+    reported none of them: an unknown is never shown as zero. A pipeline
+    run's tokens are its judges' and agent loops' usage rows, so a pipeline
+    with no model step is 0, and one with a row that reports no count is
+    unknown too.
+    """
+    if pipeline:
+        keys = ("input_tokens", "cache_write_tokens", "cache_read_tokens", "output_tokens")
+        if any(all(row.get(key) is None for key in keys) for row in run.judge_usage):
+            return None  # a model call that reported no usage
+        return sum(row.get(key) or 0 for row in run.judge_usage for key in keys)
+    own = (run.input_tokens, run.cache_creation_tokens, run.cache_read_tokens, run.output_tokens)
+    if all(count is None for count in own):
+        return None
+    return sum(count or 0 for count in own)
+
+
+def _token_range(runs: Sequence[MeasuredRun], *, pipeline: bool) -> str:
+    counts = [c for c in (run_tokens(run, pipeline=pipeline) for run in runs) if c is not None]
+    if not counts:
+        return "—"
+    if len(counts) == 1:
+        return f"{counts[0]:,}"
+    return f"{mean(counts):,.0f} (min {min(counts):,}, max {max(counts):,})"
+
+
 def render_measured_markdown(result: EmpiricalResult, catalog: PricingCatalog) -> str:
     """The scorecard's measured section, appended after the static one."""
     lines = [f"## Measured ({result.trials} trial{'s' if result.trials != 1 else ''} per side)", ""]
@@ -1065,6 +1095,10 @@ def render_measured_markdown(result: EmpiricalResult, catalog: PricingCatalog) -
         "| Cost per run (USD) | "
         + (f"{mean(skill_costs):.3f} (list-price notional)" if skill_costs else "—")
         + f" | {pipe_cost:.4f} (measured judge usage, live prices) |"
+    )
+    lines.append(
+        "| Model tokens per run | "
+        f"{_token_range(skill_ok, pipeline=False)} | {_token_range(pipe_ok, pipeline=True)} |"
     )
     skill_turns = [float(r.turns) for r in skill_ok if r.turns]
     lines.append(f"| Agent turns | {_mean_range(skill_turns)} | — |")

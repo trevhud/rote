@@ -1,0 +1,1 @@
+{"resources": ["AWS::Lambda::Function", "AWS::DynamoDB::Table", "AWS::AppRunner::Service", "AWS::Bedrock::Agent"]}

@@ -1,0 +1,14 @@
+[
+ {"id": "serverless-api", "resources": ["AWS::Lambda::Function", "AWS::ApiGatewayV2::Api", "AWS::DynamoDB::Table", "AWS::SQS::Queue", "AWS::Cognito::UserPool", "AWS::CloudFront::Distribution", "AWS::WAFv2::WebACL"]},
+ {"id": "container-web", "resources": ["AWS::ECS::Service", "AWS::ECS::TaskDefinition", "AWS::ElasticLoadBalancingV2::LoadBalancer", "AWS::ECR::Repository", "AWS::RDS::DBCluster", "AWS::ElastiCache::ReplicationGroup", "AWS::AppRunner::Service", "AWS::ServiceDiscovery::Service"]},
+ {"id": "data-lake", "resources": ["AWS::S3::Bucket", "AWS::Glue::Job", "AWS::Glue::Crawler", "AWS::Athena::WorkGroup", "AWS::LakeFormation::Permissions", "AWS::KinesisFirehose::DeliveryStream", "AWS::Redshift::Cluster", "AWS::QuickSight::Dashboard"]},
+ {"id": "genai-app", "resources": ["AWS::Bedrock::Agent", "AWS::Bedrock::KnowledgeBase", "AWS::Bedrock::Guardrail", "AWS::OpenSearchServerless::Collection", "AWS::Lambda::Function", "AWS::S3::Bucket", "AWS::StepFunctions::StateMachine"]},
+ {"id": "ml-platform", "resources": ["AWS::SageMaker::Endpoint", "AWS::SageMaker::Model", "AWS::SageMaker::Pipeline", "AWS::SageMaker::Domain", "AWS::ECR::Repository", "AWS::EFS::FileSystem", "AWS::Batch::JobQueue"]},
+ {"id": "event-streaming", "resources": ["AWS::MSK::Cluster", "AWS::MSK::ServerlessCluster", "AWS::Kinesis::Stream", "AWS::KinesisAnalyticsV2::Application", "AWS::Events::EventBus", "AWS::Pipes::Pipe", "AWS::Scheduler::Schedule", "AWS::Lambda::EventSourceMapping"]},
+ {"id": "iot-telemetry", "resources": ["AWS::IoT::TopicRule", "AWS::IoT::Thing", "AWS::Timestream::Table", "AWS::IoTSiteWise::Asset", "AWS::Kinesis::Stream", "AWS::Grafana::Workspace", "AWS::Lambda::Function"]},
+ {"id": "kubernetes-platform", "resources": ["AWS::EKS::Cluster", "AWS::EKS::Nodegroup", "AWS::EKS::FargateProfile", "AWS::ECR::Repository", "AWS::APS::Workspace", "AWS::Grafana::Workspace", "AWS::FSx::FileSystem", "AWS::ElasticLoadBalancingV2::LoadBalancer"]},
+ {"id": "contact-center", "resources": ["AWS::Connect::Instance", "AWS::Lex::Bot", "AWS::Pinpoint::App", "AWS::SES::ConfigurationSet", "AWS::Lambda::Function", "AWS::DynamoDB::Table", "AWS::KinesisVideo::Stream"]},
+ {"id": "media-pipeline", "resources": ["AWS::MediaConvert::Queue", "AWS::MediaLive::Channel", "AWS::MediaPackage::Channel", "AWS::CloudFront::Distribution", "AWS::S3::Bucket", "AWS::IVS::Channel", "AWS::Lambda::Function"]},
+ {"id": "security-baseline", "resources": ["AWS::GuardDuty::Detector", "AWS::SecurityHub::Hub", "AWS::Macie::Session", "AWS::Config::ConfigRule", "AWS::CloudTrail::Trail", "AWS::KMS::Key", "AWS::NetworkFirewall::Firewall", "AWS::Detective::Graph", "AWS::InspectorV2::Filter"]},
+ {"id": "graph-and-search", "resources": ["AWS::Neptune::DBCluster", "AWS::OpenSearchService::Domain", "AWS::MemoryDB::Cluster", "AWS::DocDB::DBCluster", "AWS::AppSync::GraphQLApi", "AWS::Amplify::App", "AWS::Location::PlaceIndex"]}
+]

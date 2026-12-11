@@ -1,0 +1,81 @@
+{
+  "_note": "The tools/list entry of the tool this skill calls, from https://huggingface.co/mcp (huggingface) on 2026-12-11. rote compile grounds tool arguments in it for a server it cannot list live; a live tools/list wins.",
+  "servers": {
+    "huggingface": {
+      "tools": [
+        {
+          "name": "hub_repo_details",
+          "title": "Hub Repository Details",
+          "description": "Get details for one or more Hugging Face repos (model, dataset, or space): card metadata, license, downloads, files, Space hardware/status, dataset configs, splits, columns and preview rows. Auto-detects type unless specified. For datasets, use operations: overview, dataset_structure, dataset_preview. Use dataset_structure first to discover configs, splits, sizes, and schema. Use dataset_preview only when config and split are known, unless the dataset has a single config/split.",
+          "inputSchema": {
+            "type": "object",
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "properties": {
+              "repo_ids": {
+                "minItems": 1,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Repo IDs for (models|dataset/space) - usually in author/name format (e.g. openai/gpt-oss-120b)"
+              },
+              "repo_type": {
+                "description": "Specify lookup type; otherwise auto-detects",
+                "type": "string",
+                "enum": [
+                  "model",
+                  "dataset",
+                  "space"
+                ]
+              },
+              "operations": {
+                "description": "Details to return. Defaults to [\"overview\"]. For datasets, prefer [\"overview\", \"dataset_structure\"] first; then call [\"dataset_preview\"] with config and split.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "overview",
+                    "dataset_structure",
+                    "dataset_preview"
+                  ]
+                }
+              },
+              "config": {
+                "description": "Dataset Viewer config. Required for dataset_preview when the dataset has multiple config/split options. Discover via dataset_structure.",
+                "type": "string"
+              },
+              "split": {
+                "description": "Dataset Viewer split. Required for dataset_preview when the dataset has multiple config/split options. Discover via dataset_structure.",
+                "type": "string"
+              },
+              "offset": {
+                "description": "Row offset for dataset_preview. Defaults to 0.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "limit": {
+                "description": "Row count for dataset_preview. Defaults to 5 and is clamped to 1-100.",
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "repo_ids"
+            ]
+          },
+          "annotations": {
+            "title": "Hub Repository Details",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "openWorldHint": true
+          }
+        }
+      ]
+    }
+  }
+}

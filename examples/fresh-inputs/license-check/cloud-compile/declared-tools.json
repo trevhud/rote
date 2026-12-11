@@ -1,0 +1,7 @@
+[
+ {
+  "server": "huggingface",
+  "tool": "hub_repo_details",
+  "output_schema": null
+ }
+]

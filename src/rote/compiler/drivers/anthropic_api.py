@@ -242,6 +242,30 @@ async def _streamed_message(client: Any, request_kwargs: dict[str, Any]) -> Any:
         return await stream.get_final_message()
 
 
+#: The HTTP statuses a wait can cure: request timeout, conflict, too early,
+#: rate limit, and any server error (529 is Anthropic's overloaded).
+_TRANSIENT_STATUSES = frozenset({408, 409, 425, 429})
+#: The same failures as the API names them in an error body.
+_TRANSIENT_ERROR_TYPES = frozenset({"rate_limit_error", "overloaded_error", "api_error"})
+
+
+def _transient(error: BaseException) -> bool:
+    """Whether the SDK's failure is one the same request can outlive: a
+    retryable status, or no answer at all (a dropped or timed-out connection)."""
+    import anthropic
+
+    # A streamed request that fails after its 200 carries the failure in an
+    # error event, so the status says 200 and the body names the error.
+    body = getattr(error, "body", None)
+    named = body.get("error") if isinstance(body, dict) else None
+    if isinstance(named, dict) and named.get("type") in _TRANSIENT_ERROR_TYPES:
+        return True
+    status = getattr(error, "status_code", None)
+    if isinstance(status, int):
+        return status in _TRANSIENT_STATUSES or status >= 500
+    return isinstance(error, anthropic.APIConnectionError)
+
+
 #: The prompt cache breakpoint rote sets (5-minute TTL; reads bill at a
 #: tenth of the input rate on Sonnet 4.6, writes at 1.25x).
 #: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
@@ -534,7 +558,9 @@ class AnthropicApiDriver(CompilerDriver):
                 },
             )
         except Exception as e:  # noqa: BLE001 (any SDK failure is this call's)
-            raise DriverError(f"Anthropic API call failed for {request.label}: {e}") from e
+            raise DriverError(
+                f"Anthropic API call failed for {request.label}: {e}", transient=_transient(e)
+            ) from e
         finally:
             await client.close()
         totals = usage_buckets(message.usage)
