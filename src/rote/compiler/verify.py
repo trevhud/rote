@@ -48,7 +48,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 
@@ -66,7 +66,8 @@ from rote.compiler.prefix import (
     OPTIONAL_INPUT_REQUIRED,
     PrefixRun,
     omission_findings,
-    run_prefix,
+    run_more_samples,
+    run_prefix_reading,
 )
 from rote.compiler.provenance import (
     PROVENANCE_NODE,
@@ -1392,39 +1393,63 @@ def _verify(
         # even though its impl is what runs.
         findings += unbound_tool_findings(pipeline, skill_dir, grounding.tools)
         field_findings, field_questions = result_field_checks(
-            called, grounding.tools, grounding.observations
+            called, grounding.tools, grounding.all_observations()
         )
         findings += field_findings
         findings += unserved_loop_tool_findings(
             pipeline, skill_dir, grounding.tools, grounding.unlisted
         )
-        questions = contract_questions(called, skill_dir, grounding) + [
+        questions = [
             ContractQuestion(node_id, text)
             for node_id, text in [*tool_questions(called, grounding.tools), *field_questions]
         ]
         if run_tests and grounding.sample is not None:
-            prefix = run_prefix(
+            # Read-only tool calls no baseline recorded are made for real
+            # (rote.compiler.live_reads), so the code that reads a tool's
+            # answer runs on the answer, and on every sample the skill ships.
+            prefix = run_prefix_reading(
                 called,
                 root,
                 grounding.sample,
                 implementations,
                 observations=grounding.observations,
+                reads=grounding.reads,
+                trust_skill=trust_skill,
+                tools=grounding.tools,
+            )
+            first = prefix
+            prefix = run_more_samples(
+                called,
+                root,
+                grounding.more_samples,
+                implementations,
+                prefix,
+                observations=grounding.observations,
+                reads=grounding.reads,
                 trust_skill=trust_skill,
                 tools=grounding.tools,
             )
             findings += prefix.findings
+            if grounding.reads is not None:
+                questions += grounding.reads.questions()
+                made = grounding.reads.summary()
+                if made:
+                    prefix = replace(prefix, summary=f"{prefix.summary}; {made}")
             omitted, omission_questions = omission_findings(
                 called,
                 root,
                 grounding.sample,
                 implementations,
-                prefix,
-                observations=grounding.observations,
+                first,
+                observations=grounding.all_observations(),
                 trust_skill=trust_skill,
                 tools=grounding.tools,
             )
             findings += omitted
             questions += omission_questions
+        # After the prefix run: a tool result the compile read for itself is
+        # no longer an unrecorded one.
+        questions = contract_questions(called, skill_dir, grounding) + questions
     findings += boundary_findings(pipeline, root)
     env_errors, env_questions = env_findings(pipeline, root)
     findings += env_errors

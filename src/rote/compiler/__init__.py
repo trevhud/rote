@@ -50,9 +50,11 @@ from rote.compiler.drivers import (
 from rote.compiler.events import CompilationEvent, EventCallback, emit_safely
 from rote.compiler.grounding import (
     GROUNDING_DIRNAME,
+    MORE_SAMPLES_DIRNAME,
     Grounding,
     Sample,
     contract_brief,
+    find_more_samples,
     find_sample,
     materialize,
     remove_materialized,
@@ -257,6 +259,7 @@ class Compiler:
         system1_tiebreak: str = DEFAULT_TIEBREAK,
         system1_structure: str = DEFAULT_STRUCTURE,
         tool_discovery: tool_grounding.Discovery = "named",
+        live_reads: bool = True,
         compile_anyway: bool = False,
         max_parallel: int = DEFAULT_MAX_PARALLEL,
     ) -> None:
@@ -351,6 +354,10 @@ class Compiler:
         self.strict_provenance = strict_provenance
         self.system1 = system1
         self.tool_discovery = tool_discovery
+        #: Make the read-only tool calls no baseline recorded, with the
+        #: arguments the pipeline builds from a sample input
+        #: (:mod:`rote.compiler.live_reads`).
+        self.live_reads = live_reads
         self.system1_decider = system1_decider
         if system1_tiebreak not in TIEBREAKS:
             raise CompilerError(f"unknown --tiebreak {system1_tiebreak!r}; choose from {TIEBREAKS}")
@@ -652,12 +659,37 @@ class Compiler:
             tools, unlisted, candidates = await self._tool_schemas(
                 observations, skill_dir, snapshot
             )
+            more_samples, left_out = find_more_samples(skill_dir) if sample else ((), [])
+            for why in left_out:
+                self._emit("warning", f"sample inputs: left out {why}")
+            if more_samples:
+                self._emit(
+                    "log",
+                    f"sample inputs: {len(more_samples)} more under "
+                    f"{MORE_SAMPLES_DIRNAME}/; the code steps must run on each",
+                )
+            reads = None
+            if self.live_reads and sample is not None and self.run_generated_tests:
+                from rote.compiler.live_reads import open_reads
+
+                # Only servers this compile already listed live, so
+                # --tool-discovery decides what a skill can reach.
+                reads = await open_reads(
+                    {
+                        name
+                        for (name, _tool), schema in {**tools, **candidates}.items()
+                        if schema.origin == "live"
+                    },
+                    lambda line: self._emit("log", line),
+                )
             grounding = Grounding(
                 sample=sample,
                 observations=observations,
                 tools=tools,
                 unlisted=unlisted,
                 bundled=snapshot,
+                more_samples=more_samples,
+                reads=reads,
             )
             if candidates and not use_system1:
                 # Only the structure pass chooses among offered tools.

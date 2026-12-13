@@ -141,6 +141,44 @@ def find_sample(
     return None
 
 
+#: Where a skill bundles more sample inputs than the one its contract comes
+#: from: one JSON object (or envelope) a file, read in name order.
+MORE_SAMPLES_DIRNAME = "samples"
+#: The most extra samples one compile runs, and the largest file it reads.
+MAX_MORE_SAMPLES = 24
+MAX_SAMPLE_BYTES = 1_000_000
+
+
+def find_more_samples(skill_dir: Path) -> tuple[tuple[Sample, ...], list[str]]:
+    """``(the samples under <skill>/samples/, why any file was left out)``.
+
+    The contract still comes from the one sample :func:`find_sample` finds.
+    These are run, not read for names: the pipeline's code steps must run on
+    each (:func:`rote.compiler.prefix.run_more_samples`). One input shows one
+    path through the code, and the case a skill gets wrong about its tool is
+    usually on another (a renamed model, an empty list, a second page).
+    """
+    folder = skill_dir / MORE_SAMPLES_DIRNAME
+    if not folder.is_dir() or folder.is_symlink():
+        return (), []
+    samples: list[Sample] = []
+    skipped: list[str] = []
+    for path in sorted(folder.glob("*.json")):
+        if len(samples) == MAX_MORE_SAMPLES:
+            skipped.append(f"{path.name} and any after it: over {MAX_MORE_SAMPLES} samples")
+            break
+        try:
+            if path.is_symlink() or not path.is_file():
+                skipped.append(f"{path.name}: not a regular file")
+            elif path.stat().st_size > MAX_SAMPLE_BYTES:
+                skipped.append(f"{path.name}: larger than {MAX_SAMPLE_BYTES} bytes")
+            else:
+                samples.append(load_sample(path))
+        except (OSError, ValueError) as e:
+            skipped.append(f"{path.name}: {str(e)[:200]}")
+    return tuple(samples), skipped
+
+
 def recorded_sample(payload: dict[str, Any], source: str) -> Sample:
     """The sample a recorded run's input holds, never an error.
 
@@ -754,6 +792,15 @@ class Grounding:
     #: The skill's bundled tools/list snapshot, as read, whether or not a
     #: live listing replaced it: kept to tell when it is stale.
     bundled: dict[tuple[str, str], Any] = field(default_factory=dict)
+    #: More sample inputs the code steps must run on (:func:`find_more_samples`).
+    more_samples: tuple[Sample, ...] = ()
+    #: The read-only tool calls this compile makes itself
+    #: (:class:`rote.compiler.live_reads.LiveReads`), or ``None`` for none.
+    reads: Any = None
+
+    def all_observations(self) -> tuple[Any, ...]:
+        """A baseline's recorded calls, then the ones the compile made itself."""
+        return (*self.observations, *(self.reads.observations() if self.reads else ()))
 
 
 def unbindable_fields(sample: Sample) -> list[str]:
@@ -799,7 +846,7 @@ def contract_questions(
                 f"rote can check it",
             )
         )
-    observed = {(o.server, o.tool) for o in grounding.observations if o.result is not None}
+    observed = {(o.server, o.tool) for o in grounding.all_observations() if o.result is not None}
     consumers: dict[str, set[str]] = {}
     for node in pipeline.nodes:
         for ref in (node.inputs or {}).values():

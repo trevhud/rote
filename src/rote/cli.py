@@ -1214,6 +1214,7 @@ def _cmd_compile(args: argparse.Namespace) -> int:
         # Tool schemas come from a read-only tools/list; --no-mcp means the
         # compile touches no MCP server at all.
         tool_discovery="none" if args.no_mcp else args.tool_discovery,
+        live_reads=not args.no_live_reads,
         compile_anyway=args.compile_anyway,
         # Verification dry-emits for the runtime emitted below, so an IR
         # this adapter refuses is repaired inside the paid run, not
@@ -1957,6 +1958,7 @@ def _reject_local_only_cloud_flags(args: argparse.Namespace) -> str | None:
         ("--baseline-input", args.baseline_input is not None),
         ("--sample-input", args.sample_input is not None),
         ("--tool-discovery", args.tool_discovery != "named"),
+        ("--no-live-reads", args.no_live_reads),
         ("--compile-anyway", args.compile_anyway),
         ("--yes", args.yes),
         ("--no-eval", args.no_eval),
@@ -6153,6 +6155,18 @@ def _build_parser() -> argparse.ArgumentParser:
             "when the skill calls one of their tools. all: every registered server, "
             "with its stored credentials. none: no server. --no-mcp implies none. Works "
             "on every compiler driver."
+        ),
+    )
+    compile_p.add_argument(
+        "--no-live-reads",
+        action="store_true",
+        help=(
+            "Do not call any MCP tool during the compile. By default, when the skill "
+            "has a sample input and no baseline recorded a tool's answer, rote calls "
+            "the tool itself with the arguments the pipeline builds from the sample, "
+            "then runs the code that reads the answer. It calls only tools their "
+            "server marks read-only, on servers --tool-discovery already lists, for "
+            "the sample input and each file under the skill's samples/ folder."
         ),
     )
     compile_p.add_argument(

@@ -143,6 +143,15 @@ The module:
    the skill does not state (a mapping it never lists). The whole body
    after the docstring is then one
    `raise NotImplementedError("<what is missing and why>")`.
+11. When the data lacks something the skill says it holds (a tool's
+   answer has no section for a model that was asked for, a row has no
+   column the skill names), raise `ValueError` saying what was expected
+   and what was there instead. Never give that case one of the skill's
+   outcomes: the skill says what each outcome means (`not-found` is a
+   section with an `- Error:` line), and data the skill did not describe
+   is none of them. Test that it raises. An assumption (below) settles an
+   outcome the skill leaves open among the cases it describes. It never
+   covers data that contradicts the skill's description.
 
 When the skill's step uses a value that none of the module's parameters
 holds (how many rows an earlier step fetched, an id an earlier step read),
