@@ -91,7 +91,10 @@ def test_the_refusal_names_helper_judges_only_when_they_would_pass() -> None:
     user into a second refusal."""
     loops = [_Node(f"loop_{i}", "agent_loop") for i in range(3)]
     names = worth(_judges(4), "session").explain()
-    assert "Or pass --judges helper: the driver then answers the 4 judge step(s)" in names
+    assert (
+        "Or compile it with `rote compile --judges helper`: the driver then answers the 4 judge"
+        in names
+    )
     assert "took over twice as long" in names and "higher dollar cost" in names
     assert worth(_judges(4), "helper").pays_off  # what the message promises
     for nodes in (loops, [*loops, *_judges(2)]):

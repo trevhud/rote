@@ -141,11 +141,12 @@ class Worth:
         if not judges or len(self.stops) - len(judges) > MAX_MODEL_STOPS:
             return ""
         return (
-            f". Or pass --judges helper: the driver then answers the {len(judges)} judge "
-            "step(s) with its own model calls, outside the conversation, and the run does "
-            "not stop for them. That trades tokens for time: on a search skill with three "
-            "judges it halved the input tokens and took over twice as long, at a higher "
-            "dollar cost. It needs a model the driver can call (the claude CLI, or an API key)"
+            ". Or compile it with `rote compile --judges helper`: the driver then answers "
+            f"the {len(judges)} judge step(s) with its own model calls, outside the "
+            "conversation, and the run does not stop for them. That trades tokens for "
+            "time: on a search skill with three judges it halved the input tokens and took "
+            "over twice as long, at a higher dollar cost. It needs a model the driver can "
+            "call (the claude CLI, or an API key)"
         )
 
 
