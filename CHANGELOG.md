@@ -150,6 +150,13 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
 
 ### Changed
 
+- A compiled step that counts or totals the rows of a tool's answer no longer
+  returns the whole table beside its counts. The compile asked steps that read
+  an unrecorded tool answer to carry "the record" whole, and summary steps
+  read that as the table. Each item returned for one row still carries its
+  row. Measured on ops-report's compiled skill: 61.2k input tokens a run
+  before, 58.0k and 58.5k after, with the same answers.
+
 - A finished compiled-skill run prints its result whole up to 16 KB (was
   8 KB). A 10 KB result was read from its file by every measured run, which
   costs more bytes (13.8 KB as the Read tool prints it) and one more request.

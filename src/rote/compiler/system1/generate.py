@@ -131,14 +131,21 @@ UNVERIFIED_TOOL_RESULT = (
     "a table, a wrapped field, and a number where text is usual."
 )
 
-#: What the interface entry of a node that reads such a result is told.
+#: What the interface entry of a node that reads such a result is told. The
+#: `row` goes on each item, never on a summary: told only to "carry the record
+#: itself whole", two of ops-report's summary steps returned the whole table
+#: beside their counts. Measured 2026-12-13 on its agent-led compiled skill
+#: (Haiku 5.5, three trials a compile): 61.2k input tokens a run before, 58.0k
+#: and 58.5k on two compiles after, fidelity 0.97 each time.
 UNVERIFIED_RECORDS = (
     "Its input `{param}` is the result of an MCP tool no recorded run shows, so the form "
     "of each record's fields is not known. Still return every field the skill's step "
     "reports, each as a value this step reads out of the record and produces in a plain "
     "form of its own (an email as text, a date as a `YYYY-MM-DD` string): never describe "
-    "one as the tool returned it, which would be a guess at its form. Carry the record "
-    "itself whole as well, under `row` (type `object`)."
+    "one as the tool returned it, which would be a guess at its form. On each item this "
+    "step returns for one record, carry that record whole as well, under `row` (type "
+    "`object`). A count, a total or a per-group summary is not a record: it carries no "
+    "`row`, and the result as a whole never holds the table again."
 )
 
 #: What a reader of a node that may be skipped (``when:``) is told.
