@@ -245,8 +245,15 @@ def with_helper_usage(usage: Usage, run_root: Path) -> Usage:
     rows: list[dict[str, Any]] = []
     for log in sorted(run_root.rglob(HELPER_USAGE_LOG)):
         for line in log.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                rows.append(json.loads(line))
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as e:
+                raise ValueError(f"{log} holds a line that is not JSON ({e.msg})") from None
+            if not isinstance(row, dict):
+                raise ValueError(f"{log} holds a line that is not a usage record")
+            rows.append(row)
     if not rows:
         return usage
     costs = [float(c) for r in rows if isinstance(c := r.get("cost_usd"), (int, float))]
@@ -1364,13 +1371,21 @@ def run_trial(
         usage, envelope = codex_usage(proc.lines)
     else:
         usage, envelope = parse_stream(proc.lines)
-        if side == "compiled":
+    # The helper's lane is its own, whichever agent ran the trial.
+    helper_problem: str | None = None
+    if side == "compiled":
+        try:
             usage = with_helper_usage(usage, Path(env["ROTE_SKILL_RUN_DIR"]))
+        except ValueError as e:
+            # The trial is paid for: it goes in the ledger and fails as a
+            # trial, never as an eval that stops with nothing recorded.
+            helper_problem = f"the driver's own model calls could not be counted: {e}"
+    if harness.agent != "codex":
         # Only a claude run has dollars to record: a Codex run is on the plan.
         harness.ledger.record(kind, label, usage.cost_usd, default)
 
     output: Any = None
-    error: str | None = None
+    error: str | None = helper_problem
     result_path = cwd / RESULT_FILENAME
     if result_path.is_file():
         try:

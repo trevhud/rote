@@ -430,6 +430,10 @@ def test_the_paired_flags_are_refused_without_run_runtime_skill(
     target = str(EXPENSE / "expected" / "pipeline.yaml")
     assert main(["eval", target, "--case", "base", "--budget", "1"]) == 2
     assert "--case, --budget only apply to --run --runtime skill" in capsys.readouterr().err
+    # Who leads and who judges only mean something to the paired run: the
+    # static scorecard must not take them and say nothing.
+    assert main(["eval", target, "--judges", "helper", "--lead", "driver"]) == 2
+    assert "--lead, --judges only apply to --run --runtime skill" in capsys.readouterr().err
 
 
 def test_the_paired_eval_needs_a_budget_and_one_input(
@@ -850,6 +854,12 @@ def test_a_helper_judges_tokens_and_cost_count_on_the_compiled_side(tmp_path: Pa
     del rows[1]["cost_usd"]
     (run / HELPER_USAGE_LOG).write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
     assert skill_ab.with_helper_usage(agent, tmp_path).cost_usd is None
+    # A line cut short (a killed run) is said, never skipped: a skipped row
+    # is tokens the compiled side spent and the report would not show.
+    for bad in ('{"node": "a", "input_to', "[1, 2]"):
+        (run / HELPER_USAGE_LOG).write_text(json.dumps(rows[0]) + "\n" + bad + "\n", "utf-8")
+        with pytest.raises(ValueError, match="usage.jsonl holds a line that is not"):
+            skill_ab.with_helper_usage(agent, tmp_path)
 
 
 def test_the_evals_judges_choice_reaches_the_emitted_plan(

@@ -5164,6 +5164,8 @@ def _cmd_eval(args: argparse.Namespace) -> int:
             ("--ledger", args.ledger),
             ("--work-dir", args.work_dir),
             ("--compile-model", args.compile_model),
+            ("--lead", args.lead),
+            ("--judges", args.judges),
         )
         if value is not None
     ]
