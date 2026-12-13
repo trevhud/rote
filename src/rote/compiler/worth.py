@@ -37,6 +37,23 @@ A human gate is not counted: the original skill stops for the person too.
 Judges answered by the inference helper (``--judges helper``) are API calls,
 not round trips, so they are not counted either.
 
+What that buys was measured on 2026-12-13 with the paired eval (Haiku 5.5,
+three trials a side, the helper's own tokens counted), and it depends on what
+the skill does between its judges:
+
+  skill                     as written    session judges   helper judges
+  search-company-knowledge  5 req, 95k    6 req, 99k       3 req, 45k
+    (3 judges, 4 tool calls)  12 s, $0.003  23 s, $0.006     31 s, $0.005
+  route-lead                3 req, 51k    4 req, 78k       5 req, 103k
+    (1 judge, files only)     21 s, $0.004  (agent-led)      35 s, $0.008
+
+The search skill's tool answers never reach the agent's conversation, and its
+whole run is one command. The routing skill has no tool answers to keep out
+and a gate, so the driver's start and answer commands only add requests. On
+the search skill both sides gave the same six answers every time; the lists
+of cited sources differed, the compiled side citing more. So a refusal names
+``--judges helper`` when it would pass, and says what it trades.
+
 When the compile measured the skill itself (``--baseline``), the count is
 not used: :func:`predict` prices the plan as a conversation
 (``estimate_compiled_skill``) and compares that with the measured run. The
@@ -114,7 +131,21 @@ class Worth:
             f"re-reads the conversation. Compiling helps a skill whose work is mostly code "
             f"(at most {MAX_MODEL_STOPS} model steps); one that is mostly judgment runs "
             "slower and costs more compiled, so keep it as a skill. Pass --compile-anyway "
-            "to compile it regardless"
+            "to compile it regardless" + self._helper_way()
+        )
+
+    def _helper_way(self) -> str:
+        """The other way through, named only when it would pass this check:
+        the judges answered by the driver's own model calls."""
+        judges = [node for node, kind in self.stops if kind == "llm_judge"]
+        if not judges or len(self.stops) - len(judges) > MAX_MODEL_STOPS:
+            return ""
+        return (
+            f". Or pass --judges helper: the driver then answers the {len(judges)} judge "
+            "step(s) with its own model calls, outside the conversation, and the run does "
+            "not stop for them. That trades tokens for time: on a search skill with three "
+            "judges it halved the input tokens and took over twice as long, at a higher "
+            "dollar cost. It needs a model the driver can call (the claude CLI, or an API key)"
         )
 
 

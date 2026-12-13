@@ -150,6 +150,16 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
 
 ### Changed
 
+- A skill compile refused for too many judgment steps now names
+  `--judges helper` when that would pass the check, and says what it trades.
+  Before, the refusal offered only `--compile-anyway`, which compiles the form
+  that loses. Measured on a search skill with three judges and four tool calls
+  (Haiku 5.5, three trials a side, the helper's tokens counted): 95k input
+  tokens and 5 requests as written, 99k and 6 compiled with the judges
+  answered in the session, 45k and 3 with the driver answering them. The
+  helper form took 31 s against 12 s and cost $0.005 against $0.003. Both
+  sides gave the same answers; the cited source lists differed.
+
 - A compiled step that counts or totals the rows of a tool's answer no longer
   returns the whole table beside its counts. The compile asked steps that read
   an unrecorded tool answer to carry "the record" whole, and summary steps
