@@ -84,6 +84,26 @@ def test_a_skill_compile_that_would_not_pay_off_stops_naming_the_steps() -> None
     assert message.endswith("(spent so far: $0.0123)")
 
 
+def test_the_refusal_names_helper_judges_only_when_they_would_pass() -> None:
+    """Four judges pass the check once the driver answers them, so the refusal
+    says so and what it trades. Loops stay stops under the helper: with three
+    of them the option would be refused too, and naming it would send the
+    user into a second refusal."""
+    loops = [_Node(f"loop_{i}", "agent_loop") for i in range(3)]
+    names = worth(_judges(4), "session").explain()
+    assert "Or pass --judges helper: the driver then answers the 4 judge step(s)" in names
+    assert "took over twice as long" in names and "higher dollar cost" in names
+    assert worth(_judges(4), "helper").pays_off  # what the message promises
+    for nodes in (loops, [*loops, *_judges(2)]):
+        refused = worth(nodes, "session")
+        assert not refused.pays_off and "--judges helper" not in refused.explain()
+        assert not worth(nodes, "helper").pays_off
+    # Two loops and two judges: over the line now, under it with the helper.
+    mixed = [*loops[:2], *_judges(2)]
+    assert "the 2 judge step(s)" in worth(mixed, "session").explain()
+    assert worth(mixed, "helper").pays_off
+
+
 @pytest.mark.parametrize(
     "compiler",
     [
@@ -225,6 +245,7 @@ def test_a_compile_predicted_to_cost_more_than_the_skill_stops(tmp_path: Path) -
     assert "measured run used 30k" in message
     assert "--compile-anyway" in message
     assert message.endswith("(spent so far: $0.0123)")
+
     _compiler("skill", anyway=True)._refuse_if_not_worth_it(
         plan, tmp_path, [_run(30_000)], _Parallel()
     )  # type: ignore[arg-type]
