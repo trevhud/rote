@@ -939,11 +939,22 @@ when the prefix reaches one nothing recorded, with the arguments the
 pipeline built from the sample, and `prefix.run_prefix_reading` runs again
 with the answer (once more per tool node at most). Rules to keep:
 
-- **Only a server the compile listed live, only a `readOnlyHint` tool**
-  (`read_only_allowlist`, the baseline's gate; `replay.runtime_shapes` set
-  the precedent). So `--tool-discovery` still decides what a third-party
-  skill reaches, a bundled `mcp-tools.json` alone calls nothing, and
-  `--no-live-reads` turns it off. At most `MAX_CALLS` a compile.
+- **Only a `readOnlyHint` tool, and only one the compile is grounded in
+  from a live tools/list** (`read_only_allowlist`, the baseline's gate, then
+  `live_reads.grounded_live` at each call; `replay.runtime_shapes` set the
+  precedent). The gate is opened over every server the compile listed, and
+  that includes logged-in servers whose tools were only offered to the
+  structure pass, so the second check is not redundant: without it a
+  skill's text could steer a binding onto a server the user never named.
+  A bundled `mcp-tools.json` alone calls nothing, `--no-live-reads`
+  (compile and analyze) turns it off, and a compile makes at most
+  `MAX_CALLS`, `MAX_CONCURRENT` at a time.
+- **A step's error text goes to the repair as one labeled line**
+  (`prefix._quoted`). Generated code quotes the data it failed on, and that
+  data can now be a server's answer no person looked at.
+- **An answer of nothing is a failed call.** A recording of None means "no
+  sample" to the plan, so storing one left the step unanswered with nothing
+  said.
 - **Answers are kept for the whole compile** (`Grounding.reads`), so a repair
   round's verification sends nothing twice. `Grounding.all_observations()`
   is the recorded calls plus these: use it, not `observations`, wherever a

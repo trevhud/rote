@@ -3612,6 +3612,7 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
         system1_tiebreak=tiebreak,
         system1_structure=structure,
         max_parallel=args.max_parallel,
+        live_reads=not args.no_live_reads,
     )
 
     out_ctx: Any = (
@@ -6970,6 +6971,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--no-verify-tests",
         action="store_true",
         help="Don't run the tests the compiler agent writes (see rote compile --help)",
+    )
+    analyze.add_argument(
+        "--no-live-reads",
+        action="store_true",
+        help="Do not call any MCP tool during the analysis (see rote compile --help)",
     )
     analyze.add_argument(
         "--strict-provenance",

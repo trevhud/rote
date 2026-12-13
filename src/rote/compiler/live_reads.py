@@ -13,8 +13,11 @@ call itself, with the arguments the pipeline built from the sample, and the
 prefix runs again with the answer. Three limits, all the ones
 :func:`rote.compiler.replay.runtime_shapes` already keeps:
 
-- Only a server this compile already listed live is called, so the user's
-  ``--tool-discovery`` choice decides which servers a skill can reach.
+- Only a tool the compile is grounded in from a live ``tools/list`` is
+  called (:func:`grounded_live`), so the user's ``--tool-discovery`` choice
+  decides which servers a skill can reach. A logged-in server whose tools
+  were only offered to the structure pass is not called unless the plan
+  adopted one of them.
 - Only a tool its server marks ``readOnlyHint`` (or a server the user
   registered read-only) is called: :func:`rote.eval.baseline.read_only_allowlist`,
   the one gate a baseline run uses.
@@ -40,9 +43,23 @@ from rote.compiler.grounding import ContractQuestion
 MAX_CALLS = 100
 #: How long one call may take.
 CALL_TIMEOUT_SECONDS = 30.0
+#: The most calls in flight at once: a burst reads as abuse to a server, and a
+#: rate-limited call is a failed one here.
+MAX_CONCURRENT = 4
 
 #: One call the pipeline would make: ``(node id, server, tool, arguments)``.
 Wanted = tuple[str, str, str, dict[str, Any]]
+
+
+def grounded_live(tools: dict[tuple[str, str], Any] | None, server: str, tool: str) -> bool:
+    """Whether the compile's grounding holds this tool from a live ``tools/list``.
+
+    The read-only gate is opened over every server the compile listed, which
+    includes logged-in servers whose tools were only offered. This is the
+    second half: the tool must be one the compile is grounded in now.
+    """
+    schema = (tools or {}).get((server, tool))
+    return schema is not None and getattr(schema, "origin", None) == "live"
 
 
 def _key(server: str, tool: str, arguments: dict[str, Any]) -> str:
@@ -102,8 +119,10 @@ class LiveReads:
         for (key, (node_id, server, tool, arguments)), result in zip(
             todo.items(), results, strict=True
         ):
-            if isinstance(result, BaseException):
-                why = type(result).__name__
+            if isinstance(result, BaseException) or result is None:
+                # An answer of nothing cannot stand in for a call (a recording
+                # of None means "no sample"), so it is said, not counted.
+                why = "it returned nothing" if result is None else type(result).__name__
                 self._failed[key] = (node_id, f"{server}.{tool}", why)
                 self.log(f"live reads: {server}.{tool} for {node_id} failed ({why})")
                 continue
@@ -131,8 +150,10 @@ class LiveReads:
             async def call(server: str, tool: str, arguments: dict[str, Any]) -> Any:
                 return await call_mcp_tool(server, None, tool, dict(arguments))
 
+        slots = asyncio.Semaphore(MAX_CONCURRENT)
+
         async def _one(server: str, tool: str, arguments: dict[str, Any]) -> Any:
-            async with asyncio.timeout(CALL_TIMEOUT_SECONDS):
+            async with slots, asyncio.timeout(CALL_TIMEOUT_SECONDS):
                 return await call(server, tool, arguments)
 
         return await asyncio.gather(
@@ -141,8 +162,8 @@ class LiveReads:
         )
 
     def questions(self) -> list[ContractQuestion]:
-        """One open question per call that failed: nothing after it was checked."""
-        return [
+        """One open question per call that failed, and one for calls never made."""
+        questions = [
             ContractQuestion(
                 node_id=node_id,
                 text=(
@@ -153,6 +174,17 @@ class LiveReads:
             )
             for node_id, name, why in sorted(set(self._failed.values()))
         ]
+        if self._over:
+            questions.append(
+                ContractQuestion(
+                    node_id="(live reads)",
+                    text=(
+                        f"rote stopped calling tools at {MAX_CALLS} calls, so on some sample "
+                        "inputs the steps after a tool call were not run"
+                    ),
+                )
+            )
+        return questions
 
     def summary(self) -> str | None:
         """What the compile output says about the calls, or ``None`` for none."""
