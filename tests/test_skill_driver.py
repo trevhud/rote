@@ -1183,12 +1183,37 @@ def test_done_prints_the_result_whole_up_to_the_threshold_and_a_summary_above(
     assert done_lines(file, wide)[1].startswith("summary: ")
 
 
-def test_done_inlines_at_most_8_kb() -> None:
-    """The property, not the value: each inlined byte stays in the session for
-    every later turn, and the measured results were at most 3.5 KB."""
+def test_done_inlines_a_result_an_agent_would_read_anyway_and_no_more() -> None:
+    """The property, not the value: a result of 10 KB was read from its file
+    by every measured run, at more bytes and one more request than inline;
+    past 16 KB nothing is measured, and each inlined byte stays in the
+    session for every later turn."""
     from rote.skill_target._driver import DONE_INLINE_BYTES
 
-    assert 1024 <= DONE_INLINE_BYTES <= 8192
+    assert 10_240 <= DONE_INLINE_BYTES <= 16_384
+
+
+def test_a_helper_judges_usage_is_logged_in_the_run_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The driver points the helper's usage log at the run's own folder, never
+    at a path its caller named: the helper's tokens are part of the run's cost."""
+    from rote.skill_target import _driver
+
+    monkeypatch.setenv("ROTE_USAGE_LOG", str(tmp_path / "elsewhere.jsonl"))
+    seen: dict[str, str] = {}
+    driver = _driver.Driver.__new__(_driver.Driver)
+    monkeypatch.setattr(
+        driver,
+        "_attempts",
+        lambda step, label, payload: seen.setdefault("log", os.environ["ROTE_USAGE_LOG"]) and {},
+        raising=False,
+    )
+    step = {"id": "j", "kind": "judge", "lane": {"model": "m"}, "inputs": []}
+    run = tmp_path / "run"
+    monkeypatch.setattr(_driver, "_payload", lambda *a: {})
+    driver._run_step(run, step, {}, {})
+    assert seen["log"] == str(run / _driver.HELPER_USAGE_LOG) == str(run / "usage.jsonl")
 
 
 def test_the_driver_escapes_invisible_characters_exactly_as_the_adapters_do() -> None:

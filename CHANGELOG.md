@@ -11,6 +11,17 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
 
 ### Added
 
+- `rote eval --run --runtime skill --judges helper` runs the compiled side
+  with its judges answered by the driver's own model call, and counts that
+  call's tokens and cost in the compiled side. The driver now logs each
+  helper call in the run folder (`usage.jsonl`). Before, the paired eval could
+  only measure judges answered in the agent's session. Measured on a routing
+  skill with one judge (Haiku 5.5, three trials a side, same answers on both
+  sides): 51k input tokens as written, 78k compiled agent-led, 103k compiled
+  with the helper judge. The judge itself cost 5.4k tokens. The skill still
+  loses compiled, because it runs in three requests as written and the
+  driver's start and answer commands are two more.
+
 - A compile runs its code steps on what the skill's tools really return. When
   the skill has a sample input and no baseline recorded a tool's answer, rote
   calls the tool itself with the arguments the pipeline builds from the
@@ -138,6 +149,12 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
   as "not checked".
 
 ### Changed
+
+- A finished compiled-skill run prints its result whole up to 16 KB (was
+  8 KB). A 10 KB result was read from its file by every measured run, which
+  costs more bytes (13.8 KB as the Read tool prints it) and one more request.
+  Inline, the same runs went from 6 requests and 126k input tokens to 5 and
+  103k.
 
 - A `--runtime skill` compile with a measured baseline also stops when the
   compiled skill is predicted to take more requests than the skill's own run

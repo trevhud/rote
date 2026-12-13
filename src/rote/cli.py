@@ -5100,6 +5100,7 @@ def _cmd_eval_skill_ab(args: argparse.Namespace) -> int:
             log=log,
             agent=agent,
             lead=args.lead,
+            judges=args.judges or "session",
         )
         report = skill_ab.run_subject(harness, subject, args.trials)
     except skill_ab.BudgetExhausted as e:
@@ -7283,6 +7284,14 @@ def _build_parser() -> argparse.ArgumentParser:
         choices=("driver", "agent"),
         help="the compiled side's lead, 'driver' or 'agent'; by default the one rote "
         "chooses from the plan, as `rote compile` does",
+    )
+    skill_ab.add_argument(
+        "--judges",
+        default=None,
+        choices=("session", "helper"),
+        help="who answers the compiled side's judges: 'session' (default), the agent, "
+        "or 'helper', the driver's own model call (set ROTE_MODEL_<JUDGE ID> to pick its "
+        "model); the helper's tokens and cost are counted in the compiled side",
     )
     skill_ab.add_argument(
         "--replay",

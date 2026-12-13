@@ -487,7 +487,7 @@ rote skill run ops-report answer 91c0d2b7aa43 approve_report '<JSON from their r
   input schema, the turn cap, and the declared output schema for `answer`.
 - **DONE.** The driver writes the exit nodes' results (the object
   `run_pipeline` returns) to `result.json` in the run folder. When the
-  result is at most `DONE_INLINE_BYTES` (8 KB) of compact JSON, the block
+  result is at most `DONE_INLINE_BYTES` (16 KB) of compact JSON, the block
   prints it whole, then that path as where it was saved, with "no need to
   read it". A larger result gets the path to read and a summary
   instead: the top-level keys, with scalar values inline and only the size
@@ -514,7 +514,7 @@ design added, so these rules are part of the protocol:
    The content reached the context anyway, now pretty-printed (4.9 KB on
    ops-report), and the read was one more request over the whole session
    context (11k to 17k cached tokens, plus the tool call's output). So DONE
-   prints the result whole up to `DONE_INLINE_BYTES` (8 KB, a bit over
+   prints the result whole up to `DONE_INLINE_BYTES` (16 KB; 8 KB until a 10 KB result was read from its file by every run; a bit over
    twice the largest measured result), and keeps the summary and path
    above it, where a result may be too large for the agent to need all of
    it. Order matters. With the whole result printed under a
