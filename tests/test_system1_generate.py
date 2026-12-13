@@ -389,6 +389,12 @@ def test_only_a_code_step_is_told_to_carry_unrecorded_records_whole(
     monkeypatch.setattr(Context, "unverified_tool_result", lambda self, node_id: True)
     marker = "no recorded run shows, so the form"
     assert marker in UNVERIFIED_RECORDS
+    # The record rides on each item returned for it, never on a count or on
+    # the result as a whole: two of ops-report's summary steps returned the
+    # table they had counted, and every later request re-read it.
+    assert "On each item this step returns for one record" in UNVERIFIED_RECORDS
+    assert "it carries no `row`" in UNVERIFIED_RECORDS
+    assert "Carry the record itself whole" not in UNVERIFIED_RECORDS
     told = {
         n.kind
         for n in ctx.pipeline.nodes
