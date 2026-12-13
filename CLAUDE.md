@@ -926,6 +926,74 @@ Violations are errors that go back to the agent. Three rules:
   points `ROTE_SPEC_CACHE_DIR` at the test's tmp dir. Tests use the trimmed
   real documents in `tests/fixtures/vendor_specs/` through an injected fetch.
 
+### The compile makes the read-only tool calls no baseline recorded
+
+The prefix run used a baseline's recorded tool results, so a compile with no
+baseline (every rote cloud compile) reached no step after a tool call, and
+the code that reads a tool's answer was checked only by tests the same model
+wrote. license-check's first version said each section of the tool's answer
+is headed by the model id that was asked for; Hugging Face answers a renamed
+model under its new name; the compile verified clean and failed 4 of 12
+fresh inputs once deployed. `rote.compiler.live_reads` makes the call itself
+when the prefix reaches one nothing recorded, with the arguments the
+pipeline built from the sample, and `prefix.run_prefix_reading` runs again
+with the answer (once more per tool node at most). Rules to keep:
+
+- **Only a `readOnlyHint` tool, and only one the compile is grounded in
+  from a live tools/list** (`read_only_allowlist`, the baseline's gate, then
+  `live_reads.grounded_live` at each call; `replay.runtime_shapes` set the
+  precedent). The gate is opened over every server the compile listed, and
+  that includes logged-in servers whose tools were only offered to the
+  structure pass, so the second check is not redundant: without it a
+  skill's text could steer a binding onto a server the user never named.
+  A bundled `mcp-tools.json` alone calls nothing, `--no-live-reads`
+  (compile and analyze) turns it off, and a compile makes at most
+  `MAX_CALLS`, `MAX_CONCURRENT` at a time.
+- **A step's error text goes to the repair as one labeled line**
+  (`prefix._quoted`). Generated code quotes the data it failed on, and that
+  data can now be a server's answer no person looked at.
+- **An answer of nothing is a failed call.** A recording of None means "no
+  sample" to the plan, so storing one left the step unanswered with nothing
+  said.
+- **Answers are kept for the whole compile** (`Grounding.reads`), so a repair
+  round's verification sends nothing twice. `Grounding.all_observations()`
+  is the recorded calls plus these: use it, not `observations`, wherever a
+  check asks "is this tool's result known".
+- **A failed call is an open question, never a retry or a guess**, and the
+  question holds the exception's type, not its text (a URL in it can carry
+  a credential).
+- **Verification is synchronous inside the compile's event loop**, so
+  `LiveReads.fetch` runs the calls with `asyncio.run` on a thread of its
+  own. Do not make it `await`: `verify_deliverable` is called from sync
+  repair callbacks.
+- **Every file under the skill's `samples/` is run too**
+  (`grounding.find_more_samples`, `prefix.run_more_samples`). The contract
+  still comes from the one sample `find_sample` finds. One input shows one
+  path through the code, and the case a skill gets wrong about its tool is
+  usually on another. A step failing on many samples is reported for two
+  and counted for the rest.
+- **It only catches code that stops.** The first license-check compile
+  mapped a missing section to `not-found` and ran clean on all twelve
+  inputs, wrong on four. GENERATE.md rule 11 is the other half: data that
+  lacks what the skill says it holds raises, and is never given one of the
+  skill's outcomes. Measured 2026-12-12 by compiling that skill version and
+  running the twelve inputs on live answers (stopped on a renamed model /
+  compiles): Sonnet 5.5 4 of 4 without the rule and 2 of 2 with it, Haiku
+  5.5 0 of 3 without and 4 of 8 with. So the rule helps Haiku and does not
+  make it reliable. No false stop on the three fresh-input skills, twelve
+  inputs each.
+- **The repair is told not to silence a deliberate stop**
+  (`prefix.findings_from_report`). With one renamed model among the samples,
+  Sonnet 5.5 found the failure at compile and matched sections by position
+  (12 of 12 after). Haiku 5.5, told only "the pipeline must run on that
+  input", changed its raise to `not-found`. With the added sentence the one
+  Haiku compile that reached a repair kept its raise and exited 1. Not
+  built: flagging an `# rote: assumption:` branch that a sample's real data
+  takes, which would show the silent case without relying on the model.
+- Not built: rote cloud's container has no registry (its tools come from the
+  bundled snapshot), so a cloud compile makes no live read until the
+  container registers the tenant's connections.
+
 ### A tool result has one shape: what the step receives
 
 Four places read an MCP result: the emitted helper at run time, and at

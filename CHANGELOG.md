@@ -11,6 +11,23 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
 
 ### Added
 
+- A compile runs its code steps on what the skill's tools really return. When
+  the skill has a sample input and no baseline recorded a tool's answer, rote
+  calls the tool itself with the arguments the pipeline builds from the
+  sample, then runs the code that reads the answer. Before, a compile with no
+  baseline reached no step after a tool call. It calls only tools their
+  server marks read-only, on servers `--tool-discovery` already lists, at
+  most 100 times a compile, and `--no-live-reads` turns it off. Every JSON
+  file under the skill's `samples/` folder is run the same way, so a case the
+  first sample does not show can fail the compile and go back for repair.
+  Measured on the three `examples/fresh-inputs` skills with their twelve
+  inputs as samples: 13, 26 and 53 real calls, and no step failed. On the
+  first version of `license-check`, whose text was wrong about renamed
+  models, a compile on Sonnet 5.5 with one renamed model among its samples
+  found the failure and repaired the code, which then passed 12 of 12.
+  rote cloud compiles do not make these calls yet: the compile container has
+  no registered servers.
+
 - `rote eval --run` reports model tokens for both sides. Its Measured table
   has a "Model tokens per run" row: every token an agent run used (input,
   cache writes, cache reads and output, since a prompt-cached run holds
@@ -82,6 +99,17 @@ While `rote` is pre-1.0, minor versions may include breaking changes.
   answers the wordings someone thought of.
 
 ### Fixed
+
+- A step no longer answers for data the skill did not describe. The first
+  `license-check` compile gave a model with no section in the tool's answer
+  the skill's `not-found` verdict, which was wrong for every renamed model
+  and passed verification. The generation rubric now says data that lacks
+  what the skill says it holds raises an error, and a repair is told not to
+  silence such an error. Measured by compiling that skill version and
+  running the twelve fresh inputs: on Sonnet 5.5 every compile stopped on a
+  renamed model before and after (4 of 4, then 2 of 2). On Haiku 5.5 none of
+  3 did before and 4 of 8 do after, so a Haiku compile can still answer
+  wrongly without stopping.
 
 - A compile waits before it asks a rate-limited call again. On the parallel
   path a call that failed was asked again at once, which is right for a bad

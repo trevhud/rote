@@ -10,6 +10,7 @@ by hand, and the only servers are the bench's fixture servers.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 import textwrap
 from pathlib import Path
@@ -1308,3 +1309,63 @@ def test_verification_sends_a_field_read_from_text_back_to_repair(tmp_path: Path
     unknown = verify_deliverable(root, grounding=Grounding(), run_tests=False)
     assert "result_field_missing" not in {f.kind for f in unknown.errors}
     assert any("reads `content` from fetch_doc's result" in q.text for q in unknown.questions)
+
+
+@pytest.mark.parametrize(
+    ("options", "called"),
+    [
+        ({}, True),
+        # The opt-out, and a compile that lists no server, call nothing.
+        ({"live_reads": False}, False),
+        ({"tool_discovery": "none"}, False),
+        # A server known only from a snapshot was never contacted: still not.
+        ({"origin": "bundled"}, False),
+    ],
+)
+def test_the_compiler_reads_a_listed_servers_read_only_tool_on_the_sample(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, options: dict[str, Any], called: bool
+) -> None:
+    """A compile with a sample input and no baseline calls the tool itself,
+    with the arguments the pipeline builds, and runs the code after it
+    (:mod:`rote.compiler.live_reads`)."""
+    from rote.compiler import tool_grounding
+
+    sent: list[tuple[str, str, dict[str, Any]]] = []
+
+    origin = options.pop("origin", "live")
+
+    async def _discover(servers, on_skip=None, timeout=0):  # noqa: ANN001, ANN202
+        return {key: dataclasses.replace(tool, origin=origin) for key, tool in DECLARED.items()}
+
+    async def _allowlist(names: list[str]) -> tuple[list[str], list[str], dict[str, str]]:
+        assert names == ["gmail"]
+        return ["mcp__gmail__search_threads"], [], {}
+
+    async def _call(server: str, url: Any, tool: str, args: dict[str, Any]) -> Any:
+        sent.append((server, tool, args))
+        return [{"id": "t1"}, {"id": "t2"}]
+
+    registry = tmp_path / "mcp.json"
+    registry.write_text(
+        json.dumps({"version": 1, "servers": {"gmail": {"url": "http://127.0.0.1:9/mcp"}}})
+    )
+    monkeypatch.setenv("ROTE_MCP_CONFIG", str(registry))
+    monkeypatch.setattr(tool_grounding, "discover", _discover)
+    monkeypatch.setattr("rote.eval.baseline.read_only_allowlist", _allowlist)
+    monkeypatch.setattr("rote.mcp._runtime_helper.call_mcp_tool", _call)
+    skill = tmp_path / "skill"
+    skill.mkdir()
+    (skill / "SKILL.md").write_text("# s\n\nSearch Gmail (search_threads).\n")
+    (skill / "input.json").write_text('{"report_date": "2026-10-19"}')
+    compiler = Compiler(system1=False, compiler_skill_dir=tmp_path, trust_skill=True, **options)
+    compiler.select_driver = lambda: _Driver()  # type: ignore[method-assign]
+    result = asyncio.run(compiler.compile(skill, tmp_path / "out"))
+    prefix = result.verification.prefix
+    assert prefix is not None
+    if called:
+        assert sent == [("gmail", "search_threads", {"query": "2026-10-19"})]
+        assert prefix.steps["count"]["status"] == "ok"
+        assert "1 read-only tool call(s) made for real (gmail.search_threads)" in prefix.summary
+    else:
+        assert sent == []
+        assert prefix.steps["search"]["status"] == "no_recording"
