@@ -56,7 +56,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from itertools import combinations
 from pathlib import Path
@@ -203,6 +203,9 @@ class Usage:
     warm_start: bool | None
     #: Every tool the agent called, in order (``mcp__server__tool``, ``Bash``...).
     tools_used: tuple[str, ...] = ()
+    #: Model calls the compiled skill's driver made itself (``--judges
+    #: helper``). Their tokens and cost are already in the buckets above.
+    helper_calls: int = 0
 
     @property
     def total_input(self) -> int:
@@ -226,7 +229,46 @@ class Usage:
             if self.warm_start
             else "cold",
             "tools_used": list(self.tools_used),
+            "helper_calls": self.helper_calls,
         }
+
+
+def with_helper_usage(usage: Usage, run_root: Path) -> Usage:
+    """``usage`` plus what the driver's own model calls cost.
+
+    A ``--judges helper`` skill answers its judges inside the driver, outside
+    the agent's conversation, so the agent's stream never shows them. The
+    driver logs each call in its run folder; left out, the compiled side
+    would look cheaper than it was."""
+    from rote.skill_target._driver import HELPER_USAGE_LOG
+
+    rows: list[dict[str, Any]] = []
+    for log in sorted(run_root.rglob(HELPER_USAGE_LOG)):
+        for line in log.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as e:
+                raise ValueError(f"{log} holds a line that is not JSON ({e.msg})") from None
+            if not isinstance(row, dict):
+                raise ValueError(f"{log} holds a line that is not a usage record")
+            rows.append(row)
+    if not rows:
+        return usage
+    costs = [float(c) for r in rows if isinstance(c := r.get("cost_usd"), (int, float))]
+    priced = usage.cost_usd is not None and len(costs) == len(rows)
+    return replace(
+        usage,
+        input=usage.input + sum(_int(r.get("input_tokens")) for r in rows),
+        cache_write=usage.cache_write + sum(_int(r.get("cache_write_tokens")) for r in rows),
+        cache_read=usage.cache_read + sum(_int(r.get("cache_read_tokens")) for r in rows),
+        output=None
+        if usage.output is None
+        else usage.output + sum(_int(r.get("output_tokens")) for r in rows),
+        cost_usd=(usage.cost_usd or 0.0) + sum(costs) if priced else None,
+        helper_calls=len(rows),
+    )
 
 
 def _int(value: object) -> int:
@@ -1105,7 +1147,9 @@ def install_compiled(
             raise SkillAbError(f"installing {skill.name} failed: {failed[0].error}")
 
 
-def emit_compiled(subject: Subject, out: Path, lead: str | None = None) -> Path:
+def emit_compiled(
+    subject: Subject, out: Path, lead: str | None = None, judges: str = "session"
+) -> Path:
     """The compiled skill, emitted with ``--runtime skill`` into ``out/<name>``."""
     from rote.adapters.skill import SkillAdapter, SkillAdapterConfig
 
@@ -1117,6 +1161,7 @@ def emit_compiled(subject: Subject, out: Path, lead: str | None = None) -> Path:
             skill_dir=subject.skill_dir,
             extracted_source_dir=subject.pipeline_yaml.parent,
             lead=lead,  # type: ignore[arg-type]
+            judges=judges,  # type: ignore[arg-type]
         )
     )
     adapter.emit(subject.pipeline, target)
@@ -1148,6 +1193,9 @@ class Harness:
     caller: str = "rote eval"
     #: Who leads the compiled side's run (``rote.plan.Lead``); None: rote chooses.
     lead: str | None = None
+    #: Who answers the compiled side's judges (``--judges``): the agent's
+    #: session, or the inference helper inside the driver.
+    judges: str = "session"
 
 
 @contextlib.contextmanager
@@ -1323,11 +1371,21 @@ def run_trial(
         usage, envelope = codex_usage(proc.lines)
     else:
         usage, envelope = parse_stream(proc.lines)
+    # The helper's lane is its own, whichever agent ran the trial.
+    helper_problem: str | None = None
+    if side == "compiled":
+        try:
+            usage = with_helper_usage(usage, Path(env["ROTE_SKILL_RUN_DIR"]))
+        except ValueError as e:
+            # The trial is paid for: it goes in the ledger and fails as a
+            # trial, never as an eval that stops with nothing recorded.
+            helper_problem = f"the driver's own model calls could not be counted: {e}"
+    if harness.agent != "codex":
         # Only a claude run has dollars to record: a Codex run is on the plan.
         harness.ledger.record(kind, label, usage.cost_usd, default)
 
     output: Any = None
-    error: str | None = None
+    error: str | None = helper_problem
     result_path = cwd / RESULT_FILENAME
     if result_path.is_file():
         try:
@@ -1568,7 +1626,7 @@ def run_subject(harness: Harness, subject: Subject, trials: int) -> SubjectRepor
     """Both sides' controls, then ``trials`` interleaved pairs (original 1,
     compiled 1, original 2, ...), so neither side always runs on a warmer
     cache. A budget stop keeps what already ran."""
-    compiled_dir = emit_compiled(subject, harness.work / "compiled", harness.lead)
+    compiled_dir = emit_compiled(subject, harness.work / "compiled", harness.lead, harness.judges)
     done: dict[Side, list[Trial]] = {"original": [], "compiled": []}
     base: dict[Side, int | None] = {"original": None, "compiled": None}
     stopped: str | None = None

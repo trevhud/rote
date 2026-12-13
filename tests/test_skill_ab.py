@@ -430,6 +430,10 @@ def test_the_paired_flags_are_refused_without_run_runtime_skill(
     target = str(EXPENSE / "expected" / "pipeline.yaml")
     assert main(["eval", target, "--case", "base", "--budget", "1"]) == 2
     assert "--case, --budget only apply to --run --runtime skill" in capsys.readouterr().err
+    # Who leads and who judges only mean something to the paired run: the
+    # static scorecard must not take them and say nothing.
+    assert main(["eval", target, "--judges", "helper", "--lead", "driver"]) == 2
+    assert "--lead, --judges only apply to --run --runtime skill" in capsys.readouterr().err
 
 
 def test_the_paired_eval_needs_a_budget_and_one_input(
@@ -810,3 +814,63 @@ def test_a_case_with_no_recorded_reference_has_no_bench_score(tmp_path: Path) ->
     casefile.reference_path.write_text(json.dumps({"cases": {}}), encoding="utf-8")
     with pytest.raises(KeyError):
         skill_ab.bench_score(subject, trial)
+
+
+def test_a_helper_judges_tokens_and_cost_count_on_the_compiled_side(tmp_path: Path) -> None:
+    """A judge the driver answers itself never shows in the agent's stream, so
+    its logged usage is added: every bucket and the dollars, once per call."""
+    from rote.skill_target._driver import HELPER_USAGE_LOG
+
+    agent = skill_ab.Usage(
+        input=10,
+        cache_write=100,
+        cache_read=1000,
+        output=50,
+        requests=3,
+        per_request_input=(300, 400, 410),
+        num_turns=3,
+        cost_usd=0.01,
+        source="modelUsage",
+        warm_start=True,
+    )
+    assert skill_ab.with_helper_usage(agent, tmp_path) is agent  # no helper call: untouched
+    run = tmp_path / "skill" / "run1"
+    run.mkdir(parents=True)
+    rows = [
+        {"node": "a", "input_tokens": 2, "output_tokens": 30, "cache_write_tokens": 400,
+         "cache_read_tokens": 5000, "cost_usd": 0.002},
+        {"node": "b", "input_tokens": 1, "output_tokens": 7, "cache_write_tokens": None,
+         "cache_read_tokens": 60, "cost_usd": 0.001},
+    ]  # fmt: skip
+    (run / HELPER_USAGE_LOG).write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
+    total = skill_ab.with_helper_usage(agent, tmp_path)
+    assert (total.input, total.cache_write, total.cache_read) == (13, 500, 6060)
+    assert total.total_input == 6573 and total.output == 87
+    assert total.cost_usd == pytest.approx(0.013)
+    assert total.helper_calls == 2 and total.to_dict()["helper_calls"] == 2
+    # The agent's own request count is what it was: a helper call is no round trip.
+    assert total.requests == 3 and total.per_request_input == (300, 400, 410)
+    # One call with no price: the side has no dollar figure, never a low one.
+    del rows[1]["cost_usd"]
+    (run / HELPER_USAGE_LOG).write_text("".join(json.dumps(r) + "\n" for r in rows), "utf-8")
+    assert skill_ab.with_helper_usage(agent, tmp_path).cost_usd is None
+    # A line cut short (a killed run) is said, never skipped: a skipped row
+    # is tokens the compiled side spent and the report would not show.
+    for bad in ('{"node": "a", "input_to', "[1, 2]"):
+        (run / HELPER_USAGE_LOG).write_text(json.dumps(rows[0]) + "\n" + bad + "\n", "utf-8")
+        with pytest.raises(ValueError, match="usage.jsonl holds a line that is not"):
+            skill_ab.with_helper_usage(agent, tmp_path)
+
+
+def test_the_evals_judges_choice_reaches_the_emitted_plan(
+    tmp_path: Path, expense: skill_ab.Subject
+) -> None:
+    """``--judges helper`` emits the compiled side as `rote emit --judges
+    helper` would; left out, the session answers, as before."""
+    for judges, emitted in (("helper", "helper"), ("session", "session")):
+        out = skill_ab.emit_compiled(expense, tmp_path / judges, "driver", judges)
+        plan = json.loads((out / "scripts" / "plan.json").read_text(encoding="utf-8"))
+        assert plan.get("judges", "session") == emitted
+    default = skill_ab.emit_compiled(expense, tmp_path / "default", "driver")
+    plan = json.loads((default / "scripts" / "plan.json").read_text(encoding="utf-8"))
+    assert plan.get("judges", "session") == "session"

@@ -140,8 +140,12 @@ RETRY_BASE_DELAY_SECONDS = 1.0
 #: read result.json after every DONE that printed only a summary (9 of 9
 #: measured runs, results of 444 to 3,485 compact bytes), and that read is a
 #: whole extra turn over the session's context, so a result this size costs
-#: less inline. Above it, DONE prints the summary and the path.
-DONE_INLINE_BYTES = 8192
+#: less inline. Above it, DONE prints the summary and the path. It was 8 KB
+#: until a routing skill's 10 KB result: 3 of 3 runs read the file (13.8 KB as
+#: the Read tool prints it, with its indent and line numbers). Inline, the
+#: same runs took 5 requests where they took 6, and 103k input tokens where
+#: they took 126k (Haiku 5.5, 2026-12-13).
+DONE_INLINE_BYTES = 16384
 #: DONE's summary of a larger result, at most this many bytes.
 DONE_SUMMARY_BYTES = 400
 #: Concurrent steps in one wave, as the python runtime's thread pool.
@@ -595,6 +599,11 @@ def gate_ahead(
 
 #: The block a run prints for each kind of step that stops for the agent.
 STOP_BLOCKS = {"judge": "DECIDE", "gate": "HUMAN", "loop": "LOOP", "do": "DO"}
+
+
+#: In a run folder: one JSON line per model call the inference helper made for
+#: this run (a ``--judges helper`` skill's judges), as the helper logs usage.
+HELPER_USAGE_LOG = "usage.jsonl"
 
 
 def stops(steps: Sequence[Mapping[str, Any]], helper_judges: bool = False) -> list[dict[str, Any]]:
@@ -1625,6 +1634,9 @@ class Driver:
             _progress(f"calling {step['server']}.{step['tool']}")
         elif step["kind"] == "judge":
             _progress(f"asking {step['lane']['model']} to judge {step['id']}")
+            # The helper's own tokens are part of what the run cost: keep them
+            # in the run folder, where an eval and the person can read them.
+            os.environ["ROTE_USAGE_LOG"] = str(path / HELPER_USAGE_LOG)
         else:
             _progress(f"running {step['id']}")
         fan = step.get("fan_param")
